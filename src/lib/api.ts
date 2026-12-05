@@ -49,6 +49,8 @@ export interface PanelSavePayload {
     color_primario: string;
     color_acento: string;
     color_fondo: string;
+    whatsapp_contacto?: string;
+    instagram?: string;
   };
 }
 

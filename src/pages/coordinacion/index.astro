@@ -142,6 +142,41 @@ import FormLoader from '../../components/FormLoader.astro';
                 class="w-full rounded border border-outline bg-surface px-3.5 py-2.5 font-body text-body-md text-on-surface placeholder:text-on-surface-muted focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent"
               />
             </label>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 pt-2 border-t border-outline">
+              <label class="flex flex-col gap-1.5">
+                <span class="font-label font-medium text-label-lg text-on-surface">
+                  Instagram del grupo <span class="font-body text-body-sm text-on-surface-muted">(solo el @)</span>
+                </span>
+                <input
+                  id="input-instagram"
+                  type="text"
+                  maxlength="50"
+                  placeholder="@rej.sjo"
+                  class="w-full rounded border border-outline bg-surface px-3.5 py-2.5 font-body text-body-md text-on-surface placeholder:text-on-surface-muted/70 focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent"
+                />
+                <span class="font-body text-body-sm text-on-surface-muted">
+                  Dejá solo el @usuario; la web arma el enlace automáticamente.
+                </span>
+              </label>
+
+              <label class="flex flex-col gap-1.5">
+                <span class="font-label font-medium text-label-lg text-on-surface">
+                  WhatsApp del grupo <span class="font-body text-body-sm text-on-surface-muted">(opcional)</span>
+                </span>
+                <input
+                  id="input-whatsapp"
+                  type="tel"
+                  inputmode="tel"
+                  maxlength="30"
+                  placeholder="0981 000 000"
+                  class="w-full rounded border border-outline bg-surface px-3.5 py-2.5 font-body text-body-md text-on-surface placeholder:text-on-surface-muted/70 focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent tabular-nums"
+                />
+                <span class="font-body text-body-sm text-on-surface-muted">
+                  Generamos el botón directo a WhatsApp para consultas.
+                </span>
+              </label>
+            </div>
           </div>
         </article>
 
@@ -362,11 +397,15 @@ import FormLoader from '../../components/FormLoader.astro';
               <ul id="preview-extra-list" class="flex flex-col gap-1.5"></ul>
             </div>
 
-            <div class="pt-2">
+            <div class="pt-2 flex flex-col gap-2">
               <span
                 id="preview-cta-btn"
                 class="w-full inline-flex items-center justify-center px-4 py-2.5 rounded font-label font-medium text-label-lg text-center transition-colors duration-150"
               ></span>
+              <div id="preview-social-row" class="hidden flex-wrap items-center gap-2 pt-1">
+                <span id="preview-ig-pill" class="hidden px-2.5 py-1 rounded border border-outline bg-surface-subtle font-label text-label-sm text-on-surface"></span>
+                <span id="preview-wa-pill" class="hidden px-2.5 py-1 rounded border border-outline bg-surface-subtle font-label text-label-sm text-on-surface"></span>
+              </div>
             </div>
           </div>
         </div>
@@ -435,6 +474,8 @@ import FormLoader from '../../components/FormLoader.astro';
     day: string;
     time: string;
     location: string;
+    instagram?: string;
+    whatsapp?: string;
     extraSchedules: ExtraSchedule[];
     colors: { primary: string; accent: string; surface: string };
   }
@@ -603,6 +644,8 @@ import FormLoader from '../../components/FormLoader.astro';
     const inputDay = document.getElementById('input-day') as HTMLSelectElement;
     const inputTime = document.getElementById('input-time') as HTMLInputElement;
     const inputLocation = document.getElementById('input-location') as HTMLInputElement;
+    const inputInstagram = document.getElementById('input-instagram') as HTMLInputElement;
+    const inputWhatsapp = document.getElementById('input-whatsapp') as HTMLInputElement;
     const colorPrimary = document.getElementById('color-primary') as HTMLInputElement;
     const colorAccent = document.getElementById('color-accent') as HTMLInputElement;
     const colorSurface = document.getElementById('color-surface') as HTMLInputElement;
@@ -746,6 +789,8 @@ import FormLoader from '../../components/FormLoader.astro';
       inputDay.value = current.day;
       inputTime.value = current.time;
       inputLocation.value = current.location;
+      inputInstagram.value = current.instagram || '';
+      inputWhatsapp.value = current.whatsapp || '';
       colorPrimary.value = current.colors.primary;
       colorAccent.value = current.colors.accent;
       colorSurface.value = current.colors.surface;
@@ -789,6 +834,31 @@ import FormLoader from '../../components/FormLoader.astro';
       ctaBtn.style.backgroundColor = current.colors.primary;
       ctaBtn.style.color = '#FFFFFF';
 
+      const socialRow = document.getElementById('preview-social-row')!;
+      const igPill = document.getElementById('preview-ig-pill')!;
+      const waPill = document.getElementById('preview-wa-pill')!;
+      const cleanIg = (current.instagram || '').trim().replace(/^@+/, '');
+      const cleanWa = (current.whatsapp || '').trim();
+      if (cleanIg || cleanWa) {
+        socialRow.classList.remove('hidden');
+        socialRow.classList.add('flex');
+      } else {
+        socialRow.classList.add('hidden');
+        socialRow.classList.remove('flex');
+      }
+      if (cleanIg) {
+        igPill.textContent = `IG @${cleanIg}`;
+        igPill.classList.remove('hidden');
+      } else {
+        igPill.classList.add('hidden');
+      }
+      if (cleanWa) {
+        waPill.textContent = `WA ${cleanWa}`;
+        waPill.classList.remove('hidden');
+      } else {
+        waPill.classList.add('hidden');
+      }
+
       const extraList = document.getElementById('preview-extra-list')!;
       extraList.innerHTML = current.extraSchedules
         .map(
@@ -810,6 +880,8 @@ import FormLoader from '../../components/FormLoader.astro';
       [inputDay, 'day'],
       [inputTime, 'time'],
       [inputLocation, 'location'],
+      [inputInstagram, 'instagram'],
+      [inputWhatsapp, 'whatsapp'],
     ].forEach(([el, field]) => {
       (el as HTMLElement).addEventListener('input', () => {
         (current as unknown as Record<string, string>)[field as string] = (
@@ -879,6 +951,8 @@ import FormLoader from '../../components/FormLoader.astro';
             color_primario: current.colors.primary,
             color_acento: current.colors.accent,
             color_fondo: current.colors.surface,
+            instagram: current.instagram || '',
+            whatsapp_contacto: current.whatsapp || '',
           },
         });
 
@@ -950,6 +1024,8 @@ import FormLoader from '../../components/FormLoader.astro';
           day: pg.dia_principal || DEFAULT_GROUPS[pg.id].day,
           time: pg.horario_detalle || DEFAULT_GROUPS[pg.id].time,
           location: pg.lugar || DEFAULT_GROUPS[pg.id].location,
+          instagram: pg.instagram || '',
+          whatsapp: pg.whatsapp_contacto || '',
           extraSchedules: Array.isArray(parsedExtra) ? parsedExtra : [],
           colors: {
             primary: pg.color_primario || DEFAULT_GROUPS[pg.id].colors.primary,

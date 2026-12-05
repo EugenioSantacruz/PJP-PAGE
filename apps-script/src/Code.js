@@ -276,10 +276,9 @@ function handleCensoPost_(payload) {
  * Garantiza que la hoja Panel_Grupos exista y tenga los 6 grupos seed.
  */
 function ensurePanelGruposReady_(ss) {
-  var sheet = ss.getSheetByName('Panel_Grupos');
-  if (!sheet) {
-    var def = SCHEMA_DEF.Panel_Grupos;
-    sheet = ensureSheetAndColumns_(ss, 'Panel_Grupos', def.columns);
+  var def = SCHEMA_DEF.Panel_Grupos;
+  var sheet = ensureSheetAndColumns_(ss, 'Panel_Grupos', def.columns);
+  if (sheet.getLastRow() <= 1) {
     applySheetFormatting_(sheet, def.columns.length);
     applyColumnValidations_(sheet, def.columns, def.validations || {});
     seedByKey_(sheet, def.columns, SEED_PANEL_GRUPOS, 'id');
@@ -385,6 +384,13 @@ function handlePanelSavePost_(payload) {
       };
     }
 
+    var rawIg = String(data.instagram || '').trim()
+      .replace(/^https?:\/\/(www\.)?instagram\.com\//i, '')
+      .replace(/\/.*$/, '')
+      .replace(/^@+/, '');
+    var normalizedIg = rawIg ? '@' + rawIg : '';
+    var normalizedWa = normalizeWhatsapp_(String(data.whatsapp_contacto || '').trim());
+
     var updates = {
       lema_bienvenida: String(data.lema_bienvenida || '').trim().slice(0, 140),
       aviso_semana: String(data.aviso_semana || '').trim().slice(0, 300),
@@ -398,6 +404,8 @@ function handlePanelSavePost_(payload) {
       color_primario: String(data.color_primario || '').trim().slice(0, 20),
       color_acento: String(data.color_acento || '').trim().slice(0, 20),
       color_fondo: String(data.color_fondo || '').trim().slice(0, 20),
+      whatsapp_contacto: normalizedWa,
+      instagram: normalizedIg,
       ultima_actualizacion: Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd HH:mm')
     };
 
@@ -489,10 +497,9 @@ function handleMemoriaSugerenciaPost_(payload) {
  * Garantiza que la hoja Panel_Grupos exista y tenga los 6 grupos seed.
  */
 function ensurePanelGruposReady_(ss) {
-  var sheet = ss.getSheetByName('Panel_Grupos');
-  if (!sheet) {
-    var def = SCHEMA_DEF.Panel_Grupos;
-    sheet = ensureSheetAndColumns_(ss, 'Panel_Grupos', def.columns);
+  var def = SCHEMA_DEF.Panel_Grupos;
+  var sheet = ensureSheetAndColumns_(ss, 'Panel_Grupos', def.columns);
+  if (sheet.getLastRow() <= 1) {
     applySheetFormatting_(sheet, def.columns.length);
     applyColumnValidations_(sheet, def.columns, def.validations || {});
     seedByKey_(sheet, def.columns, SEED_PANEL_GRUPOS, 'id');
@@ -598,6 +605,13 @@ function handlePanelSavePost_(payload) {
       };
     }
 
+    var rawIg = String(data.instagram || '').trim()
+      .replace(/^https?:\/\/(www\.)?instagram\.com\//i, '')
+      .replace(/\/.*$/, '')
+      .replace(/^@+/, '');
+    var normalizedIg = rawIg ? '@' + rawIg : '';
+    var normalizedWa = normalizeWhatsapp_(String(data.whatsapp_contacto || '').trim());
+
     var updates = {
       lema_bienvenida: String(data.lema_bienvenida || '').trim().slice(0, 140),
       aviso_semana: String(data.aviso_semana || '').trim().slice(0, 300),
@@ -611,6 +625,8 @@ function handlePanelSavePost_(payload) {
       color_primario: String(data.color_primario || '').trim().slice(0, 20),
       color_acento: String(data.color_acento || '').trim().slice(0, 20),
       color_fondo: String(data.color_fondo || '').trim().slice(0, 20),
+      whatsapp_contacto: normalizedWa,
+      instagram: normalizedIg,
       ultima_actualizacion: Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd HH:mm')
     };
 

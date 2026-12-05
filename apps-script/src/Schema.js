@@ -170,6 +170,8 @@ var SCHEMA_DEF = {
       'color_primario',
       'color_acento',
       'color_fondo',
+      'whatsapp_contacto',
+      'instagram',
       'clave_acceso',
       'ultima_actualizacion'
     ],
@@ -191,6 +193,8 @@ var SCHEMA_DEF = {
       'color_primario',
       'color_acento',
       'color_fondo',
+      'whatsapp_contacto',
+      'instagram',
       'ultima_actualizacion'
     ],
     validations: {

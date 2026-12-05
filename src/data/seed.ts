@@ -67,6 +67,8 @@ export interface PanelGrupo {
   color_primario: string;
   color_acento: string;
   color_fondo: string;
+  whatsapp_contacto?: string;
+  instagram?: string;
   ultima_actualizacion?: string;
 }
 
