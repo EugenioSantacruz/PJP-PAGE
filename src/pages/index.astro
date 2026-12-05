@@ -16,7 +16,7 @@ const communitiesWithGroups = SEED_COMUNIDADES.map((com) => ({
   showSplash={true}
 >
   <!-- 1. Sección Hero (Portada) -->
-  <section id="inicio" class="bg-surface py-16 md:py-20 border-b border-outline">
+  <section id="inicio" class="bg-hero-mesh py-16 md:py-22 border-b border-outline">
     <div class="max-w-6xl mx-auto px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
       <div class="lg:col-span-6 flex flex-col items-start gap-6">
         <span
@@ -63,12 +63,17 @@ const communitiesWithGroups = SEED_COMUNIDADES.map((com) => ({
       </div>
 
       <div data-hero-stagger="4" class="lg:col-span-6">
-        <div class="rounded-lg border border-outline overflow-hidden bg-surface-subtle">
+        <div class="group relative rounded-xl border border-outline overflow-hidden bg-surface-subtle shadow-xl shadow-primary/10">
           <img
             src="/images/hero_pjp_pascua_joven.jpg"
             alt="Jóvenes de la Pastoral Juvenil Parroquial San José Obrero reunidos en Pascua Joven bajo el lema Magis"
-            class="w-full h-80 md:h-96 object-cover object-center"
+            class="w-full h-80 md:h-96 object-cover object-center transition-transform duration-500 ease-out group-hover:scale-[1.03]"
           />
+          <div class="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/45 to-transparent"></div>
+          <span class="pointer-events-none absolute bottom-3.5 left-4 inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface/90 backdrop-blur-sm font-label font-medium text-label-sm text-primary shadow-sm">
+            <span class="w-1.5 h-1.5 rounded-full bg-secondary" aria-hidden="true"></span>
+            Pascua Joven · PJP San José Obrero
+          </span>
         </div>
       </div>
     </div>
@@ -192,7 +197,7 @@ const communitiesWithGroups = SEED_COMUNIDADES.map((com) => ({
             <article
               style={`--stagger-index: ${index};`}
               transition:name={`community-card-${com.slug}`}
-              class="group/card reveal-item h-full bg-surface border border-outline rounded-md p-6 flex flex-col justify-between gap-5 hover:border-accent hover:-translate-y-0.5 transition-[border-color,transform,opacity] duration-200 ease-out"
+              class="group/card reveal-item h-full bg-surface border border-outline rounded-xl p-6 flex flex-col justify-between gap-5 shadow-sm hover:shadow-xl hover:shadow-primary/10 hover:border-accent hover:-translate-y-1 transition-all duration-300 ease-out"
             >
               <div class="flex flex-col gap-4">
                 <header class="flex flex-col gap-2">
@@ -348,7 +353,7 @@ const communitiesWithGroups = SEED_COMUNIDADES.map((com) => ({
           <div aria-hidden="true" class="absolute inset-20 sm:inset-24 rounded-full border border-outline pointer-events-none"></div>
 
           <!-- Centro: RJI -->
-          <div class="relative z-10 w-36 h-36 sm:w-44 sm:h-44 rounded-full bg-surface border-2 border-outline p-4 flex items-center justify-center shadow-sm">
+          <div class="rji-center-pulse relative z-10 w-36 h-36 sm:w-44 sm:h-44 rounded-full bg-surface border-2 border-outline p-4 flex items-center justify-center">
             <img
               src="/logos/rji.png"
               alt="Logo Red Juvenil Ignaciana Paraguay"
@@ -432,7 +437,8 @@ const communitiesWithGroups = SEED_COMUNIDADES.map((com) => ({
   <section class="bg-surface py-16 md:py-20">
     <div class="max-w-6xl mx-auto px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch reveal-item">
       <!-- Tarjeta principal: Censo 2026 -->
-      <div class="lg:col-span-7 bg-primary text-on-primary rounded-lg p-8 md:p-10 flex flex-col justify-between gap-6">
+      <div class="lg:col-span-7 relative overflow-hidden bg-gradient-to-br from-primary via-primary to-accent text-on-primary rounded-xl p-8 md:p-10 flex flex-col justify-between gap-6 shadow-lg shadow-primary/15">
+        <div aria-hidden="true" class="pointer-events-none absolute -right-14 -top-14 w-56 h-56 rounded-full bg-secondary/15 blur-2xl"></div>
         <div class="flex flex-col gap-3">
           <span class="inline-flex self-start items-center px-3 py-1 rounded-full bg-secondary text-on-secondary font-label font-semibold text-label-sm uppercase tracking-wider">
             Censo oficial · 2026
@@ -460,7 +466,7 @@ const communitiesWithGroups = SEED_COMUNIDADES.map((com) => ({
       </div>
 
       <!-- Tarjeta secundaria: Memorias de los Grupos -->
-      <div class="lg:col-span-5 bg-kairos-surface-subtle border border-outline-strong rounded-lg p-8 md:p-10 flex flex-col justify-between gap-6">
+      <div class="lg:col-span-5 bg-kairos-surface-subtle border border-outline-strong rounded-xl p-8 md:p-10 flex flex-col justify-between gap-6 hover:shadow-md transition-shadow duration-300">
         <div class="flex flex-col gap-3">
           <span class="inline-flex self-start items-center px-3 py-1 rounded-full bg-adc-gold-container text-adc-on-gold-container font-label font-medium text-label-sm uppercase tracking-wider">
             Archivo vivo

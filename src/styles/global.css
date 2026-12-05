@@ -133,6 +133,75 @@
   }
 }
 
+/* Navegación moderna: View Transitions + Barra de progreso superior */
+@keyframes vtFadeSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes vtFadeOut {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+::view-transition-old(root) {
+  animation: vtFadeOut 150ms ease-out forwards;
+}
+::view-transition-new(root) {
+  animation: vtFadeSlideIn 240ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+#nav-progress-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 3px;
+  width: 0%;
+  z-index: 60;
+  background: linear-gradient(90deg, var(--color-primary), var(--color-secondary), var(--color-accent));
+  opacity: 0;
+  pointer-events: none;
+  transition: width 280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease-out;
+}
+#nav-progress-bar.is-loading {
+  opacity: 1;
+  width: 78%;
+}
+#nav-progress-bar.is-done {
+  opacity: 0;
+  width: 100%;
+  transition: width 140ms ease-out, opacity 220ms ease-out 100ms;
+}
+
+/* Fondo sutil editorial para Hero */
+.bg-hero-mesh {
+  background-color: var(--color-surface);
+  background-image:
+    radial-gradient(at 88% 12%, color-mix(in srgb, var(--color-secondary) 10%, transparent) 0px, transparent 48%),
+    radial-gradient(at 10% 85%, color-mix(in srgb, var(--color-primary) 7%, transparent) 0px, transparent 50%);
+}
+
+/* Pulso suave en centro de órbita RJI */
+@keyframes rjiCenterPulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(15, 76, 92, 0.14), 0 8px 24px -6px rgba(15, 76, 92, 0.12);
+  }
+  50% {
+    box-shadow: 0 0 0 12px rgba(15, 76, 92, 0), 0 12px 28px -6px rgba(15, 76, 92, 0.18);
+  }
+}
+.rji-center-pulse {
+  animation: rjiCenterPulse 3.6s ease-in-out infinite;
+}
+
 /* Intro Splash */
 #intro-splash {
   transition: transform 350ms cubic-bezier(0.22, 1, 0.36, 1), opacity 300ms ease-out;

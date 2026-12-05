@@ -51,6 +51,7 @@ const ogImageUrl = new URL('/logos/pjp.png', siteBase).toString();
     <ClientRouter />
   </head>
   <body class="min-h-screen bg-surface text-on-surface font-body antialiased flex flex-col">
+    <div id="nav-progress-bar" aria-hidden="true"></div>
     {showSplash && (
       <div
         id="intro-splash"
@@ -202,7 +203,20 @@ const ogImageUrl = new URL('/logos/pjp.png', siteBase).toString();
         }
       }
 
+      document.addEventListener('astro:before-preparation', () => {
+        const bar = document.getElementById('nav-progress-bar');
+        if (bar) {
+          bar.classList.remove('is-done');
+          bar.classList.add('is-loading');
+        }
+      });
+
       document.addEventListener('astro:page-load', () => {
+        const bar = document.getElementById('nav-progress-bar');
+        if (bar) {
+          bar.classList.remove('is-loading');
+          bar.classList.add('is-done');
+        }
         initPageInteractions();
         hydrateFooterConfig();
       });

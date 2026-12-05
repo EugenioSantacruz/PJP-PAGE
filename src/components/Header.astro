@@ -13,7 +13,7 @@ const navLinks = [
 ];
 ---
 
-<header class="sticky top-0 z-40 bg-surface/95 backdrop-blur-sm border-b border-outline">
+<header id="site-header" class="sticky top-0 z-40 bg-surface/90 backdrop-blur-md border-b border-outline transition-shadow duration-200">
   <div class="max-w-6xl mx-auto px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
     <a
       href="/"
@@ -45,10 +45,10 @@ const navLinks = [
           <a
             href={link.href}
             class:list={[
-              'whitespace-nowrap font-label font-medium text-label-lg transition-colors duration-150 ease-out',
+              'relative py-1 whitespace-nowrap font-label font-medium text-label-lg transition-colors duration-150 ease-out after:absolute after:left-0 after:bottom-0 after:h-0.5 after:w-full after:origin-left after:rounded-full after:bg-secondary after:transition-transform after:duration-200',
               isActive
-                ? 'text-primary font-semibold'
-                : 'text-on-surface-muted hover:text-accent',
+                ? 'text-primary font-semibold after:scale-x-100'
+                : 'text-on-surface-muted hover:text-primary after:scale-x-0 hover:after:scale-x-100',
             ]}
           >
             {link.label}
@@ -118,6 +118,18 @@ const navLinks = [
 
 <script>
   document.addEventListener('astro:page-load', () => {
+    const header = document.getElementById('site-header');
+    const updateScrollShadow = () => {
+      if (!header) return;
+      if (window.scrollY > 12) {
+        header.classList.add('shadow-sm');
+      } else {
+        header.classList.remove('shadow-sm');
+      }
+    };
+    updateScrollShadow();
+    window.addEventListener('scroll', updateScrollShadow, { passive: true });
+
     const btn = document.getElementById('mobile-menu-btn');
     const menu = document.getElementById('mobile-menu');
     if (!btn || !menu) return;
