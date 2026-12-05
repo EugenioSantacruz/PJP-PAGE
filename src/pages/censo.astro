@@ -1,0 +1,574 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import FormLoader from '../components/FormLoader.astro';
+import { SEED_COMUNIDADES, SEED_CONFIG, SEED_GRUPOS } from '../data/seed';
+
+const activeGroups = SEED_GRUPOS.filter((g) => g.estado_historia === 'activo' && g.activo);
+---
+
+<BaseLayout
+  title="Censo de Grupos Juveniles 2026 — PJP San José Obrero"
+  description="Formulario oficial del Censo de Grupos Juveniles de la Pastoral Juvenil Parroquial San José Obrero, Ciudad del Este."
+  activePath="/censo"
+>
+  <!-- Cabecera editorial del Censo -->
+  <section class="bg-surface-subtle border-b border-outline py-12 md:py-16">
+    <div class="max-w-3xl mx-auto px-6 lg:px-8 flex flex-col items-center text-center gap-4">
+      <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-secondary-container text-on-secondary-container font-label font-medium text-label-sm uppercase tracking-wider">
+        <span class="w-1.5 h-1.5 rounded-full bg-secondary" aria-hidden="true"></span>
+        <span>Censo parroquial · 2026</span>
+      </span>
+
+      <h1 class="font-display text-display-lg-mobile md:text-display-lg text-primary text-balance">
+        Censo de Grupos Juveniles
+      </h1>
+
+      <p class="font-body text-body-lg text-on-surface-muted max-w-prose text-pretty">
+        Queremos saber quiénes caminan hoy en cada comunidad y grupo de la parroquia. Completá tus datos para mantener actualizado el censo oficial de la PJP San José Obrero.
+      </p>
+    </div>
+  </section>
+
+  <!-- Formulario del Censo -->
+  <section class="bg-surface py-12 md:py-16">
+    <div class="max-w-2xl mx-auto px-6 lg:px-8">
+      <!-- Aviso si el censo está cerrado desde Config -->
+      <div
+        id="censo-closed-banner"
+        class="hidden bg-surface-subtle border border-outline-strong rounded-lg p-8 text-center flex-col items-center gap-3"
+        role="status"
+      >
+        <p class="font-headline font-bold text-headline-md text-primary">Censo pausado</p>
+        <p id="censo-closed-message" class="font-body text-body-md text-on-surface-muted">
+          {SEED_CONFIG.censo_mensaje_cierre}
+        </p>
+        <a
+          href="/"
+          class="mt-2 inline-flex items-center gap-2 px-4 py-2 rounded bg-primary text-on-primary font-label font-medium text-label-lg hover:bg-accent transition-colors"
+        >
+          Volver al inicio
+        </a>
+      </div>
+
+      <div id="censo-card" class="bg-surface border border-outline rounded-lg p-6 md:p-10 flex flex-col gap-8">
+        <div class="flex flex-col gap-1.5 border-b border-outline pb-5">
+          <h2 class="font-headline font-bold text-headline-md text-primary">
+            Ficha de integrante
+          </h2>
+          <p class="font-body text-body-sm text-on-surface-muted">
+            Completá los campos obligatorios (*) para registrar tu participación actual en la PJP.
+          </p>
+        </div>
+
+        <form id="pjp-census-form" class="flex flex-col gap-6">
+          <!-- Nombre completo -->
+          <div class="flex flex-col gap-1.5">
+            <label class="flex flex-col gap-1.5 w-full">
+              <span class="font-label font-medium text-label-lg text-on-surface">
+                Nombre completo <span class="text-error">*</span>
+              </span>
+              <input
+                id="census-name"
+                type="text"
+                name="nombre_completo"
+                required
+                autocomplete="name"
+                placeholder="Ej. Sofía Benítez Galeano"
+                class="w-full rounded border border-outline bg-surface px-3.5 py-2.5 font-body text-body-md text-on-surface placeholder:text-on-surface-muted/70 focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent"
+              />
+            </label>
+            <span class="font-body text-body-sm text-on-surface-muted">
+              Escribí tu nombre y apellido tal como figurás en tu grupo.
+            </span>
+          </div>
+
+          <!-- Fecha de nacimiento + WhatsApp opcional -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+            <label class="flex flex-col gap-1.5 w-full">
+              <span class="font-label font-medium text-label-lg text-on-surface">
+                Fecha de nacimiento <span class="text-error">*</span>
+              </span>
+              <input
+                id="census-birthdate"
+                type="date"
+                name="fecha_nacimiento"
+                required
+                min="1946-01-01"
+                class="w-full rounded border border-outline bg-surface px-3.5 py-2.5 font-body text-body-md text-on-surface focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent"
+              />
+              <span id="census-age-preview" class="hidden font-body text-body-sm text-accent font-medium"></span>
+            </label>
+
+            <div class="flex flex-col gap-1.5 w-full">
+              <label class="flex flex-col gap-1.5 w-full">
+                <span class="font-label font-medium text-label-lg text-on-surface">
+                  WhatsApp <span class="font-body text-body-sm text-on-surface-muted">(opcional)</span>
+                </span>
+                <input
+                  id="census-whatsapp"
+                  type="tel"
+                  name="whatsapp"
+                  inputmode="tel"
+                  autocomplete="tel"
+                  placeholder="+595 981 000 000"
+                  class="w-full rounded border border-outline bg-surface px-3.5 py-2.5 font-body text-body-md text-on-surface placeholder:text-on-surface-muted/70 focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent"
+                />
+              </label>
+            </div>
+          </div>
+
+          <!-- Comunidad -->
+          <label class="flex flex-col gap-1.5 w-full">
+            <span class="font-label font-medium text-label-lg text-on-surface">
+              Comunidad <span class="text-error">*</span>
+            </span>
+            <select
+              id="census-community"
+              name="comunidad_id"
+              required
+              class="w-full rounded border border-outline bg-surface px-3.5 py-2.5 font-body text-body-md text-on-surface focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent transition-colors duration-150 ease-out"
+            >
+              <option value="" disabled selected>Seleccioná tu comunidad</option>
+              {SEED_COMUNIDADES.map((c) => (
+                <option value={c.id}>
+                  {c.nombre}
+                  {c.estado_pastoral === 'en_proyecto' ? ' (Proyecto juvenil en camino)' : ''}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <!-- Grupo juvenil (dependiente de la comunidad) -->
+          <div id="census-group-wrapper" class="group-field-transition">
+            <label class="flex flex-col gap-1.5 w-full">
+              <span class="font-label font-medium text-label-lg text-on-surface">
+                Grupo juvenil <span class="text-error">*</span>
+              </span>
+              <select
+                id="census-group"
+                name="grupo_id"
+                required
+                class="w-full rounded border border-outline bg-surface px-3.5 py-2.5 font-body text-body-md text-on-surface focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent transition-colors duration-150 ease-out"
+              >
+                <option value="" disabled selected>Primero seleccioná una comunidad</option>
+                {activeGroups.map((g) => (
+                  <option value={g.id}>{g.nombre}</option>
+                ))}
+                <option value="SIN_GRUPO">Todavía no pertenezco a un grupo</option>
+                <option value="EN_PROYECTO">Comunidad en proyecto / Quiero sumarme</option>
+              </select>
+            </label>
+          </div>
+
+          <!-- Antigüedad -->
+          <div class="flex flex-col gap-1.5">
+            <label class="flex flex-col gap-1.5 w-full">
+              <span class="font-label font-medium text-label-lg text-on-surface">
+                ¿Hace cuánto estás en el grupo? (Antigüedad) <span class="text-error">*</span>
+              </span>
+              <select
+                id="census-tenure"
+                name="antiguedad"
+                required
+                class="w-full rounded border border-outline bg-surface px-3.5 py-2.5 font-body text-body-md text-on-surface focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent transition-colors duration-150 ease-out"
+              >
+                <option value="" disabled selected>Seleccioná tu antigüedad</option>
+                {SEED_CONFIG.opciones_antiguedad.map((opt) => (
+                  <option value={opt}>{opt}</option>
+                ))}
+              </select>
+            </label>
+            <span class="font-body text-body-sm text-on-surface-muted">
+              Si recién te acercás a la parroquia, elegí «Recién me sumo».
+            </span>
+          </div>
+
+          <!-- Áreas de interés -->
+          <fieldset class="flex flex-col gap-2.5">
+            <legend class="font-label font-medium text-label-lg text-on-surface">
+              Áreas de interés <span class="font-body text-body-sm text-on-surface-muted">(opcional)</span>
+            </legend>
+            <div id="census-interests-container" class="flex flex-wrap gap-3">
+              {SEED_CONFIG.areas_interes.map((area) => (
+                <label class="inline-flex items-center gap-2 rounded border border-outline bg-surface-subtle px-3.5 py-2 cursor-pointer hover:border-accent transition-colors duration-150 ease-out">
+                  <input
+                    type="checkbox"
+                    name="areas_interes"
+                    value={area}
+                    class="rounded-sm text-primary focus:ring-accent border-outline-strong"
+                  />
+                  <span class="font-body text-body-sm text-on-surface">{area}</span>
+                </label>
+              ))}
+            </div>
+            <span class="font-body text-body-sm text-on-surface-muted">
+              Marcá las áreas en las que te gustaría colaborar o aprender dentro de la parroquia.
+            </span>
+          </fieldset>
+
+          <!-- Mensaje de error -->
+          <div
+            id="census-error"
+            class="hidden rounded-md border border-error bg-error/5 p-4 text-error font-body text-body-sm"
+            role="alert"
+          ></div>
+
+          <!-- Botón de envío -->
+          <div class="pt-2">
+            <button
+              id="census-submit-btn"
+              type="submit"
+              class="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded bg-primary text-on-primary font-label font-medium text-label-lg hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 disabled:opacity-75 disabled:cursor-not-allowed transition-colors duration-150 ease-out"
+            >
+              <svg
+                id="census-spinner"
+                class="hidden w-4 h-4 spinner-minimal"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                aria-hidden="true"
+              >
+                <path d="M21 12a9 9 0 1 1-6.219-8.56"></path>
+              </svg>
+              <span id="census-submit-label">Registrar mi censo</span>
+            </button>
+          </div>
+
+          <!-- Loader animado con el caminante mientras guarda en Apps Script -->
+          <FormLoader id="census-walking-loader" message="Guardando tu ficha en el Censo PJP..." />
+
+          <!-- Confirmación inline con resumen -->
+          <div
+            id="census-success"
+            class="hidden rounded-md border border-secondary bg-secondary-container p-5 flex-col gap-3"
+            role="status"
+          >
+            <div class="flex items-start gap-3">
+              <svg
+                id="census-check-svg"
+                class="w-5 h-5 text-on-secondary-container shrink-0 mt-0.5"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.75"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <circle class="check-draw-circle" cx="12" cy="12" r="10"></circle>
+                <path class="check-draw-path" d="m9 12 2 2 4-4"></path>
+              </svg>
+              <div class="flex flex-col gap-1">
+                <p class="font-title font-semibold text-title-md text-on-secondary-container">
+                  Datos registrados en el censo
+                </p>
+                <p id="census-summary-text" class="font-body text-body-sm text-on-secondary-container">
+                  ¡Gracias por sumarte al censo oficial de la PJP San José Obrero!
+                </p>
+              </div>
+            </div>
+            <div>
+              <button
+                id="census-reset-btn"
+                type="button"
+                class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded bg-surface text-on-secondary-container border border-secondary font-label font-medium text-label-sm hover:bg-surface-subtle transition-colors duration-150"
+              >
+                Cargar otro integrante
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  import { SEED_COMUNIDADES, SEED_CONFIG, SEED_GRUPOS, type Comunidad, type Grupo } from '../data/seed';
+  import { fetchBootstrap, postToApi } from '../lib/api';
+
+  document.addEventListener('astro:page-load', async () => {
+    const form = document.getElementById('pjp-census-form') as HTMLFormElement | null;
+    if (!form) return;
+
+    const communitySelect = document.getElementById('census-community') as HTMLSelectElement;
+    const groupSelect = document.getElementById('census-group') as HTMLSelectElement;
+    const groupWrapper = document.getElementById('census-group-wrapper');
+    const tenureSelect = document.getElementById('census-tenure') as HTMLSelectElement;
+    const interestsContainer = document.getElementById('census-interests-container');
+    const submitBtn = document.getElementById('census-submit-btn') as HTMLButtonElement;
+    const spinner = document.getElementById('census-spinner');
+    const submitLabel = document.getElementById('census-submit-label');
+    const errorBox = document.getElementById('census-error');
+    const successBox = document.getElementById('census-success');
+    const summaryText = document.getElementById('census-summary-text');
+    const checkSvg = document.getElementById('census-check-svg');
+    const resetBtn = document.getElementById('census-reset-btn');
+    const walkingLoader = document.getElementById('census-walking-loader');
+    const closedBanner = document.getElementById('censo-closed-banner');
+    const closedMsg = document.getElementById('censo-closed-message');
+    const censoCard = document.getElementById('censo-card');
+
+    let comunidades: Comunidad[] = [...SEED_COMUNIDADES];
+    let grupos: Grupo[] = SEED_GRUPOS.filter((g) => g.estado_historia === 'activo' && g.activo);
+
+    function renderCommunities() {
+      const current = communitySelect.value;
+      communitySelect.innerHTML =
+        '<option value="" disabled selected>Seleccioná tu comunidad</option>' +
+        comunidades
+          .map(
+            (c) =>
+              `<option value="${c.id}">${c.nombre}${
+                c.estado_pastoral === 'en_proyecto' ? ' (Proyecto juvenil en camino)' : ''
+              }</option>`
+          )
+          .join('');
+      if (current && comunidades.some((c) => c.id === current)) {
+        communitySelect.value = current;
+      }
+    }
+
+    function updateGroupOptions(communityId: string, preselectGroupId?: string) {
+      const com = comunidades.find((c) => c.id === communityId);
+      const matchingGroups = grupos.filter((g) => g.comunidad_id === communityId);
+
+      if (groupWrapper) groupWrapper.classList.add('group-field-updating');
+
+      setTimeout(() => {
+        const opts: string[] = ['<option value="" disabled selected>Seleccioná tu grupo</option>'];
+
+        if (matchingGroups.length > 0) {
+          matchingGroups.forEach((g) => {
+            opts.push(`<option value="${g.id}">${g.nombre}</option>`);
+          });
+          opts.push('<option value="SIN_GRUPO">Todavía no pertenezco a un grupo</option>');
+        } else if (com?.estado_pastoral === 'en_proyecto') {
+          opts.push(
+            '<option value="EN_PROYECTO">Comunidad en proyecto / Me gustaría sumarme</option>'
+          );
+          opts.push('<option value="SIN_GRUPO">Todavía no pertenezco a un grupo</option>');
+        } else {
+          opts.push('<option value="SIN_GRUPO">Todavía no pertenezco a un grupo</option>');
+        }
+
+        groupSelect.innerHTML = opts.join('');
+
+        if (preselectGroupId && Array.from(groupSelect.options).some((o) => o.value === preselectGroupId)) {
+          groupSelect.value = preselectGroupId;
+        } else if (matchingGroups.length === 1) {
+          groupSelect.value = matchingGroups[0].id;
+        } else if (matchingGroups.length === 0 && com?.estado_pastoral === 'en_proyecto') {
+          groupSelect.value = 'EN_PROYECTO';
+        }
+
+        if (groupWrapper) groupWrapper.classList.remove('group-field-updating');
+      }, 120);
+    }
+
+    communitySelect.addEventListener('change', () => {
+      updateGroupOptions(communitySelect.value);
+    });
+
+    const birthdateInput = document.getElementById('census-birthdate') as HTMLInputElement;
+    const agePreview = document.getElementById('census-age-preview');
+    if (birthdateInput) {
+      const today = new Date();
+      const maxDate = new Date(today.getFullYear() - 8, today.getMonth(), today.getDate());
+      birthdateInput.max = maxDate.toISOString().split('T')[0];
+
+      const updateAgePreview = () => {
+        if (!agePreview) return;
+        const val = birthdateInput.value;
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(val)) {
+          agePreview.classList.add('hidden');
+          return;
+        }
+        const [y, m, d] = val.split('-').map(Number);
+        let age = today.getFullYear() - y;
+        const monthDiff = today.getMonth() + 1 - m;
+        if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < d)) {
+          age--;
+        }
+        if (age >= 8 && age <= 80) {
+          agePreview.textContent = `Edad calculada: ${age} años`;
+          agePreview.classList.remove('hidden', 'text-error');
+          agePreview.classList.add('text-accent');
+        } else {
+          agePreview.textContent = 'Verificá el año de nacimiento ingresado';
+          agePreview.classList.remove('hidden', 'text-accent');
+          agePreview.classList.add('text-error');
+        }
+      };
+
+      birthdateInput.addEventListener('change', updateAgePreview);
+      birthdateInput.addEventListener('input', updateAgePreview);
+    }
+
+    // Leer parámetros ?comunidad=...&grupo=...
+    const params = new URLSearchParams(window.location.search);
+    const paramCom = params.get('comunidad') || '';
+    const paramGrp = params.get('grupo') || '';
+    if (paramCom && comunidades.some((c) => c.id === paramCom)) {
+      communitySelect.value = paramCom;
+      updateGroupOptions(paramCom, paramGrp);
+    }
+
+    // Hidratar en vivo desde Apps Script (?action=bootstrap)
+    const liveData = await fetchBootstrap();
+    if (liveData.config) {
+      if (liveData.config.censo_activo === false) {
+        if (censoCard) censoCard.classList.add('hidden');
+        if (closedBanner) {
+          closedBanner.classList.remove('hidden');
+          closedBanner.classList.add('flex');
+        }
+        if (closedMsg && liveData.config.censo_mensaje_cierre) {
+          closedMsg.textContent = liveData.config.censo_mensaje_cierre;
+        }
+        return;
+      }
+
+      const antOptions = Array.isArray(liveData.config.opciones_antiguedad)
+        ? liveData.config.opciones_antiguedad
+        : SEED_CONFIG.opciones_antiguedad;
+      const prevTenure = tenureSelect.value;
+      tenureSelect.innerHTML =
+        '<option value="" disabled selected>Seleccioná tu antigüedad</option>' +
+        antOptions.map((o) => `<option value="${o}">${o}</option>`).join('');
+      if (prevTenure) tenureSelect.value = prevTenure;
+
+      const areas = Array.isArray(liveData.config.areas_interes)
+        ? liveData.config.areas_interes
+        : SEED_CONFIG.areas_interes;
+      if (interestsContainer && areas.length > 0) {
+        interestsContainer.innerHTML = areas
+          .map(
+            (area) => `
+          <label class="inline-flex items-center gap-2 rounded border border-outline bg-surface-subtle px-3.5 py-2 cursor-pointer hover:border-accent transition-colors duration-150 ease-out">
+            <input type="checkbox" name="areas_interes" value="${area}" class="rounded-sm text-primary focus:ring-accent border-outline-strong" />
+            <span class="font-body text-body-sm text-on-surface">${area}</span>
+          </label>
+        `
+          )
+          .join('');
+      }
+    }
+
+    if (Array.isArray(liveData.comunidades) && liveData.comunidades.length > 0) {
+      comunidades = liveData.comunidades;
+      renderCommunities();
+    }
+    if (Array.isArray(liveData.grupos) && liveData.grupos.length > 0) {
+      grupos = liveData.grupos.filter((g) => g.estado_historia === 'activo' && g.activo);
+      if (communitySelect.value) {
+        updateGroupOptions(communitySelect.value, paramGrp);
+      }
+    }
+
+    // Envío al backend (POST action=censo)
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (submitBtn.disabled) return;
+
+      if (errorBox) {
+        errorBox.classList.add('hidden');
+        errorBox.textContent = '';
+      }
+      if (successBox) {
+        successBox.classList.add('hidden');
+        successBox.classList.remove('flex');
+      }
+
+      const nombre_completo = (document.getElementById('census-name') as HTMLInputElement).value.trim();
+      const fecha_nacimiento = (document.getElementById('census-birthdate') as HTMLInputElement).value;
+      const whatsapp = (document.getElementById('census-whatsapp') as HTMLInputElement).value.trim();
+      const comunidad_id = communitySelect.value;
+      const grupo_id = groupSelect.value;
+      const antiguedad = tenureSelect.value;
+      const areas_interes = Array.from(
+        form.querySelectorAll<HTMLInputElement>('input[name="areas_interes"]:checked')
+      ).map((el) => el.value);
+
+      submitBtn.disabled = true;
+      spinner?.classList.remove('hidden');
+      if (submitLabel) submitLabel.textContent = 'Enviando...';
+      if (walkingLoader) {
+        walkingLoader.classList.remove('hidden');
+        walkingLoader.classList.add('flex');
+        walkingLoader.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+
+      try {
+        const res = await postToApi({
+          action: 'censo',
+          nombre_completo,
+          fecha_nacimiento,
+          whatsapp: whatsapp || undefined,
+          comunidad_id,
+          grupo_id,
+          antiguedad,
+          areas_interes,
+        });
+
+        if (!res.ok) {
+          throw new Error(res.error || 'No se pudo guardar tu registro.');
+        }
+
+        const comNombre =
+          comunidades.find((c) => c.id === comunidad_id)?.nombre || comunidad_id;
+        const grpNombre =
+          grupos.find((g) => g.id === grupo_id)?.nombre ||
+          (grupo_id === 'EN_PROYECTO'
+            ? 'Comunidad en proyecto'
+            : 'Sin grupo asignado');
+
+        if (summaryText) {
+          const areasTxt = areas_interes.length ? ` · Áreas: ${areas_interes.join(', ')}` : '';
+          const ageTxt = res.edad ? ` (${res.edad} años)` : '';
+          summaryText.textContent = `${nombre_completo}${ageTxt} — ${grpNombre} (${comNombre}) · Antigüedad: ${antiguedad}${areasTxt}.`;
+        }
+
+        if (successBox) {
+          successBox.classList.remove('hidden');
+          successBox.classList.add('flex');
+          if (checkSvg) {
+            checkSvg.classList.remove('is-drawn');
+            void checkSvg.getBoundingClientRect();
+            checkSvg.classList.add('is-drawn');
+          }
+          successBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+      } catch (err) {
+        if (errorBox) {
+          errorBox.textContent =
+            err instanceof Error ? err.message : 'Ocurrió un error al enviar el censo.';
+          errorBox.classList.remove('hidden');
+          errorBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+      } finally {
+        submitBtn.disabled = false;
+        spinner?.classList.add('hidden');
+        if (submitLabel) submitLabel.textContent = 'Registrar mi censo';
+        if (walkingLoader) {
+          walkingLoader.classList.add('hidden');
+          walkingLoader.classList.remove('flex');
+        }
+      }
+    });
+
+    resetBtn?.addEventListener('click', () => {
+      form.reset();
+      if (successBox) {
+        successBox.classList.add('hidden');
+        successBox.classList.remove('flex');
+      }
+      if (errorBox) errorBox.classList.add('hidden');
+      if (agePreview) agePreview.classList.add('hidden');
+      groupSelect.innerHTML =
+        '<option value="" disabled selected>Primero seleccioná una comunidad</option>';
+    });
+  });
+</script>

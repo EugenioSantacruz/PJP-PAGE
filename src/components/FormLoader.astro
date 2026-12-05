@@ -1,0 +1,103 @@
+---
+import WalkingPilgrim from './WalkingPilgrim.astro';
+
+interface Props {
+  id: string;
+  message?: string;
+}
+
+const { id, message = 'Enviando...' } = Astro.props;
+---
+
+<div
+  id={id}
+  role="status"
+  aria-live="polite"
+  class="hidden rounded-lg border border-outline bg-surface-subtle p-6 flex-col items-center justify-center gap-3 select-none"
+>
+  <div class="relative w-[280px] h-[165px] flex flex-col items-center justify-end pb-2 overflow-hidden">
+    <!-- Logo PJP de fondo difuminado -->
+    <div class="absolute inset-0 flex items-center justify-center pb-4 pointer-events-none">
+      <img
+        src="/logos/pjp.png"
+        alt=""
+        class="w-32 h-32 object-contain pjp-logo-difuminado"
+        width="128"
+        height="128"
+      />
+    </div>
+
+    <!-- Pista / calle de tierra + caminante -->
+    <div class="relative w-[240px] flex flex-col items-start">
+      <div class="pjp-walker-track w-16 h-18 -mb-1.5">
+        <WalkingPilgrim className="w-full h-full" />
+      </div>
+
+      <!-- Calle de tierra -->
+      <div class="w-full h-2.5 rounded-full bg-outline overflow-hidden border border-outline-strong/60">
+        <div class="pjp-road-fill h-full rounded-full bg-gradient-to-r from-[#8C5D22] via-[#C58F44] to-secondary"></div>
+      </div>
+    </div>
+  </div>
+
+  <p class="font-label font-medium text-label-lg text-primary text-center">
+    {message}
+  </p>
+  <p class="font-body text-body-sm text-on-surface-muted text-center">
+    Esto puede tomar unos segundos mientras guardamos tu ficha.
+  </p>
+</div>
+
+<style>
+  @keyframes logoDifuminacion {
+    0%, 100% {
+      opacity: 0.16;
+      filter: blur(3px);
+      transform: scale(0.96);
+    }
+    50% {
+      opacity: 0.36;
+      filter: blur(0.4px);
+      transform: scale(1.02);
+    }
+  }
+  @keyframes roadLoad {
+    0% { width: 0%; opacity: 0.9; }
+    88% { width: 100%; opacity: 1; }
+    95%, 100% { width: 100%; opacity: 0; }
+  }
+  @keyframes walkerAdvance {
+    0% { transform: translateX(0px); opacity: 0; }
+    8% { opacity: 1; }
+    85% { opacity: 1; }
+    92% { transform: translateX(176px); opacity: 0; }
+    100% { transform: translateX(176px); opacity: 0; }
+  }
+  .pjp-logo-difuminado {
+    animation: logoDifuminacion 2.6s ease-in-out infinite;
+    will-change: opacity, filter, transform;
+  }
+  .pjp-road-fill {
+    animation: roadLoad 3.6s linear infinite;
+  }
+  .pjp-walker-track {
+    animation: walkerAdvance 3.6s linear infinite;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pjp-logo-difuminado {
+      opacity: 0.25;
+      filter: none;
+      animation: none !important;
+    }
+    .pjp-road-fill {
+      width: 65%;
+      opacity: 1;
+      animation: none !important;
+    }
+    .pjp-walker-track {
+      transform: translateX(92px);
+      opacity: 1;
+      animation: none !important;
+    }
+  }
+</style>

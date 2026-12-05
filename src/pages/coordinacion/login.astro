@@ -1,0 +1,303 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Acceso de Encargados — PJP San José Obrero"
+  description="Acceso para coordinadores y encargados de los grupos juveniles de la PJP San José Obrero."
+  activePath="/coordinacion/login"
+>
+  <section class="bg-surface-subtle py-12 md:py-20">
+    <div class="max-w-md mx-auto px-6 flex flex-col gap-6">
+      <!-- Marca institucional centrada -->
+      <div class="flex flex-col items-center text-center gap-3 reveal-item">
+        <img
+          src="/logos/pjp.png"
+          alt="Logo Pastoral Juvenil Parroquial San José Obrero"
+          class="h-16 w-auto object-contain"
+          width="64"
+          height="64"
+        />
+        <span class="inline-flex items-center px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label font-medium text-label-sm uppercase tracking-wider">
+          Administración por grupo
+        </span>
+      </div>
+
+      <!-- Tarjeta única de acceso -->
+      <section
+        aria-labelledby="login-heading"
+        class="bg-surface border border-outline rounded-lg p-6 sm:p-8 flex flex-col gap-6 reveal-item"
+      >
+        <header class="flex flex-col gap-1.5 text-center">
+          <h1 id="login-heading" class="font-headline font-bold text-headline-md text-primary text-balance">
+            Acceso de encargados
+          </h1>
+          <p class="font-body text-body-sm text-on-surface-muted text-pretty">
+            Elegí tu grupo juvenil e ingresá su contraseña para editar mensajes, horarios y colores de la página.
+          </p>
+        </header>
+
+        <form id="coord-login-form" class="flex flex-col gap-5">
+          <!-- Selector de grupo -->
+          <label class="flex flex-col gap-1.5">
+            <span class="font-label font-medium text-label-lg text-on-surface">Grupo juvenil</span>
+            <select
+              id="login-group"
+              name="group"
+              required
+              class="w-full rounded border border-outline bg-surface px-3.5 py-2.5 font-body text-body-md text-on-surface focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent"
+            >
+              <option value="" disabled selected>Seleccioná tu grupo</option>
+              <option value="rej">REJ · Centro Parroquial</option>
+              <option value="mfcj">MFCJ · Centro Parroquial</option>
+              <option value="kairos">Kairós · Virgen de Caacupé</option>
+              <option value="adc">ADC · San Roque</option>
+              <option value="sanmiguel">Jóvenes San Miguel · San Miguel</option>
+              <option value="fatima">Jóvenes Fátima · Virgen de Fátima</option>
+            </select>
+          </label>
+
+          <!-- Contraseña del grupo con botón mostrar/ocultar -->
+          <div class="flex flex-col gap-1.5">
+            <label for="login-password" class="font-label font-medium text-label-lg text-on-surface">
+              Contraseña del grupo
+            </label>
+            <div class="relative flex items-center">
+              <span aria-hidden="true" class="absolute left-3.5 text-on-surface-muted pointer-events-none">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <rect width="18" height="11" x="3" y="11" rx="2" ry="2"></rect>
+                  <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                </svg>
+              </span>
+              <input
+                id="login-password"
+                name="password"
+                type="password"
+                required
+                autocomplete="current-password"
+                placeholder="Ingresá la clave de tu grupo"
+                class="w-full rounded border border-outline bg-surface pl-10 pr-11 py-2.5 font-body text-body-md text-on-surface placeholder:text-on-surface-muted/70 focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent"
+              />
+              <button
+                type="button"
+                id="toggle-password-btn"
+                aria-label="Mostrar u ocultar contraseña"
+                class="absolute right-2 inline-flex items-center justify-center w-8 h-8 rounded text-on-surface-muted hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent transition-colors duration-150 ease-out"
+              >
+                <svg id="eye-icon-open" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"></path>
+                  <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+                <svg id="eye-icon-closed" class="w-4 h-4 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"></path>
+                  <path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"></path>
+                  <path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"></path>
+                  <line x1="2" x2="22" y1="2" y2="22"></line>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Mensaje de error o éxito -->
+          <div
+            id="login-alert"
+            class="hidden p-3 rounded border border-outline bg-surface-subtle items-start gap-2.5"
+            role="alert"
+          >
+            <svg id="login-alert-icon" class="w-4 h-4 mt-0.5 shrink-0 text-error" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="12" x2="12" y1="8" y2="12"></line>
+              <line x1="12" x2="12.01" y1="16" y2="16"></line>
+            </svg>
+            <span id="login-alert-text" class="font-body text-body-sm text-error"></span>
+          </div>
+
+          <!-- Loader PJP Anillo Circular al ingresar -->
+          <div
+            id="login-ring-loader"
+            class="hidden flex-col items-center justify-center gap-3 py-3"
+            role="status"
+            aria-label="Verificando acceso"
+          >
+            <div class="relative w-24 h-24 flex items-center justify-center">
+              <svg class="absolute inset-0 w-full h-full pjp-ring-spin" viewBox="0 0 120 120" fill="none" aria-hidden="true">
+                <circle cx="60" cy="60" r="54" stroke="#E2E8F0" stroke-width="2"></circle>
+                <circle
+                  cx="60"
+                  cy="60"
+                  r="54"
+                  stroke="#78BE20"
+                  stroke-width="2.5"
+                  stroke-linecap="round"
+                  class="pjp-ring-arc"
+                  style="transform-box: fill-box; transform-origin: center;"
+                ></circle>
+              </svg>
+              <img
+                src="/logos/pjp.png"
+                alt=""
+                class="h-12 w-auto object-contain pjp-logo-breathe"
+                width="48"
+                height="48"
+              />
+            </div>
+            <span class="font-label font-medium text-label-sm text-primary">
+              Abriendo panel de coordinación...
+            </span>
+          </div>
+
+          <!-- Botón principal de ingreso -->
+          <button
+            id="login-submit-btn"
+            type="submit"
+            class="w-full inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded bg-primary text-on-primary font-label font-medium text-label-lg hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 disabled:opacity-75 disabled:cursor-not-allowed transition-colors duration-150 ease-out"
+          >
+            <span>Ingresar al panel</span>
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14"></path>
+              <path d="m12 5 7 7-7 7"></path>
+            </svg>
+          </button>
+        </form>
+
+        <!-- Ayuda progresiva y claves de prueba -->
+        <div class="pt-4 border-t border-outline flex flex-col gap-3">
+          <p class="font-body text-body-sm text-on-surface-muted text-center text-pretty">
+            ¿No tenés la clave de tu grupo? Solicitala a la coordinación general de la PJP.
+          </p>
+
+          <details class="rounded border border-outline bg-surface-subtle px-3.5 py-2.5">
+            <summary class="font-label font-medium text-label-sm text-primary cursor-pointer select-none">
+              Ver claves de acceso de prueba
+            </summary>
+            <ul class="mt-2.5 pt-2.5 border-t border-outline grid grid-cols-2 gap-x-4 gap-y-1.5 font-body text-label-sm text-on-surface-muted tabular-nums">
+              <li><span class="text-on-surface font-medium">REJ:</span> rej2026</li>
+              <li><span class="text-on-surface font-medium">MFCJ:</span> mfcj2026</li>
+              <li><span class="text-on-surface font-medium">Kairós:</span> kairos2026</li>
+              <li><span class="text-on-surface font-medium">ADC:</span> adc2026</li>
+              <li><span class="text-on-surface font-medium">San Miguel:</span> sanmiguel2026</li>
+              <li><span class="text-on-surface font-medium">Fátima:</span> fatima2026</li>
+            </ul>
+          </details>
+        </div>
+      </section>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  import { postToApi } from '../../lib/api';
+
+  const GROUP_NAMES: Record<string, string> = {
+    rej: 'REJ (Centro Parroquial)',
+    mfcj: 'MFCJ (Centro Parroquial)',
+    kairos: 'Kairós (Virgen de Caacupé)',
+    adc: 'ADC (San Roque)',
+    sanmiguel: 'Jóvenes San Miguel',
+    fatima: 'Jóvenes Virgen de Fátima',
+  };
+
+  document.addEventListener('astro:page-load', () => {
+    const form = document.getElementById('coord-login-form') as HTMLFormElement | null;
+    if (!form) return;
+
+    const groupSelect = document.getElementById('login-group') as HTMLSelectElement;
+    const passwordInput = document.getElementById('login-password') as HTMLInputElement;
+    const toggleBtn = document.getElementById('toggle-password-btn');
+    const eyeOpen = document.getElementById('eye-icon-open');
+    const eyeClosed = document.getElementById('eye-icon-closed');
+    const alertBox = document.getElementById('login-alert');
+    const alertText = document.getElementById('login-alert-text');
+    const alertIcon = document.getElementById('login-alert-icon');
+    const ringLoader = document.getElementById('login-ring-loader');
+    const submitBtn = document.getElementById('login-submit-btn') as HTMLButtonElement;
+
+    // Preseleccionar si viene ?grupo=
+    const params = new URLSearchParams(window.location.search);
+    const paramGroup = params.get('grupo') || '';
+    if (paramGroup && GROUP_NAMES[paramGroup]) {
+      groupSelect.value = paramGroup;
+    }
+
+    toggleBtn?.addEventListener('click', () => {
+      if (passwordInput.type === 'password') {
+        passwordInput.type = 'text';
+        eyeOpen?.classList.add('hidden');
+        eyeClosed?.classList.remove('hidden');
+      } else {
+        passwordInput.type = 'password';
+        eyeOpen?.classList.remove('hidden');
+        eyeClosed?.classList.add('hidden');
+      }
+    });
+
+    function showAlert(message: string, isSuccess: boolean) {
+      if (!alertBox || !alertText || !alertIcon) return;
+      alertText.textContent = message;
+      if (isSuccess) {
+        alertBox.className =
+          'p-3 rounded border border-secondary bg-secondary-container flex items-start gap-2.5';
+        alertText.className = 'font-body text-body-sm text-on-secondary-container';
+        alertIcon.setAttribute('class', 'w-4 h-4 mt-0.5 shrink-0 text-on-secondary-container');
+      } else {
+        alertBox.className =
+          'p-3 rounded border border-error/40 bg-error/5 flex items-start gap-2.5';
+        alertText.className = 'font-body text-body-sm text-error';
+        alertIcon.setAttribute('class', 'w-4 h-4 mt-0.5 shrink-0 text-error');
+      }
+    }
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (submitBtn.disabled) return;
+
+      const groupId = groupSelect.value;
+      const password = passwordInput.value.trim();
+
+      if (!groupId) {
+        showAlert('Seleccioná primero tu grupo juvenil.', false);
+        return;
+      }
+
+      submitBtn.disabled = true;
+      alertBox?.classList.add('hidden');
+      if (ringLoader) {
+        ringLoader.classList.remove('hidden');
+        ringLoader.classList.add('flex');
+      }
+
+      try {
+        const res = await postToApi({
+          action: 'panel_login',
+          entity_key: groupId,
+          password,
+        });
+
+        if (!res.ok) {
+          throw new Error(res.error || 'Contraseña incorrecta.');
+        }
+
+        try {
+          sessionStorage.setItem(
+            'pjp_coord_session',
+            JSON.stringify({ entity_key: groupId, password })
+          );
+          localStorage.setItem('pjp_authenticated_group', groupId);
+        } catch {}
+
+        showAlert(`Acceso concedido para ${GROUP_NAMES[groupId] || groupId}.`, true);
+        window.location.href = `/coordinacion?grupo=${encodeURIComponent(groupId)}`;
+      } catch (err) {
+        if (ringLoader) {
+          ringLoader.classList.add('hidden');
+          ringLoader.classList.remove('flex');
+        }
+        submitBtn.disabled = false;
+        showAlert(
+          err instanceof Error ? err.message : 'No se pudo verificar el acceso.',
+          false
+        );
+      }
+    });
+  });
+</script>

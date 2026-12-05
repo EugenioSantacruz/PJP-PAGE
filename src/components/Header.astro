@@ -1,0 +1,138 @@
+---
+interface Props {
+  activePath?: string;
+}
+
+const { activePath = '/' } = Astro.props;
+
+const navLinks = [
+  { href: '/', label: 'Inicio', match: '/' },
+  { href: '/#sobre-la-pjp', label: 'Sobre la PJP', match: 'sobre' },
+  { href: '/#comunidades', label: 'Comunidades', match: 'comunidades' },
+  { href: '/memorias', label: 'Memorias', match: '/memorias' },
+];
+---
+
+<header class="sticky top-0 z-40 bg-surface/95 backdrop-blur-sm border-b border-outline">
+  <div class="max-w-6xl mx-auto px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
+    <a
+      href="/"
+      class="flex items-center gap-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded"
+    >
+      <img
+        src="/logos/pjp.png"
+        alt="Logo Pastoral Juvenil Parroquial San José Obrero Ciudad del Este"
+        class="h-12 w-auto object-contain"
+        width="48"
+        height="48"
+      />
+      <div class="hidden sm:flex flex-col whitespace-nowrap">
+        <span class="font-headline font-semibold text-title-md text-primary leading-tight">
+          PJP San José Obrero
+        </span>
+        <span class="font-body text-label-sm text-on-surface-muted">
+          Ciudad del Este
+        </span>
+      </div>
+    </a>
+
+    <nav aria-label="Navegación principal" class="hidden lg:flex items-center gap-7">
+      {navLinks.map((link) => {
+        const isActive =
+          activePath === link.match ||
+          (link.match === 'comunidades' && activePath.startsWith('/comunidades'));
+        return (
+          <a
+            href={link.href}
+            class:list={[
+              'whitespace-nowrap font-label font-medium text-label-lg transition-colors duration-150 ease-out',
+              isActive
+                ? 'text-primary font-semibold'
+                : 'text-on-surface-muted hover:text-accent',
+            ]}
+          >
+            {link.label}
+          </a>
+        );
+      })}
+    </nav>
+
+    <div class="flex items-center gap-3">
+      <a
+        href="/censo"
+        class="whitespace-nowrap inline-flex items-center justify-center gap-2 px-4 sm:px-5 py-2.5 rounded bg-primary text-on-primary font-label font-medium text-label-lg hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 transition-colors duration-150 ease-out"
+      >
+        <span>Completar Censo</span>
+        <svg
+          class="w-4 h-4 hidden sm:block"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.75"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M5 12h14"></path>
+          <path d="m12 5 7 7-7 7"></path>
+        </svg>
+      </a>
+
+      <button
+        id="mobile-menu-btn"
+        type="button"
+        aria-label="Abrir menú de navegación"
+        aria-expanded="false"
+        aria-controls="mobile-menu"
+        class="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded border border-outline text-primary hover:bg-surface-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+      >
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="4" x2="20" y1="6" y2="6"></line>
+          <line x1="4" x2="20" y1="12" y2="12"></line>
+          <line x1="4" x2="20" y1="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Menú móvil -->
+  <div id="mobile-menu" class="hidden lg:hidden border-t border-outline bg-surface px-6 py-4">
+    <nav aria-label="Navegación móvil" class="flex flex-col gap-3">
+      {navLinks.map((link) => (
+        <a
+          href={link.href}
+          class="mobile-nav-link py-2 font-label font-medium text-body-md text-on-surface hover:text-accent transition-colors"
+        >
+          {link.label}
+        </a>
+      ))}
+      <a
+        href="/censo"
+        class="mobile-nav-link mt-1 inline-flex items-center justify-center px-4 py-2.5 rounded bg-primary text-on-primary font-label font-medium text-label-lg hover:bg-accent"
+      >
+        Censo de Grupos Juveniles
+      </a>
+    </nav>
+  </div>
+</header>
+
+<script>
+  document.addEventListener('astro:page-load', () => {
+    const btn = document.getElementById('mobile-menu-btn');
+    const menu = document.getElementById('mobile-menu');
+    if (!btn || !menu) return;
+
+    btn.addEventListener('click', () => {
+      const expanded = btn.getAttribute('aria-expanded') === 'true';
+      btn.setAttribute('aria-expanded', String(!expanded));
+      menu.classList.toggle('hidden');
+    });
+
+    menu.querySelectorAll('.mobile-nav-link').forEach((link) => {
+      link.addEventListener('click', () => {
+        btn.setAttribute('aria-expanded', 'false');
+        menu.classList.add('hidden');
+      });
+    });
+  });
+</script>

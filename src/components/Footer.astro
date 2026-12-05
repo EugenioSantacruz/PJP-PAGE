@@ -1,0 +1,109 @@
+---
+import { SEED_CONFIG } from '../data/seed';
+
+const igHandle = SEED_CONFIG.pjp_instagram.replace(/^@/, '');
+const igUrl = `https://www.instagram.com/${igHandle}/`;
+---
+
+<footer id="contacto" class="bg-primary text-on-primary py-14 border-t border-outline">
+  <div class="max-w-6xl mx-auto px-6 lg:px-8 grid grid-cols-1 md:grid-cols-12 gap-10">
+    <!-- Identidad y dirección -->
+    <div class="md:col-span-5 flex flex-col gap-4">
+      <div class="inline-flex self-start items-center gap-3 bg-surface rounded-md px-3 py-2">
+        <img
+          src="/logos/pjp.png"
+          alt="Logo PJP San José Obrero"
+          class="h-10 w-auto object-contain"
+          width="40"
+          height="40"
+        />
+      </div>
+      <p class="font-body text-body-md text-primary-container max-w-sm">
+        Pastoral Juvenil Parroquial — Parroquia San José Obrero, Ciudad del Este, Alto Paraná, Paraguay.
+      </p>
+      <p class="font-body text-body-sm text-primary-container/90">
+        Av. San José c/ Los Lapachos, Área 1 · Ciudad del Este
+      </p>
+    </div>
+
+    <!-- Menú rápido -->
+    <div class="md:col-span-3 flex flex-col gap-3">
+      <h3 class="font-title font-semibold text-title-md text-on-primary">Secciones</h3>
+      <ul class="flex flex-col gap-2.5">
+        <li>
+          <a href="/" class="font-body text-body-sm text-primary-container hover:text-on-primary transition-colors duration-150">
+            Inicio
+          </a>
+        </li>
+        <li>
+          <a href="/#sobre-la-pjp" class="font-body text-body-sm text-primary-container hover:text-on-primary transition-colors duration-150">
+            Sobre la PJP
+          </a>
+        </li>
+        <li>
+          <a href="/#comunidades" class="font-body text-body-sm text-primary-container hover:text-on-primary transition-colors duration-150">
+            Comunidades
+          </a>
+        </li>
+        <li>
+          <a href="/memorias" class="font-body text-body-sm text-primary-container hover:text-on-primary transition-colors duration-150">
+            Memorias de los Grupos
+          </a>
+        </li>
+        <li>
+          <a href="/censo" class="font-body text-body-sm text-secondary font-medium hover:text-on-primary transition-colors duration-150">
+            Censo de Grupos 2026
+          </a>
+        </li>
+        <li>
+          <a href="/coordinacion/login" class="font-body text-body-sm text-primary-container/80 hover:text-on-primary transition-colors duration-150">
+            Acceso encargados
+          </a>
+        </li>
+      </ul>
+    </div>
+
+    <!-- Redes y contacto directo -->
+    <div class="md:col-span-4 flex flex-col gap-3">
+      <h3 class="font-title font-semibold text-title-md text-on-primary">Conectate con nosotros</h3>
+      <p class="font-body text-body-sm text-primary-container">
+        Escribinos ante cualquier duda sobre horarios, retiros o cómo sumarte por primera vez a una comunidad.
+      </p>
+      <div class="flex flex-wrap items-center gap-3 pt-1">
+        <a
+          id="footer-ig-link"
+          href={igUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center gap-2 px-4 py-2 rounded border border-primary-container text-on-primary font-label font-medium text-label-lg hover:bg-accent hover:border-accent transition-colors duration-150"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect width="20" height="20" x="2" y="2" rx="5" ry="5"></rect>
+            <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+            <line x1="17.5" x2="17.51" y1="6.5" y2="6.5"></line>
+          </svg>
+          <span id="footer-ig-label">{SEED_CONFIG.pjp_instagram}</span>
+        </a>
+        <a
+          id="footer-wa-link"
+          href="/censo"
+          class="inline-flex items-center gap-2 px-4 py-2 rounded border border-primary-container text-on-primary font-label font-medium text-label-lg hover:bg-accent hover:border-accent transition-colors duration-150"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
+          </svg>
+          <span>Censo / Contacto</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="max-w-6xl mx-auto px-6 lg:px-8 mt-10 pt-6 border-t border-accent flex flex-col sm:flex-row items-center justify-between gap-4">
+    <span class="font-body text-body-sm text-primary-container">
+      Pastoral Juvenil Parroquial · Parroquia San José Obrero
+    </span>
+    <span class="font-body text-body-sm text-primary-container">
+      Ciudad del Este, Paraguay
+    </span>
+  </div>
+</footer>

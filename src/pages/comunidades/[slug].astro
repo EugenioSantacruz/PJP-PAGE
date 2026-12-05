@@ -1,0 +1,199 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SEED_COMUNIDADES, SEED_GRUPOS, type Comunidad } from '../../data/seed';
+
+export function getStaticPaths() {
+  return SEED_COMUNIDADES.map((comunidad) => ({
+    params: { slug: comunidad.slug },
+    props: { comunidad },
+  }));
+}
+
+interface Props {
+  comunidad: Comunidad;
+}
+
+const { comunidad } = Astro.props;
+const grupos = SEED_GRUPOS.filter(
+  (g) => g.comunidad_id === comunidad.id && g.estado_historia === 'activo' && g.activo
+);
+const isProject = comunidad.estado_pastoral === 'en_proyecto';
+---
+
+<BaseLayout
+  title={`${comunidad.nombre} — PJP San José Obrero`}
+  description={comunidad.descripcion_corta}
+  activePath={`/comunidades/${comunidad.slug}`}
+>
+  <!-- Encabezado de comunidad -->
+  <section class="bg-surface py-12 md:py-16 border-b border-outline">
+    <div class="max-w-6xl mx-auto px-6 lg:px-8 flex flex-col gap-8">
+      <div>
+        <a
+          href="/#comunidades"
+          class="inline-flex items-center gap-2 font-label font-medium text-label-lg text-accent hover:text-primary transition-colors duration-150 ease-out"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m12 19-7-7 7-7"></path>
+            <path d="M19 12H5"></path>
+          </svg>
+          <span>Volver a comunidades</span>
+        </a>
+      </div>
+
+      <div
+        transition:name={`community-card-${comunidad.slug}`}
+        class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center"
+      >
+        <div class="lg:col-span-7 flex flex-col items-start gap-5">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-secondary-container text-on-secondary-container font-label font-medium text-label-sm uppercase tracking-widest">
+              <span class="w-1.5 h-1.5 rounded-full bg-secondary" aria-hidden="true"></span>
+              <span>{comunidad.capilla_zona}</span>
+            </span>
+            {isProject && (
+              <span class="inline-flex items-center px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label font-medium text-label-sm uppercase tracking-wider">
+                Proyecto juvenil en camino
+              </span>
+            )}
+          </div>
+
+          <h1
+            transition:name={`community-title-${comunidad.slug}`}
+            class="font-display text-display-lg-mobile md:text-display-lg text-primary text-balance"
+          >
+            {comunidad.nombre}
+          </h1>
+
+          <p class="font-body text-body-lg text-on-surface-muted max-w-prose text-pretty">
+            {comunidad.historia || comunidad.descripcion_corta}
+          </p>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full pt-2">
+            <div class="bg-surface-subtle border border-outline rounded p-4 flex flex-col gap-1">
+              <span class="font-label font-medium text-label-sm text-on-surface-muted">Horario general</span>
+              <span class="font-body text-body-sm text-on-surface">{comunidad.dia_horario || 'A confirmar'}</span>
+            </div>
+            <div class="bg-surface-subtle border border-outline rounded p-4 flex flex-col gap-1">
+              <span class="font-label font-medium text-label-sm text-on-surface-muted">Punto de encuentro</span>
+              <span class="font-body text-body-sm text-on-surface">{comunidad.lugar_reunion || comunidad.capilla_zona}</span>
+            </div>
+          </div>
+
+          <div class="pt-2 flex flex-wrap gap-3">
+            <a
+              href={`/censo?comunidad=${comunidad.id}`}
+              class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded bg-primary text-on-primary font-label font-medium text-label-lg hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 transition-colors duration-150 ease-out"
+            >
+              <span>Completar Censo en esta comunidad</span>
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 12h14"></path>
+                <path d="m12 5 7 7-7 7"></path>
+              </svg>
+            </a>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5">
+          <div class="rounded-lg border border-outline overflow-hidden bg-surface-subtle">
+            <img
+              src={comunidad.imagen_url || '/images/community_detail_activity.jpg'}
+              alt={`Jóvenes de la comunidad ${comunidad.nombre}`}
+              class="w-full h-80 object-cover"
+            />
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Grupos juveniles de la comunidad o estado en proyecto -->
+  <section class="bg-surface-subtle py-16 md:py-20">
+    <div class="max-w-6xl mx-auto px-6 lg:px-8 flex flex-col gap-10">
+      {isProject ? (
+        <div class="bg-surface border border-outline rounded-lg p-8 md:p-10 flex flex-col gap-5 max-w-3xl">
+          <span class="inline-flex self-start items-center px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label font-medium text-label-sm uppercase tracking-wider">
+            Comunidad con proyecto juvenil en camino
+          </span>
+          <h2 class="font-headline font-bold text-headline-md text-primary">
+            ¿Querés ayudar a construir el espacio juvenil de {comunidad.nombre}?
+          </h2>
+          <p class="font-body text-body-md text-on-surface-muted">
+            {comunidad.nombre} forma parte activa de la red parroquial y está preparando la consolidación de su grupo juvenil. Si vivís cerca de {comunidad.capilla_zona} o querés sumarte a impulsar este proyecto, registrate en el Censo eligiendo esta comunidad.
+          </p>
+          <div>
+            <a
+              href={`/censo?comunidad=${comunidad.id}`}
+              class="inline-flex items-center gap-2 px-5 py-2.5 rounded bg-primary text-on-primary font-label font-medium text-label-lg hover:bg-accent transition-colors"
+            >
+              <span>Anotarme en el Censo</span>
+            </a>
+          </div>
+        </div>
+      ) : (
+        <>
+          <div class="flex flex-col gap-3 max-w-2xl">
+            <span class="font-label font-medium text-label-sm text-on-secondary-container uppercase tracking-wider">
+              Grupos juveniles
+            </span>
+            <h2 class="font-headline font-bold text-headline-lg-mobile md:text-headline-lg text-primary text-balance">
+              Grupos activos en {comunidad.nombre}
+            </h2>
+            <p class="font-body text-body-md text-on-surface-muted text-pretty">
+              Conocé la historia, actividades y puntos de encuentro de cada grupo juvenil que camina en esta comunidad.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
+            {grupos.map((g) => (
+              <article class="h-full bg-surface border border-outline rounded-md p-6 flex flex-col justify-between gap-6 hover:border-accent transition-colors duration-200">
+                <div class="flex flex-col gap-4">
+                  <div class="flex items-center gap-4">
+                    <div class="w-14 h-14 rounded-md border border-outline bg-surface p-1.5 flex items-center justify-center shrink-0">
+                      <img src={g.logo_url} alt={`Logo ${g.nombre}`} class="w-full h-full object-contain" />
+                    </div>
+                    <div class="flex flex-col">
+                      <h3 class="font-headline font-semibold text-headline-sm text-on-surface">{g.nombre}</h3>
+                      {g.orbita_rji && (
+                        <span class="font-label font-medium text-label-sm text-accent">
+                          Vinculado a la Red Juvenil Ignaciana (RJI)
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                  <p class="font-body text-body-md text-on-surface-muted">
+                    {g.descripcion_corta}
+                  </p>
+                  {g.actividades && (
+                    <p class="font-body text-body-sm text-on-surface-muted">
+                      <strong class="text-on-surface font-medium">Actividades:</strong> {g.actividades}
+                    </p>
+                  )}
+                </div>
+
+                <footer class="pt-4 border-t border-outline flex flex-wrap items-center justify-between gap-3">
+                  <a
+                    href={`/grupos/${g.slug}`}
+                    class="inline-flex items-center gap-2 font-label font-medium text-label-lg text-accent hover:text-primary transition-colors duration-150"
+                  >
+                    <span>Ver detalle del grupo</span>
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M5 12h14"></path>
+                      <path d="m12 5 7 7-7 7"></path>
+                    </svg>
+                  </a>
+                  <a
+                    href={`/censo?comunidad=${comunidad.id}&grupo=${g.id}`}
+                    class="font-label font-medium text-label-sm text-primary hover:underline"
+                  >
+                    Censarme en {g.sigla || g.nombre}
+                  </a>
+                </footer>
+              </article>
+            ))}
+          </div>
+        </>
+      )}
+    </div>
+  </section>
+</BaseLayout>

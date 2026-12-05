@@ -1,0 +1,491 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import WalkingPilgrim from '../components/WalkingPilgrim.astro';
+import { SEED_COMUNIDADES, SEED_GRUPOS } from '../data/seed';
+
+const activeGroups = SEED_GRUPOS.filter((g) => g.estado_historia === 'activo');
+const communitiesWithGroups = SEED_COMUNIDADES.map((com) => ({
+  ...com,
+  grupos: activeGroups.filter((g) => g.comunidad_id === com.id),
+}));
+---
+
+<BaseLayout
+  title="Pastoral Juvenil Parroquial (PJP) — San José Obrero, Ciudad del Este"
+  activePath="/"
+  showSplash={true}
+>
+  <!-- 1. Sección Hero (Portada) -->
+  <section id="inicio" class="bg-surface py-16 md:py-20 border-b border-outline">
+    <div class="max-w-6xl mx-auto px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+      <div class="lg:col-span-6 flex flex-col items-start gap-6">
+        <span
+          data-hero-stagger="0"
+          class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-secondary-container text-on-secondary-container font-label font-medium text-label-sm uppercase tracking-widest"
+        >
+          <span class="w-1.5 h-1.5 rounded-full bg-secondary" aria-hidden="true"></span>
+          <span>Parroquia San José Obrero · CDE</span>
+        </span>
+
+        <h1
+          data-hero-stagger="1"
+          class="font-display text-display-lg-mobile md:text-display-lg text-primary text-balance"
+        >
+          Un espacio para crecer en comunidad
+        </h1>
+
+        <p
+          data-hero-stagger="2"
+          class="font-body text-body-lg text-on-surface-muted max-w-prose text-pretty"
+        >
+          Si formás parte de un grupo juvenil o querés sumarte a caminar en la fe y el servicio en Ciudad del Este, conocé nuestras 5 comunidades y completá el Censo 2026 de la PJP.
+        </p>
+
+        <div data-hero-stagger="3" class="flex flex-wrap items-center gap-4 pt-2">
+          <a
+            href="/censo"
+            class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded bg-primary text-on-primary font-label font-medium text-label-lg hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 transition-colors duration-150 ease-out"
+          >
+            <span>Completar Censo 2026</span>
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14"></path>
+              <path d="m12 5 7 7-7 7"></path>
+            </svg>
+          </a>
+
+          <a
+            href="#comunidades"
+            class="inline-flex items-center justify-center px-5 py-3 rounded bg-surface text-primary border border-outline-strong font-label font-medium text-label-lg hover:bg-surface-subtle hover:border-accent hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 transition-colors duration-150 ease-out"
+          >
+            <span>Explorar comunidades</span>
+          </a>
+        </div>
+      </div>
+
+      <div data-hero-stagger="4" class="lg:col-span-6">
+        <div class="rounded-lg border border-outline overflow-hidden bg-surface-subtle">
+          <img
+            src="/images/hero_community_youth.jpg"
+            alt="Jóvenes de la Pastoral Juvenil Parroquial compartiendo una actividad al aire libre en el patio de la parroquia"
+            class="w-full h-80 md:h-96 object-cover"
+          />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Sección "Sobre la PJP" -->
+  <section id="sobre-la-pjp" class="bg-surface-subtle py-16 md:py-20 border-b border-outline">
+    <div class="max-w-6xl mx-auto px-6 lg:px-8 flex flex-col gap-12 reveal-item">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
+        <div class="lg:col-span-7 flex flex-col gap-4">
+          <span class="font-label font-medium text-label-sm text-on-secondary-container uppercase tracking-wider">
+            Sobre la PJP
+          </span>
+          <h2 class="font-headline font-bold text-headline-lg-mobile md:text-headline-lg text-primary text-balance">
+            Cómo nos organizamos para caminar juntos
+          </h2>
+          <p class="font-body text-body-md text-on-surface-muted max-w-prose text-pretty">
+            La Pastoral Juvenil Parroquial articula la vida juvenil de toda la Parroquia San José Obrero. Nos organizamos en Comunidades cercanas a cada capilla o zona, y dentro de cada comunidad funcionan distintos Grupos juveniles con identidad propia.
+          </p>
+        </div>
+
+        <div class="lg:col-span-5">
+          <div class="bg-surface border border-outline rounded-md p-5 flex items-center justify-between gap-2">
+            <div class="flex flex-col">
+              <span class="font-label font-medium text-label-sm text-on-surface-muted">Nivel 1</span>
+              <span class="font-title font-semibold text-title-md text-primary">PJP</span>
+            </div>
+            <svg class="w-4 h-4 text-secondary shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14"></path>
+              <path d="m12 5 7 7-7 7"></path>
+            </svg>
+            <div class="flex flex-col">
+              <span class="font-label font-medium text-label-sm text-on-surface-muted">Nivel 2</span>
+              <span class="font-title font-semibold text-title-md text-primary">Comunidades</span>
+            </div>
+            <svg class="w-4 h-4 text-secondary shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14"></path>
+              <path d="m12 5 7 7-7 7"></path>
+            </svg>
+            <div class="flex flex-col">
+              <span class="font-label font-medium text-label-sm text-on-surface-muted">Nivel 3</span>
+              <span class="font-title font-semibold text-title-md text-primary">Grupos</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
+        <article class="h-full bg-surface border border-outline rounded-md p-6 flex flex-col gap-4">
+          <div class="w-10 h-10 rounded bg-primary-container text-on-primary-container flex items-center justify-center">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"></circle>
+              <polyline points="12 6 12 12 16 14"></polyline>
+            </svg>
+          </div>
+          <header class="flex flex-col gap-1">
+            <h3 class="font-title font-semibold text-title-md text-on-surface">Horarios de encuentro</h3>
+            <p class="font-label font-medium text-label-sm text-accent">Fines de semana</p>
+          </header>
+          <p class="font-body text-body-md text-on-surface-muted">
+            Cada grupo define su horario semanal para compartir formación, dinámicas, oración y proyectos solidarios sin interferir con estudios o trabajo.
+          </p>
+        </article>
+
+        <article class="h-full bg-surface border border-outline rounded-md p-6 flex flex-col gap-4">
+          <div class="w-10 h-10 rounded bg-primary-container text-on-primary-container flex items-center justify-center">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path>
+              <circle cx="12" cy="10" r="3"></circle>
+            </svg>
+          </div>
+          <header class="flex flex-col gap-1">
+            <h3 class="font-title font-semibold text-title-md text-on-surface">Ubicación en la parroquia</h3>
+            <p class="font-label font-medium text-label-sm text-accent">Centro Parroquial y capillas</p>
+          </header>
+          <p class="font-body text-body-md text-on-surface-muted">
+            Nos reunimos en el Centro Parroquial San José Obrero y en las capillas de nuestras comunidades para que siempre tengas un punto cerca de casa.
+          </p>
+        </article>
+
+        <article class="h-full bg-surface border border-outline rounded-md p-6 flex flex-col gap-4">
+          <div class="w-10 h-10 rounded bg-primary-container text-on-primary-container flex items-center justify-center">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+              <circle cx="9" cy="7" r="4"></circle>
+              <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+              <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+            </svg>
+          </div>
+          <header class="flex flex-col gap-1">
+            <h3 class="font-title font-semibold text-title-md text-on-surface">Red parroquial viva</h3>
+            <p class="font-label font-medium text-label-sm text-accent">5 comunidades · 4 grupos activos</p>
+          </header>
+          <p class="font-body text-body-md text-on-surface-muted">
+            Jóvenes de toda la parroquia participan durante el año, acompañando también a las comunidades que están proyectando su nuevo grupo juvenil.
+          </p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Sección "Comunidades" (5 comunidades reales) -->
+  <section id="comunidades" class="bg-surface py-16 md:py-20 border-b border-outline">
+    <div class="max-w-6xl mx-auto px-6 lg:px-8 flex flex-col gap-12">
+      <div class="flex flex-col gap-3 max-w-2xl reveal-item">
+        <span class="font-label font-medium text-label-sm text-on-secondary-container uppercase tracking-wider">
+          Comunidades
+        </span>
+        <h2 class="font-headline font-bold text-headline-lg-mobile md:text-headline-lg text-primary text-balance">
+          Encontrá la comunidad más cercana a vos
+        </h2>
+        <p class="font-body text-body-md text-on-surface-muted text-pretty">
+          La PJP San José Obrero camina a través de 5 comunidades. Explorá cada una, conocé sus grupos juveniles y sumate al censo oficial.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
+        {communitiesWithGroups.map((com, index) => {
+          const isProject = com.estado_pastoral === 'en_proyecto';
+          return (
+            <article
+              style={`--stagger-index: ${index};`}
+              transition:name={`community-card-${com.slug}`}
+              class="group/card reveal-item h-full bg-surface border border-outline rounded-md p-6 flex flex-col justify-between gap-5 hover:border-accent hover:-translate-y-0.5 transition-[border-color,transform,opacity] duration-200 ease-out"
+            >
+              <div class="flex flex-col gap-4">
+                <header class="flex flex-col gap-2">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label font-medium text-label-sm">
+                      {com.capilla_zona}
+                    </span>
+                    {isProject && (
+                      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-primary-container text-on-primary-container font-label font-medium text-label-sm">
+                        Proyecto en camino
+                      </span>
+                    )}
+                  </div>
+
+                  <h3
+                    transition:name={`community-title-${com.slug}`}
+                    class="font-title font-semibold text-title-md text-on-surface"
+                  >
+                    {com.nombre}
+                  </h3>
+
+                  <div class="flex items-center gap-2 text-on-surface-muted">
+                    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect width="18" height="18" x="3" y="4" rx="2"></rect>
+                      <line x1="16" x2="16" y1="2" y2="6"></line>
+                      <line x1="8" x2="8" y1="2" y2="6"></line>
+                      <line x1="3" x2="21" y1="10" y2="10"></line>
+                    </svg>
+                    <span class="font-body text-body-sm">{com.dia_horario}</span>
+                  </div>
+                </header>
+
+                <p class="font-body text-body-md text-on-surface-muted">
+                  {com.descripcion_corta}
+                </p>
+
+                {com.grupos.length > 0 ? (
+                  <div class="flex flex-col gap-2">
+                    <span class="font-label font-medium text-label-sm text-on-surface-muted">
+                      {com.grupos.length > 1 ? 'Grupos en esta comunidad' : 'Grupo en esta comunidad'}
+                    </span>
+                    <div class="flex flex-wrap items-center gap-2.5">
+                      {com.grupos.map((g) => (
+                        <a
+                          href={`/grupos/${g.slug}`}
+                          class="inline-flex items-center gap-2 pr-3 pl-1.5 py-1 rounded-md border border-outline bg-surface-subtle hover:border-accent transition-colors duration-200"
+                        >
+                          <div class="w-8 h-8 rounded bg-surface p-0.5 flex items-center justify-center shrink-0 overflow-hidden">
+                            <img
+                              src={g.logo_url}
+                              alt={`Logo ${g.nombre}`}
+                              class="w-full h-full object-contain"
+                              loading="lazy"
+                            />
+                          </div>
+                          <span class="font-label font-medium text-label-sm text-on-surface">
+                            {g.sigla || g.nombre}
+                          </span>
+                        </a>
+                      ))}
+                    </div>
+                  </div>
+                ) : (
+                  <div class="rounded border border-outline bg-surface-subtle p-3">
+                    <p class="font-body text-body-sm text-on-surface-muted">
+                      Espacio abierto para jóvenes del barrio que quieran sumarse a iniciar el grupo juvenil.
+                    </p>
+                  </div>
+                )}
+              </div>
+
+              <footer class="pt-4 border-t border-outline flex items-center justify-between gap-3">
+                <a
+                  href={`/comunidades/${com.slug}`}
+                  class="inline-flex items-center gap-2 font-label font-medium text-label-lg text-accent group-hover/card:text-primary hover:text-primary transition-colors duration-200"
+                >
+                  <span>Ver comunidad</span>
+                  <svg class="w-4 h-4 group-hover/card:translate-x-1 transition-transform duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M5 12h14"></path>
+                    <path d="m12 5 7 7-7 7"></path>
+                  </svg>
+                </a>
+                <a
+                  href={`/censo?comunidad=${com.id}`}
+                  class="font-label font-medium text-label-sm text-on-surface-muted hover:text-primary transition-colors"
+                >
+                  Ir al censo
+                </a>
+              </footer>
+            </article>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Sección "Red Juvenil Ignaciana Paraguay (RJI)" -->
+  <section id="red-ignaciana" class="bg-surface-subtle py-16 md:py-24 border-b border-outline">
+    <div class="max-w-6xl mx-auto px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center reveal-item">
+      <div class="lg:col-span-5 flex flex-col gap-5">
+        <div class="flex items-center gap-3">
+          <img
+            src="/logos/jesuitas.png"
+            alt="Emblema Compañía de Jesús — Espiritualidad Ignaciana"
+            class="w-10 h-10 object-contain shrink-0"
+            loading="lazy"
+          />
+          <span class="font-label font-medium text-label-sm text-on-secondary-container uppercase tracking-wider">
+            Red nacional
+          </span>
+        </div>
+
+        <div class="flex items-center gap-4">
+          <h2 class="font-headline font-bold text-headline-lg-mobile md:text-headline-lg text-primary text-balance">
+            Caminamos junto a la Red Juvenil Ignaciana Paraguay
+          </h2>
+          <WalkingPilgrim className="w-20 h-24 shrink-0" />
+        </div>
+
+        <p class="font-body text-body-md text-on-surface-muted max-w-prose text-pretty">
+          La PJP San José Obrero se vincula con la Red Juvenil Ignaciana Paraguay (RJI), compartiendo espiritualidad ignaciana, retiros, misiones y encuentros nacionales. Dentro de nuestra parroquia, el grupo REJ orbita directamente en la red junto a toda la pastoral.
+        </p>
+
+        <div class="flex flex-wrap gap-2 pt-1">
+          {activeGroups.map((g) => (
+            <a
+              href={`/grupos/${g.slug}`}
+              class="px-3 py-1 rounded-full border border-outline bg-surface font-label font-medium text-label-sm text-primary hover:border-accent transition-colors"
+            >
+              {g.nombre}
+            </a>
+          ))}
+        </div>
+
+        <div class="pt-2">
+          <a
+            href="/censo"
+            class="inline-flex items-center gap-2 px-5 py-2.5 rounded bg-surface text-primary border border-outline-strong font-label font-medium text-label-lg hover:bg-surface-subtle hover:border-accent hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 transition-colors duration-150 ease-out"
+          >
+            <span>Registrarme en el Censo</span>
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14"></path>
+              <path d="m12 5 7 7-7 7"></path>
+            </svg>
+          </a>
+        </div>
+      </div>
+
+      <!-- Columna derecha: Órbita de logos alrededor de la RJI -->
+      <div class="lg:col-span-7 flex flex-col items-center justify-center">
+        <div class="rji-orbit-stage relative w-full max-w-[340px] sm:max-w-[440px] aspect-square flex items-center justify-center">
+          <div aria-hidden="true" class="absolute inset-8 sm:inset-7 rounded-full border border-dashed border-outline-strong pointer-events-none"></div>
+          <div aria-hidden="true" class="absolute inset-20 sm:inset-24 rounded-full border border-outline pointer-events-none"></div>
+
+          <!-- Centro: RJI -->
+          <div class="relative z-10 w-36 h-36 sm:w-44 sm:h-44 rounded-full bg-surface border-2 border-outline p-4 flex items-center justify-center shadow-sm">
+            <img
+              src="/logos/rji.png"
+              alt="Logo Red Juvenil Ignaciana Paraguay"
+              class="w-full h-full object-contain"
+              loading="lazy"
+            />
+          </div>
+
+          <!-- Anillo giratorio con los logos -->
+          <div class="rji-orbit-ring absolute inset-0 pointer-events-none">
+            <div class="rji-orbit-item pointer-events-auto" style="--angle: 0deg;">
+              <div class="rji-orbit-badge">
+                <a
+                  href="#comunidades"
+                  title="PJP San José Obrero"
+                  class="rji-orbit-upright flex w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-surface border border-outline p-1.5 items-center justify-center hover:border-accent hover:scale-105 transition-[border-color,transform] duration-200 shadow-sm"
+                >
+                  <img src="/logos/pjp.png" alt="Logo PJP San José Obrero" class="w-full h-full object-contain" loading="lazy" />
+                </a>
+              </div>
+            </div>
+
+            <div class="rji-orbit-item pointer-events-auto" style="--angle: 72deg;">
+              <div class="rji-orbit-badge">
+                <a
+                  href="/grupos/rej"
+                  title="REJ — Centro Parroquial"
+                  class="rji-orbit-upright flex w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-surface border border-outline p-1.5 items-center justify-center hover:border-accent hover:scale-105 transition-[border-color,transform] duration-200 shadow-sm"
+                >
+                  <img src="/logos/rej.png" alt="Logo REJ" class="w-full h-full object-contain" loading="lazy" />
+                </a>
+              </div>
+            </div>
+
+            <div class="rji-orbit-item pointer-events-auto" style="--angle: 144deg;">
+              <div class="rji-orbit-badge">
+                <a
+                  href="/grupos/mfcj-san-jose-obrero"
+                  title="MFCJ Base San José Obrero"
+                  class="rji-orbit-upright flex w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-surface border border-outline p-1.5 items-center justify-center hover:border-accent hover:scale-105 transition-[border-color,transform] duration-200 shadow-sm"
+                >
+                  <img src="/logos/mfcj.png" alt="Logo MFCJ Base San José Obrero" class="w-full h-full object-contain" loading="lazy" />
+                </a>
+              </div>
+            </div>
+
+            <div class="rji-orbit-item pointer-events-auto" style="--angle: 216deg;">
+              <div class="rji-orbit-badge">
+                <a
+                  href="/grupos/adc"
+                  title="ADC — Comunidad San Roque"
+                  class="rji-orbit-upright flex w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-surface border border-outline p-1 items-center justify-center hover:border-accent hover:scale-105 transition-[border-color,transform] duration-200 shadow-sm overflow-hidden"
+                >
+                  <img src="/logos/adc.png" alt="Logo ADC" class="w-full h-full object-contain" loading="lazy" />
+                </a>
+              </div>
+            </div>
+
+            <div class="rji-orbit-item pointer-events-auto" style="--angle: 288deg;">
+              <div class="rji-orbit-badge">
+                <a
+                  href="/grupos/kairos"
+                  title="Kairós — Comunidad Virgen de Caacupé"
+                  class="rji-orbit-upright flex w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-surface border border-outline p-1.5 items-center justify-center hover:border-accent hover:scale-105 transition-[border-color,transform] duration-200 shadow-sm"
+                >
+                  <img src="/logos/kairos.png" alt="Logo Kairós" class="w-full h-full object-contain" loading="lazy" />
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <p class="font-body text-body-sm text-on-surface-muted text-center text-balance max-w-md pt-2">
+          Pasá el cursor por encima para pausar y hacé clic en cualquier logo para conocer su grupo.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. Destacado: Censo 2026 (Foco Principal) + Memorias de los Grupos -->
+  <section class="bg-surface py-16 md:py-20">
+    <div class="max-w-6xl mx-auto px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch reveal-item">
+      <!-- Tarjeta principal: Censo 2026 -->
+      <div class="lg:col-span-7 bg-primary text-on-primary rounded-lg p-8 md:p-10 flex flex-col justify-between gap-6">
+        <div class="flex flex-col gap-3">
+          <span class="inline-flex self-start items-center px-3 py-1 rounded-full bg-secondary text-on-secondary font-label font-semibold text-label-sm uppercase tracking-wider">
+            Censo oficial · 2026
+          </span>
+          <h2 class="font-headline font-bold text-headline-lg-mobile md:text-headline-lg text-on-primary text-balance">
+            ¿Ya completaste el Censo de Grupos Juveniles?
+          </h2>
+          <p class="font-body text-body-md text-primary-container max-w-prose">
+            Queremos conocer a todos los jóvenes que hoy forman parte de la PJP en nuestras 5 comunidades. Completar tu ficha toma menos de 2 minutos.
+          </p>
+        </div>
+
+        <div>
+          <a
+            href="/censo"
+            class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded bg-surface text-primary font-label font-semibold text-label-lg hover:bg-secondary-container hover:text-on-secondary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-surface transition-colors duration-150"
+          >
+            <span>Ir al formulario del Censo</span>
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14"></path>
+              <path d="m12 5 7 7-7 7"></path>
+            </svg>
+          </a>
+        </div>
+      </div>
+
+      <!-- Tarjeta secundaria: Memorias de los Grupos -->
+      <div class="lg:col-span-5 bg-kairos-surface-subtle border border-outline-strong rounded-lg p-8 md:p-10 flex flex-col justify-between gap-6">
+        <div class="flex flex-col gap-3">
+          <span class="inline-flex self-start items-center px-3 py-1 rounded-full bg-adc-gold-container text-adc-on-gold-container font-label font-medium text-label-sm uppercase tracking-wider">
+            Archivo vivo
+          </span>
+          <h2 class="font-headline font-bold text-headline-md text-kairos-on-primary-container text-balance">
+            Memorias de los Grupos
+          </h2>
+          <p class="font-body text-body-md text-on-surface-muted">
+            Recorré la historia de los grupos que hoy continúan caminando y de aquellos que dejaron huella en nuestra parroquia.
+          </p>
+        </div>
+
+        <div>
+          <a
+            href="/memorias"
+            class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded bg-surface text-kairos-on-primary-container border border-outline-strong font-label font-medium text-label-lg hover:border-kairos-primary transition-colors duration-150"
+          >
+            <span>Explorar Memorias</span>
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14"></path>
+              <path d="m12 5 7 7-7 7"></path>
+            </svg>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

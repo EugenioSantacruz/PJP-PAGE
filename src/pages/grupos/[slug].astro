@@ -1,0 +1,331 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import {
+  GROUP_THEMES,
+  SEED_COMUNIDADES,
+  SEED_GRUPOS,
+  type Grupo,
+} from '../../data/seed';
+
+export function getStaticPaths() {
+  return SEED_GRUPOS.filter((g) => g.estado_historia === 'activo').map((grupo) => ({
+    params: { slug: grupo.slug },
+    props: { grupo },
+  }));
+}
+
+interface Props {
+  grupo: Grupo;
+}
+
+const { grupo } = Astro.props;
+const comunidad = SEED_COMUNIDADES.find((c) => c.id === grupo.comunidad_id);
+const theme = GROUP_THEMES[grupo.id] || {
+  badgeBg: 'bg-secondary-container',
+  badgeText: 'text-on-secondary-container',
+  primaryText: 'text-primary',
+  primaryBg: 'bg-primary',
+  primaryHover: 'hover:bg-accent',
+  surfaceSubtle: 'bg-surface-subtle',
+  accentText: 'text-accent',
+  borderAccent: 'border-outline',
+};
+---
+
+<BaseLayout
+  title={`${grupo.nombre} — PJP San José Obrero`}
+  description={grupo.descripcion_corta}
+  activePath={`/grupos/${grupo.slug}`}
+>
+  <section id="grupo-hero-section" class="bg-surface py-12 md:py-16 border-b border-outline">
+    <div class="max-w-6xl mx-auto px-6 lg:px-8 flex flex-col gap-8">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <a
+          href={comunidad ? `/comunidades/${comunidad.slug}` : '/#comunidades'}
+          class="inline-flex items-center gap-2 font-label font-medium text-label-lg text-accent hover:text-primary transition-colors duration-150 ease-out"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m12 19-7-7 7-7"></path>
+            <path d="M19 12H5"></path>
+          </svg>
+          <span>Volver a {comunidad ? comunidad.nombre : 'comunidades'}</span>
+        </a>
+        <a
+          href="/coordinacion/login"
+          class="font-label font-medium text-label-sm text-on-surface-muted hover:text-primary transition-colors"
+        >
+          Administrar grupo
+        </a>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+        <div class="lg:col-span-7 flex flex-col items-start gap-5">
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="grupo-community-pill" class={`inline-flex items-center gap-2 px-3 py-1 rounded-full font-label font-medium text-label-sm uppercase tracking-wider ${theme.badgeBg} ${theme.badgeText}`}>
+              {comunidad ? comunidad.nombre : 'PJP San José Obrero'}
+            </span>
+            {grupo.orbita_rji && (
+              <span class="inline-flex items-center px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label font-medium text-label-sm">
+                Red Juvenil Ignaciana (RJI)
+              </span>
+            )}
+          </div>
+
+          <h1 id="grupo-title" class={`font-display text-display-lg-mobile md:text-display-lg text-balance ${theme.primaryText}`}>
+            {grupo.nombre}
+          </h1>
+
+          <p id="grupo-historia" class="font-body text-body-lg text-on-surface-muted max-w-prose text-pretty">
+            {grupo.historia || grupo.descripcion_corta}
+          </p>
+
+          <!-- Aviso semanal del coordinador (visible si existe en panel) -->
+          <div id="grupo-weekly-announcement" class="hidden w-full rounded-md border border-outline bg-surface-subtle p-4 flex-col gap-1">
+            <span id="grupo-announcement-label" class={`font-label font-medium text-label-sm uppercase tracking-wider ${theme.accentText}`}>
+              Aviso de la semana
+            </span>
+            <p id="grupo-announcement-text" class="font-body text-body-sm text-on-surface"></p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full pt-2">
+            <div class={`border rounded p-4 flex flex-col gap-1 ${theme.surfaceSubtle} ${theme.borderAccent}`}>
+              <span class="font-label font-medium text-label-sm text-on-surface-muted">Punto de encuentro</span>
+              <span id="grupo-punto-encuentro" class="font-body text-body-sm text-on-surface">{grupo.punto_encuentro || 'A confirmar'}</span>
+            </div>
+            <div class={`border rounded p-4 flex flex-col gap-1 ${theme.surfaceSubtle} ${theme.borderAccent}`}>
+              <span class="font-label font-medium text-label-sm text-on-surface-muted">Día y horario</span>
+              <span id="grupo-dia-horario" class="font-body text-body-sm text-on-surface">{grupo.dia_horario || 'A confirmar'}</span>
+            </div>
+          </div>
+
+          <div class="pt-2 flex flex-wrap gap-3" data-grupo-id={grupo.id} data-grupo-slug={grupo.slug} id="grupo-actions-bar">
+            <a
+              id="grupo-cta-btn"
+              href={`/censo?comunidad=${grupo.comunidad_id}&grupo=${grupo.id}`}
+              class={`inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded text-on-primary font-label font-medium text-label-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 transition-colors duration-150 ease-out ${theme.primaryBg} ${theme.primaryHover}`}
+            >
+              <span id="grupo-cta-label">Completar Censo como integrante</span>
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 12h14"></path>
+                <path d="m12 5 7 7-7 7"></path>
+              </svg>
+            </a>
+            <a
+              id="grupo-ig-btn"
+              href={grupo.instagram ? `https://www.instagram.com/${grupo.instagram.replace(/^@/, '')}/` : '#'}
+              target="_blank"
+              rel="noopener noreferrer"
+              class:list={[
+                'inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded bg-surface text-on-surface border border-outline-strong font-label font-medium text-label-lg hover:border-accent transition-colors',
+                !grupo.instagram && 'hidden',
+              ]}
+            >
+              <span>Instagram</span>
+            </a>
+            <a
+              id="grupo-wa-btn"
+              href={grupo.link_grupo_wa || '#'}
+              target="_blank"
+              rel="noopener noreferrer"
+              class:list={[
+                'inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded bg-surface text-on-surface border border-outline-strong font-label font-medium text-label-lg hover:border-accent transition-colors',
+                !grupo.link_grupo_wa && 'hidden',
+              ]}
+            >
+              <span>Grupo WhatsApp</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 flex justify-center">
+          <div class={`w-full max-w-sm aspect-square rounded-lg border p-10 flex items-center justify-center ${theme.surfaceSubtle} ${theme.borderAccent}`}>
+            <img
+              src={grupo.logo_url}
+              alt={`Logo oficial de ${grupo.nombre}`}
+              class="w-full h-full object-contain"
+            />
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="bg-surface-subtle py-16 md:py-20">
+    <div class="max-w-6xl mx-auto px-6 lg:px-8 grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div class="bg-surface border border-outline rounded-md p-6 flex flex-col gap-3">
+        <span class={`font-label font-medium text-label-sm uppercase tracking-wider ${theme.accentText}`}>
+          Vida del grupo
+        </span>
+        <h2 class="font-headline font-bold text-headline-md text-on-surface">
+          Actividades principales
+        </h2>
+        <p id="grupo-actividades" class="font-body text-body-md text-on-surface-muted">
+          {grupo.actividades || grupo.descripcion_corta}
+        </p>
+        <ul id="grupo-extra-schedules" class="hidden flex-col gap-2 pt-2 border-t border-outline"></ul>
+      </div>
+
+      <div class="bg-surface border border-outline rounded-md p-6 flex flex-col justify-between gap-4">
+        <div class="flex flex-col gap-3">
+          <span class="font-label font-medium text-label-sm text-on-secondary-container uppercase tracking-wider">
+            Censo 2026
+          </span>
+          <h2 class="font-headline font-bold text-headline-md text-primary">
+            ¿Formás parte de {grupo.sigla || grupo.nombre}?
+          </h2>
+          <p class="font-body text-body-md text-on-surface-muted">
+            Tu registro en el censo ayuda a la coordinación de la PJP a acompañar mejor a cada grupo y comunidad.
+          </p>
+        </div>
+        <div>
+          <a
+            href={`/censo?comunidad=${grupo.comunidad_id}&grupo=${grupo.id}`}
+            class="inline-flex items-center gap-2 font-label font-medium text-label-lg text-primary hover:text-accent transition-colors"
+          >
+            <span>Registrar mi participación en el Censo</span>
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14"></path>
+              <path d="m12 5 7 7-7 7"></path>
+            </svg>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  import { fetchBootstrap } from '../../lib/api';
+
+  const SLUG_TO_PANEL_KEY: Record<string, string> = {
+    rej: 'rej',
+    'mfcj-san-jose-obrero': 'mfcj',
+    kairos: 'kairos',
+    adc: 'adc',
+  };
+
+  document.addEventListener('astro:page-load', async () => {
+    const actionsBar = document.getElementById('grupo-actions-bar');
+    const grupoId = actionsBar?.getAttribute('data-grupo-id');
+    const grupoSlug = actionsBar?.getAttribute('data-grupo-slug') || '';
+    if (!grupoId) return;
+
+    const punto = document.getElementById('grupo-punto-encuentro');
+    const horario = document.getElementById('grupo-dia-horario');
+    const actividades = document.getElementById('grupo-actividades');
+    const igBtn = document.getElementById('grupo-ig-btn') as HTMLAnchorElement | null;
+    const waBtn = document.getElementById('grupo-wa-btn') as HTMLAnchorElement | null;
+
+    // 1. Hidratación en vivo desde Apps Script
+    const data = await fetchBootstrap();
+    const liveGroup = data?.grupos?.find((g) => g.id === grupoId);
+    if (liveGroup) {
+      if (punto && liveGroup.punto_encuentro) punto.textContent = liveGroup.punto_encuentro;
+      if (horario && liveGroup.dia_horario) horario.textContent = liveGroup.dia_horario;
+      if (actividades && liveGroup.actividades) actividades.textContent = liveGroup.actividades;
+
+      if (igBtn && liveGroup.instagram) {
+        const handle = liveGroup.instagram.replace(/^@/, '');
+        igBtn.href = liveGroup.instagram.startsWith('http')
+          ? liveGroup.instagram
+          : `https://www.instagram.com/${handle}/`;
+        igBtn.classList.remove('hidden');
+      }
+
+      if (waBtn && liveGroup.link_grupo_wa) {
+        waBtn.href = liveGroup.link_grupo_wa;
+        waBtn.classList.remove('hidden');
+      }
+    }
+
+    // 2. Aplicar configuración guardada en Google Sheets (Panel_Grupos) o fallback local
+    const panelKey = SLUG_TO_PANEL_KEY[grupoSlug];
+    if (!panelKey) return;
+
+    const sheetPanel = data?.panel_grupos?.find((p) => p.id === panelKey);
+    let ov: {
+      tagline?: string;
+      announcement?: string;
+      ctaMessage?: string;
+      day?: string;
+      time?: string;
+      location?: string;
+      extraSchedules?: Array<{ title: string; when: string }>;
+      colors?: { primary?: string; accent?: string; surface?: string };
+    } | null = null;
+
+    if (sheetPanel) {
+      let extra: Array<{ title: string; when: string }> = [];
+      try {
+        extra = sheetPanel.actividades_extra ? JSON.parse(sheetPanel.actividades_extra) : [];
+      } catch {
+        extra = [];
+      }
+      ov = {
+        tagline: sheetPanel.lema_bienvenida,
+        announcement: sheetPanel.aviso_semana,
+        ctaMessage: sheetPanel.cta_texto,
+        day: sheetPanel.dia_principal,
+        time: sheetPanel.horario_detalle,
+        location: sheetPanel.lugar,
+        extraSchedules: Array.isArray(extra) ? extra : [],
+        colors: {
+          primary: sheetPanel.color_primario,
+          accent: sheetPanel.color_acento,
+          surface: sheetPanel.color_fondo,
+        },
+      };
+    } else {
+      try {
+        const overrides = JSON.parse(localStorage.getItem('pjp_group_overrides') || '{}');
+        ov = overrides[panelKey] || null;
+      } catch {
+        ov = null;
+      }
+    }
+
+    if (!ov) return;
+
+    const historia = document.getElementById('grupo-historia');
+    const annBox = document.getElementById('grupo-weekly-announcement');
+    const annLabel = document.getElementById('grupo-announcement-label');
+    const annText = document.getElementById('grupo-announcement-text');
+    const ctaLabel = document.getElementById('grupo-cta-label');
+    const ctaBtn = document.getElementById('grupo-cta-btn');
+    const titleEl = document.getElementById('grupo-title');
+    const heroEl = document.getElementById('grupo-hero-section');
+    const extraUl = document.getElementById('grupo-extra-schedules');
+
+    if (historia && ov.tagline) historia.textContent = ov.tagline;
+    if (punto && ov.location) punto.textContent = ov.location;
+    if (horario && (ov.day || ov.time)) {
+      horario.textContent = [ov.day, ov.time].filter(Boolean).join(' · ');
+    }
+    if (ctaLabel && ov.ctaMessage) ctaLabel.textContent = ov.ctaMessage;
+
+    if (annBox && annText && ov.announcement) {
+      annText.textContent = ov.announcement;
+      annBox.classList.remove('hidden');
+      annBox.classList.add('flex');
+    }
+
+    if (extraUl && Array.isArray(ov.extraSchedules) && ov.extraSchedules.length > 0) {
+      extraUl.innerHTML = ov.extraSchedules
+        .map(
+          (item) =>
+            `<li class="flex items-center justify-between gap-2 text-body-sm"><span class="text-on-surface font-medium">${item.title}</span><span class="text-on-surface-muted tabular-nums">${item.when}</span></li>`
+        )
+        .join('');
+      extraUl.classList.remove('hidden');
+      extraUl.classList.add('flex');
+    }
+
+    if (ov.colors) {
+      if (heroEl && ov.colors.surface) heroEl.style.backgroundColor = ov.colors.surface;
+      if (titleEl && ov.colors.primary) titleEl.style.color = ov.colors.primary;
+      if (ctaBtn && ov.colors.primary) ctaBtn.style.backgroundColor = ov.colors.primary;
+      if (annLabel && ov.colors.accent) annLabel.style.color = ov.colors.accent;
+      if (annBox && ov.colors.accent) annBox.style.borderColor = `${ov.colors.accent}44`;
+    }
+  });
+</script>

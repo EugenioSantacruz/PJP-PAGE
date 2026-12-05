@@ -1,0 +1,507 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import WalkingPilgrim from '../components/WalkingPilgrim.astro';
+import FormLoader from '../components/FormLoader.astro';
+import {
+  SEED_COMUNIDADES,
+  SEED_CONFIG,
+  SEED_GRUPOS,
+  SEED_HISTORICOS,
+} from '../data/seed';
+
+const activeGroups = SEED_GRUPOS.filter((g) => g.estado_historia === 'activo' && g.activo);
+const historicalGroups = SEED_HISTORICOS;
+
+function getCommunityName(comId: string) {
+  return SEED_COMUNIDADES.find((c) => c.id === comId)?.nombre || 'Parroquia San José Obrero';
+}
+---
+
+<BaseLayout
+  title="Memorias de los Grupos — PJP San José Obrero"
+  description="Archivo vivo de los grupos juveniles actuales e históricos de la Pastoral Juvenil Parroquial San José Obrero."
+  activePath="/memorias"
+>
+  <!-- Cabecera editorial -->
+  <section class="bg-surface-subtle border-b border-outline py-14 md:py-16">
+    <div class="max-w-4xl mx-auto px-6 lg:px-8 flex flex-col items-center text-center gap-4">
+      <span class="inline-flex items-center px-3 py-1 rounded-full bg-secondary-container text-on-secondary-container font-label font-medium text-label-sm uppercase tracking-wider">
+        Archivo vivo · PJP San José Obrero
+      </span>
+
+      <h1 class="font-display text-display-lg-mobile md:text-display-lg text-primary text-balance">
+        Memorias de Nuestros Grupos
+      </h1>
+
+      <p class="font-body text-body-lg text-on-surface-muted max-w-prose text-pretty">
+        Cada grupo juvenil dejó una historia en nuestra parroquia. Acá guardamos el testimonio de los grupos que siguen caminando hoy y de aquellos que ya cerraron su ciclo, pero siguen vivos en la memoria de San José Obrero.
+      </p>
+
+      <div class="pt-2">
+        <a
+          href="#reportar-grupo"
+          class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded bg-primary text-on-primary font-label font-medium text-label-lg hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 transition-colors duration-150 ease-out"
+        >
+          <span>¿Falta algún grupo por contar?</span>
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 5v14"></path>
+            <path d="m19 12-7 7-7-7"></path>
+          </svg>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 1. Grupos activos: Hoy continúan la historia -->
+  <section class="bg-surface py-14 md:py-20 border-b border-outline">
+    <div class="max-w-6xl mx-auto px-6 lg:px-8 flex flex-col gap-10">
+      <div class="flex flex-col gap-2 max-w-2xl">
+        <span class="font-label font-medium text-label-sm text-on-secondary-container uppercase tracking-wider">
+          Presente vivo
+        </span>
+        <h2 class="font-headline font-bold text-headline-lg-mobile md:text-headline-lg text-primary text-balance">
+          Hoy continúan la historia
+        </h2>
+        <p class="font-body text-body-md text-on-surface-muted text-pretty">
+          Los grupos juveniles que hoy siguen reuniéndose, sirviendo y animando la vida de nuestras comunidades parroquiales.
+        </p>
+      </div>
+
+      <div id="memories-active-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
+        {activeGroups.map((g) => (
+          <article class="memory-card h-full bg-surface border border-outline rounded-md p-6 flex flex-col justify-between gap-5">
+            <div class="flex flex-col gap-4">
+              <div class="flex items-center justify-between gap-3">
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label font-medium text-label-sm">
+                  Grupo activo
+                </span>
+                <span class="font-label font-medium text-label-sm text-on-surface-muted">
+                  {getCommunityName(g.comunidad_id)}
+                </span>
+              </div>
+
+              <div class="flex items-center gap-3">
+                <div class="w-12 h-12 rounded-md border border-outline bg-surface p-1 flex items-center justify-center shrink-0 overflow-hidden">
+                  <img src={g.logo_url} alt={`Logo ${g.nombre}`} class="w-full h-full object-contain" loading="lazy" />
+                </div>
+                <div class="flex flex-col">
+                  <h3 class="font-title font-semibold text-title-md text-on-surface">{g.nombre}</h3>
+                  <span class="font-body text-body-sm text-on-surface-muted">
+                    {g.punto_encuentro || getCommunityName(g.comunidad_id)}
+                  </span>
+                </div>
+              </div>
+
+              <p class="font-body text-body-md text-on-surface-muted">
+                {g.historia || g.descripcion_corta}
+              </p>
+            </div>
+
+            <footer class="pt-4 border-t border-outline flex items-center justify-between gap-2">
+              <a
+                href={`/grupos/${g.slug}`}
+                class="font-label font-medium text-label-sm text-accent hover:text-primary transition-colors duration-150"
+              >
+                Visitar página del grupo
+              </a>
+              <a
+                href={`/censo?comunidad=${g.comunidad_id}&grupo=${g.id}`}
+                class="font-label font-medium text-label-sm text-on-surface-muted hover:text-primary transition-colors"
+              >
+                Censarme acá
+              </a>
+            </footer>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Grupos históricos: Pero todo tiene su comienzo -->
+  <section class="bg-kairos-surface-subtle py-14 md:py-20 border-b border-outline">
+    <div class="max-w-6xl mx-auto px-6 lg:px-8 flex flex-col gap-10">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-6">
+        <div class="flex flex-col gap-2 max-w-2xl">
+          <span class="inline-flex self-start items-center px-2.5 py-0.5 rounded-full bg-adc-gold-container text-adc-on-gold-container font-label font-medium text-label-sm uppercase tracking-wider">
+            Raíces de la parroquia
+          </span>
+          <h2 class="font-headline font-bold text-headline-lg-mobile md:text-headline-lg text-kairos-on-primary-container text-balance">
+            Pero todo tiene su comienzo
+          </h2>
+          <p class="font-body text-body-md text-on-surface-muted text-pretty">
+            Acá guardamos las memorias de los grupos que ya no están activos, pero abrieron camino y dejaron huella en generaciones de jóvenes.
+          </p>
+        </div>
+        <div class="hidden md:flex items-center justify-center shrink-0">
+          <WalkingPilgrim className="w-24 h-28" />
+        </div>
+      </div>
+
+      <div id="memories-historical-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
+        {historicalGroups.map((g) => (
+          <article class="memory-card h-full bg-kairos-primary-container border border-outline-strong rounded-md p-6 flex flex-col justify-between gap-5">
+            <div class="flex flex-col gap-4">
+              <div class="flex items-center justify-between gap-3">
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-adc-gold-container text-adc-on-gold-container font-label font-medium text-label-sm">
+                  Memoria histórica
+                </span>
+                <span class="font-label font-medium text-label-sm text-kairos-on-primary-container">
+                  {g.punto_encuentro || getCommunityName(g.comunidad_id)}
+                </span>
+              </div>
+
+              <div class="flex items-center gap-3">
+                <div class="w-12 h-12 rounded-md border border-outline-strong bg-surface p-0.5 flex items-center justify-center shrink-0 overflow-hidden">
+                  {g.logo_url ? (
+                    <img src={g.logo_url} alt={`Logo ${g.nombre}`} class="w-full h-full object-contain" loading="lazy" />
+                  ) : (
+                    <span class="font-headline font-bold text-title-md text-kairos-on-primary-container">
+                      {g.sigla || g.nombre.slice(0, 3).toUpperCase()}
+                    </span>
+                  )}
+                </div>
+                <div class="flex flex-col">
+                  <h3 class="font-title font-semibold text-title-md text-kairos-on-primary-container">
+                    {g.nombre}
+                  </h3>
+                  {(g.anio_inicio || g.anio_fin) && (
+                    <span class="font-body text-body-sm text-on-surface-muted">
+                      Etapa {g.anio_inicio || '?'} – {g.anio_fin || 'Actualidad'}
+                    </span>
+                  )}
+                </div>
+              </div>
+
+              <p class="font-body text-body-md text-on-surface-muted">
+                {g.descripcion_corta}
+              </p>
+            </div>
+
+            <footer class="pt-4 border-t border-outline-strong">
+              <span class="font-label font-medium text-label-sm text-kairos-on-primary-container">
+                {g.historia || 'Huella viva en la historia de la PJP'}
+              </span>
+            </footer>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Registro abierto para comunicar qué grupo falta -->
+  <section id="reportar-grupo" class="bg-surface py-16 md:py-20">
+    <div class="max-w-3xl mx-auto px-6 lg:px-8 flex flex-col gap-8">
+      <div class="text-center flex flex-col items-center gap-3">
+        <span class="font-label font-medium text-label-sm text-on-secondary-container uppercase tracking-wider">
+          Construyamos la historia juntos
+        </span>
+        <h2 class="font-headline font-bold text-headline-lg-mobile md:text-headline-lg text-primary text-balance">
+          ¿Falta algún grupo por contar?
+        </h2>
+        <p class="font-body text-body-md text-on-surface-muted max-w-prose text-pretty">
+          Si formaste parte de un grupo que ya no está o conocés uno que todavía no aparece acá, dejános los datos para sumarlo al archivo oficial de la PJP.
+        </p>
+      </div>
+
+      <div id="memorias-closed-banner" class="hidden bg-surface-subtle border border-outline-strong rounded-lg p-8 text-center">
+        <p class="font-body text-body-md text-on-surface-muted">
+          El registro de sugerencias de memorias está pausado temporalmente.
+        </p>
+      </div>
+
+      <div id="memorias-form-card" class="bg-surface border border-outline rounded-lg p-6 md:p-10">
+        <form id="missing-group-form" class="flex flex-col gap-6">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- Nombre del grupo -->
+            <label class="flex flex-col gap-1.5 w-full">
+              <span class="font-label font-medium text-label-lg text-on-surface">
+                Nombre del grupo <span class="text-error">*</span>
+              </span>
+              <input
+                id="missing-name"
+                type="text"
+                name="nombre_grupo"
+                required
+                placeholder="Ej. Grupo Juvenil Semilla"
+                class="w-full rounded border border-outline bg-surface px-3.5 py-2.5 font-body text-body-md text-on-surface placeholder:text-on-surface-muted/70 focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent"
+              />
+            </label>
+
+            <!-- Comunidad -->
+            <label class="flex flex-col gap-1.5 w-full">
+              <span class="font-label font-medium text-label-lg text-on-surface">
+                Comunidad o capilla <span class="font-body text-body-sm text-on-surface-muted">(opcional)</span>
+              </span>
+              <select
+                id="missing-community"
+                name="comunidad_referencia"
+                class="w-full rounded border border-outline bg-surface px-3.5 py-2.5 font-body text-body-md text-on-surface focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent"
+              >
+                <option value="">Seleccioná una comunidad</option>
+                {SEED_COMUNIDADES.map((c) => (
+                  <option value={c.nombre}>{c.nombre}</option>
+                ))}
+                <option value="Otra capilla / zona">Otra capilla / zona</option>
+              </select>
+            </label>
+          </div>
+
+          <!-- Época o años -->
+          <label class="flex flex-col gap-1.5 w-full">
+            <span class="font-label font-medium text-label-lg text-on-surface">
+              Época o años aproximados <span class="font-body text-body-sm text-on-surface-muted">(opcional)</span>
+            </span>
+            <input
+              id="missing-years"
+              type="text"
+              name="epoca_aprox"
+              placeholder="Ej. 2009 – 2015 o Década del 2000"
+              class="w-full rounded border border-outline bg-surface px-3.5 py-2.5 font-body text-body-md text-on-surface placeholder:text-on-surface-muted/70 focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent"
+            />
+          </label>
+
+          <!-- Relato / notas -->
+          <label class="flex flex-col gap-1.5 w-full">
+            <span class="font-label font-medium text-label-lg text-on-surface">
+              Contanos su historia o qué recordás <span class="text-error">*</span>
+            </span>
+            <textarea
+              id="missing-story"
+              name="relato_notas"
+              rows="3"
+              required
+              placeholder="Qué actividades hacían, quiénes lo integraban, dónde se reunían o qué huella dejó en la parroquia..."
+              class="w-full rounded border border-outline bg-surface px-3.5 py-2.5 font-body text-body-md text-on-surface placeholder:text-on-surface-muted/70 focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent"
+            ></textarea>
+          </label>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <label class="flex flex-col gap-1.5 w-full">
+              <span class="font-label font-medium text-label-lg text-on-surface">
+                Tu nombre <span class="font-body text-body-sm text-on-surface-muted">(opcional)</span>
+              </span>
+              <input
+                id="missing-author"
+                type="text"
+                name="enviado_por"
+                placeholder="Ej. Carlos Mendoza"
+                class="w-full rounded border border-outline bg-surface px-3.5 py-2.5 font-body text-body-md text-on-surface placeholder:text-on-surface-muted/70 focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent"
+              />
+            </label>
+
+            <label class="flex flex-col gap-1.5 w-full">
+              <span class="font-label font-medium text-label-lg text-on-surface">
+                WhatsApp de contacto <span class="font-body text-body-sm text-on-surface-muted">(opcional)</span>
+              </span>
+              <input
+                id="missing-wa"
+                type="tel"
+                name="contacto_whatsapp"
+                inputmode="tel"
+                placeholder="+595 981 000 000"
+                class="w-full rounded border border-outline bg-surface px-3.5 py-2.5 font-body text-body-md text-on-surface placeholder:text-on-surface-muted/70 focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent"
+              />
+            </label>
+          </div>
+
+          <div
+            id="missing-error"
+            class="hidden rounded-md border border-error bg-error/5 p-4 text-error font-body text-body-sm"
+            role="alert"
+          ></div>
+
+          <div class="pt-1">
+            <button
+              id="missing-submit-btn"
+              type="submit"
+              class="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded bg-primary text-on-primary font-label font-medium text-label-lg hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 disabled:opacity-75 disabled:cursor-not-allowed transition-colors duration-150 ease-out"
+            >
+              <svg
+                id="missing-spinner"
+                class="hidden w-4 h-4 spinner-minimal"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                aria-hidden="true"
+              >
+                <path d="M21 12a9 9 0 1 1-6.219-8.56"></path>
+              </svg>
+              <span id="missing-submit-label">Enviar memoria del grupo</span>
+            </button>
+          </div>
+
+          <FormLoader id="missing-walking-loader" message="Guardando memoria del grupo..." />
+
+          <div
+            id="missing-success"
+            class="hidden rounded-md border border-secondary bg-secondary-container p-4 items-start gap-3"
+            role="status"
+          >
+            <svg
+              class="w-5 h-5 text-on-secondary-container shrink-0 mt-0.5"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.75"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="10"></circle>
+              <path d="m9 12 2 2 4-4"></path>
+            </svg>
+            <div class="flex flex-col gap-1">
+              <p class="font-title font-semibold text-title-md text-on-secondary-container">
+                Sugerencia recibida
+              </p>
+              <p id="missing-success-text" class="font-body text-body-sm text-on-secondary-container">
+                {SEED_CONFIG.memorias_sugerencias_activo
+                  ? 'Gracias por ayudar a reconstruir la historia de la PJP San José Obrero.'
+                  : ''}
+              </p>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  import { fetchBootstrap, postToApi } from '../lib/api';
+
+  document.addEventListener('astro:page-load', async () => {
+    const form = document.getElementById('missing-group-form') as HTMLFormElement | null;
+    if (!form) return;
+
+    const submitBtn = document.getElementById('missing-submit-btn') as HTMLButtonElement;
+    const spinner = document.getElementById('missing-spinner');
+    const submitLabel = document.getElementById('missing-submit-label');
+    const errorBox = document.getElementById('missing-error');
+    const successBox = document.getElementById('missing-success');
+    const successText = document.getElementById('missing-success-text');
+    const walkingLoader = document.getElementById('missing-walking-loader');
+    const closedBanner = document.getElementById('memorias-closed-banner');
+    const formCard = document.getElementById('memorias-form-card');
+
+    // Verificar config pública y grupos históricos desde el Sheet
+    const liveData = await fetchBootstrap();
+    if (liveData?.config?.memorias_sugerencias_activo === false) {
+      formCard?.classList.add('hidden');
+      closedBanner?.classList.remove('hidden');
+    }
+
+    // Si en el Sheet se agregaron grupos históricos nuevos, los sumamos a la grilla
+    const histGrid = document.getElementById('memories-historical-grid');
+    if (histGrid && Array.isArray(liveData?.grupos)) {
+      const sheetHistoricos = liveData.grupos.filter(
+        (g) => g.estado_historia === 'historico' && g.activo
+      );
+      if (sheetHistoricos.length > 0) {
+        const comMap = new Map(
+          (liveData.comunidades || []).map((c) => [c.id, c.nombre])
+        );
+        sheetHistoricos.forEach((g) => {
+          const comName = comMap.get(g.comunidad_id) || 'Parroquia San José Obrero';
+          const article = document.createElement('article');
+          article.className =
+            'memory-card h-full bg-kairos-primary-container border border-outline-strong rounded-md p-6 flex flex-col justify-between gap-5';
+          const etapa =
+            g.anio_inicio || g.anio_fin
+              ? `<span class="font-body text-body-sm text-on-surface-muted">Etapa ${g.anio_inicio || '?'} – ${g.anio_fin || 'Cierre'}</span>`
+              : '';
+          article.innerHTML = `
+            <div class="flex flex-col gap-4">
+              <div class="flex items-center justify-between gap-3">
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-adc-gold-container text-adc-on-gold-container font-label font-medium text-label-sm">Memoria histórica</span>
+                <span class="font-label font-medium text-label-sm text-kairos-on-primary-container">${comName}</span>
+              </div>
+              <div class="flex items-center gap-3">
+                <div class="w-12 h-12 rounded-md border border-outline-strong bg-surface flex items-center justify-center font-headline font-bold text-title-md text-kairos-on-primary-container shrink-0">
+                  ${g.sigla || g.nombre.slice(0, 3).toUpperCase()}
+                </div>
+                <div class="flex flex-col">
+                  <h3 class="font-title font-semibold text-title-md text-kairos-on-primary-container">${g.nombre}</h3>
+                  ${etapa}
+                </div>
+              </div>
+              <p class="font-body text-body-md text-on-surface-muted">${g.descripcion_corta}</p>
+            </div>
+            <footer class="pt-4 border-t border-outline-strong">
+              <span class="font-label font-medium text-label-sm text-kairos-on-primary-container">${g.historia || 'Archivo PJP San José Obrero'}</span>
+            </footer>
+          `;
+          histGrid.appendChild(article);
+        });
+      }
+    }
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (submitBtn.disabled) return;
+
+      errorBox?.classList.add('hidden');
+      if (successBox) {
+        successBox.classList.add('hidden');
+        successBox.classList.remove('flex');
+      }
+
+      const nombre_grupo = (document.getElementById('missing-name') as HTMLInputElement).value.trim();
+      const comunidad_referencia = (document.getElementById('missing-community') as HTMLSelectElement).value;
+      const epoca_aprox = (document.getElementById('missing-years') as HTMLInputElement).value.trim();
+      const relato_notas = (document.getElementById('missing-story') as HTMLTextAreaElement).value.trim();
+      const enviado_por = (document.getElementById('missing-author') as HTMLInputElement).value.trim();
+      const contacto_whatsapp = (document.getElementById('missing-wa') as HTMLInputElement).value.trim();
+
+      submitBtn.disabled = true;
+      spinner?.classList.remove('hidden');
+      if (submitLabel) submitLabel.textContent = 'Enviando...';
+      if (walkingLoader) {
+        walkingLoader.classList.remove('hidden');
+        walkingLoader.classList.add('flex');
+        walkingLoader.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+
+      try {
+        const res = await postToApi({
+          action: 'memoria_sugerencia',
+          nombre_grupo,
+          comunidad_referencia: comunidad_referencia || undefined,
+          epoca_aprox: epoca_aprox || undefined,
+          relato_notas,
+          enviado_por: enviado_por || undefined,
+          contacto_whatsapp: contacto_whatsapp || undefined,
+        });
+
+        if (!res.ok) {
+          throw new Error(res.error || 'No se pudo enviar la sugerencia.');
+        }
+
+        if (successText) {
+          successText.textContent = `Recibimos la memoria de "${nombre_grupo}". El equipo de coordinación de la PJP la revisará para sumarla al archivo.`;
+        }
+        if (successBox) {
+          successBox.classList.remove('hidden');
+          successBox.classList.add('flex');
+        }
+        form.reset();
+      } catch (err) {
+        if (errorBox) {
+          errorBox.textContent =
+            err instanceof Error ? err.message : 'Ocurrió un error al enviar tu aporte.';
+          errorBox.classList.remove('hidden');
+        }
+      } finally {
+        submitBtn.disabled = false;
+        spinner?.classList.add('hidden');
+        if (submitLabel) submitLabel.textContent = 'Enviar memoria del grupo';
+        if (walkingLoader) {
+          walkingLoader.classList.add('hidden');
+          walkingLoader.classList.remove('flex');
+        }
+      }
+    });
+  });
+</script>

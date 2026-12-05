@@ -1,0 +1,966 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import FormLoader from '../../components/FormLoader.astro';
+---
+
+<BaseLayout
+  title="Panel del Coordinador — PJP San José Obrero"
+  description="Panel de administración para encargados de grupos juveniles de la PJP San José Obrero."
+  activePath="/coordinacion"
+>
+  <!-- Cabecera del Panel + Selector de Grupo -->
+  <section class="bg-surface border-b border-outline py-10 md:py-12">
+    <div class="max-w-6xl mx-auto px-6 lg:px-8 flex flex-col gap-8">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-6">
+        <div class="flex flex-col gap-3 max-w-2xl">
+          <span class="inline-flex self-start items-center px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label font-medium text-label-sm uppercase tracking-wider">
+            Administración de comunidades
+          </span>
+          <h1 class="font-display text-display-lg-mobile md:text-display-lg text-primary text-balance">
+            Panel del Coordinador
+          </h1>
+          <p class="font-body text-body-md text-on-surface-muted max-w-prose text-pretty">
+            Editá los mensajes de bienvenida, avisos semanales, horarios de encuentro y los colores propios de la página de tu grupo.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3 self-start md:self-auto">
+          <span
+            id="save-status-pill"
+            class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-secondary-container text-on-secondary-container font-label font-medium text-label-sm"
+          >
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M20 6 9 17l-5-5"></path>
+            </svg>
+            <span id="save-status-text">Sincronizado</span>
+          </span>
+
+          <a
+            id="view-public-page-btn"
+            href="/grupos/rej"
+            class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded border border-outline-strong bg-surface text-primary font-label font-medium text-label-sm hover:border-accent transition-colors"
+          >
+            <span>Ver página pública</span>
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+              <polyline points="15 3 21 3 21 9"></polyline>
+              <line x1="10" x2="21" y1="14" y2="3"></line>
+            </svg>
+          </a>
+
+          <button
+            id="logout-btn"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded border border-outline bg-surface-subtle text-on-surface-muted font-label font-medium text-label-sm hover:text-error hover:border-error/40 transition-colors"
+          >
+            Cerrar sesión
+          </button>
+        </div>
+      </div>
+
+      <!-- Selector de grupo juvenil -->
+      <div class="flex flex-col gap-3">
+        <span class="font-label font-medium text-label-sm uppercase tracking-wider text-on-surface-muted">
+          Grupo que estás editando
+        </span>
+        <div
+          id="group-selector-bar"
+          role="tablist"
+          aria-label="Seleccionar grupo juvenil"
+          class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3"
+        ></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Área de trabajo principal: Editor + Vista previa en vivo -->
+  <section class="bg-surface-subtle py-10 md:py-12">
+    <div class="max-w-6xl mx-auto px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <!-- Columna izquierda: Controles de edición -->
+      <div class="lg:col-span-7 flex flex-col gap-6">
+        <!-- Tarjeta 1: Mensajes de la página -->
+        <article class="bg-surface border border-outline rounded-md p-6 md:p-8 flex flex-col gap-6 reveal-item">
+          <header class="flex items-start justify-between gap-4 border-b border-outline pb-4">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                </svg>
+              </div>
+              <div class="flex flex-col gap-0.5">
+                <h2 class="font-headline font-semibold text-headline-sm text-on-surface">
+                  Mensajes de la página
+                </h2>
+                <p class="font-body text-body-sm text-on-surface-muted">
+                  Textos visibles en la cabecera y avisos semanales del grupo.
+                </p>
+              </div>
+            </div>
+          </header>
+
+          <div class="flex flex-col gap-5">
+            <div class="flex flex-col gap-1.5">
+              <label class="flex flex-col gap-1.5">
+                <span class="font-label font-medium text-label-lg text-on-surface">
+                  Lema o mensaje de bienvenida
+                </span>
+                <input
+                  id="input-tagline"
+                  type="text"
+                  maxlength="120"
+                  class="w-full rounded border border-outline bg-surface px-3.5 py-2.5 font-body text-body-md text-on-surface placeholder:text-on-surface-muted focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent"
+                />
+              </label>
+              <span class="font-body text-body-sm text-on-surface-muted">
+                Aparece debajo del nombre del grupo en su portada.
+              </span>
+            </div>
+
+            <label class="flex flex-col gap-1.5">
+              <span class="font-label font-medium text-label-lg text-on-surface">
+                Aviso importante de la semana
+              </span>
+              <textarea
+                id="input-announcement"
+                rows="3"
+                maxlength="240"
+                class="w-full rounded border border-outline bg-surface px-3.5 py-2.5 font-body text-body-md text-on-surface placeholder:text-on-surface-muted focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent resize-y"
+              ></textarea>
+              <span class="font-body text-body-sm text-on-surface-muted">
+                Ideal para retiros, colectas, ensayos o cambios puntuales.
+              </span>
+            </label>
+
+            <label class="flex flex-col gap-1.5">
+              <span class="font-label font-medium text-label-lg text-on-surface">
+                Invitación para jóvenes nuevos
+              </span>
+              <input
+                id="input-cta-message"
+                type="text"
+                maxlength="80"
+                class="w-full rounded border border-outline bg-surface px-3.5 py-2.5 font-body text-body-md text-on-surface placeholder:text-on-surface-muted focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent"
+              />
+            </label>
+          </div>
+        </article>
+
+        <!-- Tarjeta 2: Horarios y actividades -->
+        <article class="bg-surface border border-outline rounded-md p-6 md:p-8 flex flex-col gap-6 reveal-item">
+          <header class="flex items-start justify-between gap-4 border-b border-outline pb-4">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <polyline points="12 6 12 12 16 14"></polyline>
+                </svg>
+              </div>
+              <div class="flex flex-col gap-0.5">
+                <h2 class="font-headline font-semibold text-headline-sm text-on-surface">
+                  Horarios de encuentro
+                </h2>
+                <p class="font-body text-body-sm text-on-surface-muted">
+                  Definí el encuentro principal y sumá actividades semanales.
+                </p>
+              </div>
+            </div>
+          </header>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            <label class="flex flex-col gap-1.5">
+              <span class="font-label font-medium text-label-lg text-on-surface">Día principal</span>
+              <select
+                id="input-day"
+                class="w-full rounded border border-outline bg-surface px-3.5 py-2.5 font-body text-body-md text-on-surface focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent"
+              >
+                <option value="Sábados">Sábados</option>
+                <option value="Domingos">Domingos</option>
+                <option value="Viernes">Viernes</option>
+                <option value="Miércoles">Miércoles</option>
+              </select>
+            </label>
+
+            <label class="flex flex-col gap-1.5">
+              <span class="font-label font-medium text-label-lg text-on-surface">Horario</span>
+              <input
+                id="input-time"
+                type="text"
+                placeholder="Ej. 17:00 a 19:00 hs"
+                class="w-full rounded border border-outline bg-surface px-3.5 py-2.5 font-body text-body-md text-on-surface placeholder:text-on-surface-muted focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent tabular-nums"
+              />
+            </label>
+
+            <label class="flex flex-col gap-1.5 sm:col-span-2">
+              <span class="font-label font-medium text-label-lg text-on-surface">Lugar o capilla</span>
+              <input
+                id="input-location"
+                type="text"
+                placeholder="Ej. Salón Parroquial Central"
+                class="w-full rounded border border-outline bg-surface px-3.5 py-2.5 font-body text-body-md text-on-surface placeholder:text-on-surface-muted focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent"
+              />
+            </label>
+          </div>
+
+          <!-- Actividades extra -->
+          <div class="flex flex-col gap-3 pt-2 border-t border-outline">
+            <div class="flex items-center justify-between gap-4">
+              <span class="font-label font-medium text-label-lg text-on-surface">
+                Otros horarios del grupo
+              </span>
+              <span class="font-body text-body-sm text-on-surface-muted tabular-nums" id="extra-schedules-count">
+                0 actividades
+              </span>
+            </div>
+
+            <div id="extra-schedules-list" class="flex flex-col gap-2"></div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 pt-1">
+              <input
+                id="new-activity-title"
+                type="text"
+                placeholder="Ej. Ensayo de música"
+                class="sm:col-span-5 rounded border border-outline bg-surface px-3 py-2 font-body text-body-sm text-on-surface placeholder:text-on-surface-muted focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent"
+              />
+              <input
+                id="new-activity-when"
+                type="text"
+                placeholder="Miércoles · 19:00 hs"
+                class="sm:col-span-4 rounded border border-outline bg-surface px-3 py-2 font-body text-body-sm text-on-surface placeholder:text-on-surface-muted focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent tabular-nums"
+              />
+              <button
+                id="add-activity-btn"
+                type="button"
+                class="sm:col-span-3 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded bg-surface text-primary border border-outline-strong font-label font-medium text-label-sm hover:bg-surface-subtle hover:border-accent hover:text-accent transition-colors duration-150 ease-out"
+              >
+                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M5 12h14"></path>
+                  <path d="M12 5v14"></path>
+                </svg>
+                <span>Agregar</span>
+              </button>
+            </div>
+          </div>
+        </article>
+
+        <!-- Tarjeta 3: Colores de la página del grupo -->
+        <article class="bg-surface border border-outline rounded-md p-6 md:p-8 flex flex-col gap-6 reveal-item">
+          <header class="flex items-start justify-between gap-4 border-b border-outline pb-4">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="13.5" cy="6.5" r=".5" fill="currentColor"></circle>
+                  <circle cx="17.5" cy="10.5" r=".5" fill="currentColor"></circle>
+                  <circle cx="8.5" cy="7.5" r=".5" fill="currentColor"></circle>
+                  <circle cx="6.5" cy="12.5" r=".5" fill="currentColor"></circle>
+                  <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"></path>
+                </svg>
+              </div>
+              <div class="flex flex-col gap-0.5">
+                <h2 class="font-headline font-semibold text-headline-sm text-on-surface">
+                  Colores de la página del grupo
+                </h2>
+                <p class="font-body text-body-sm text-on-surface-muted">
+                  Elegí una paleta sugerida o personalizá cada color directamente.
+                </p>
+              </div>
+            </div>
+          </header>
+
+          <!-- Paletas rápidas -->
+          <div class="flex flex-col gap-2.5">
+            <span class="font-label font-medium text-label-sm uppercase tracking-wider text-on-surface-muted">
+              Paletas rápidas
+            </span>
+            <div id="palette-presets" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+          </div>
+
+          <!-- Selectores de color libre -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2 border-t border-outline">
+            <label class="flex flex-col gap-2 p-3 rounded border border-outline bg-surface-subtle">
+              <span class="font-label font-medium text-label-sm text-on-surface">Color principal</span>
+              <div class="flex items-center gap-3">
+                <input id="color-primary" type="color" value="#7C1D26" class="w-10 h-10 shrink-0 rounded border border-outline-strong cursor-pointer" />
+                <span id="hex-primary" class="font-body text-body-sm text-on-surface-muted uppercase tabular-nums">#7C1D26</span>
+              </div>
+              <span class="font-body text-label-sm text-on-surface-muted">Títulos y botones</span>
+            </label>
+
+            <label class="flex flex-col gap-2 p-3 rounded border border-outline bg-surface-subtle">
+              <span class="font-label font-medium text-label-sm text-on-surface">Color de acento</span>
+              <div class="flex items-center gap-3">
+                <input id="color-accent" type="color" value="#581219" class="w-10 h-10 shrink-0 rounded border border-outline-strong cursor-pointer" />
+                <span id="hex-accent" class="font-body text-body-sm text-on-surface-muted uppercase tabular-nums">#581219</span>
+              </div>
+              <span class="font-body text-label-sm text-on-surface-muted">Avisos y etiquetas</span>
+            </label>
+
+            <label class="flex flex-col gap-2 p-3 rounded border border-outline bg-surface-subtle">
+              <span class="font-label font-medium text-label-sm text-on-surface">Fondo de cabecera</span>
+              <div class="flex items-center gap-3">
+                <input id="color-surface" type="color" value="#FBF7F7" class="w-10 h-10 shrink-0 rounded border border-outline-strong cursor-pointer" />
+                <span id="hex-surface" class="font-body text-body-sm text-on-surface-muted uppercase tabular-nums">#FBF7F7</span>
+              </div>
+              <span class="font-body text-label-sm text-on-surface-muted">Portada del grupo</span>
+            </label>
+          </div>
+        </article>
+      </div>
+
+      <!-- Columna derecha: Vista previa en vivo -->
+      <aside class="lg:col-span-5 lg:sticky lg:top-28 flex flex-col gap-4">
+        <div class="flex items-center justify-between gap-2 px-1">
+          <span class="font-label font-medium text-label-sm uppercase tracking-wider text-on-surface-muted">
+            Vista previa en vivo
+          </span>
+          <span id="preview-group-badge" class="font-body text-body-sm text-on-surface-muted">
+            REJ · Centro Parroquial
+          </span>
+        </div>
+
+        <div id="live-preview-frame" class="bg-surface border border-outline-strong rounded-lg overflow-hidden flex flex-col">
+          <div class="px-4 py-2.5 bg-surface-subtle border-b border-outline flex items-center justify-between gap-3">
+            <div class="flex items-center gap-1.5" aria-hidden="true">
+              <span class="w-2.5 h-2.5 rounded-full bg-outline-strong"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-outline-strong"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-outline-strong"></span>
+            </div>
+            <span id="preview-url" class="font-body text-label-sm text-on-surface-muted truncate">
+              pjp-san-jose-obrero/grupos/rej
+            </span>
+            <span class="w-6"></span>
+          </div>
+
+          <div id="preview-hero" class="p-6 flex flex-col gap-3 border-b border-outline transition-colors duration-150">
+            <span
+              id="preview-community-pill"
+              class="inline-flex self-start items-center px-2.5 py-0.5 rounded-full font-label font-medium text-label-sm uppercase tracking-wider"
+            >
+              Centro Parroquial
+            </span>
+            <h3 id="preview-name" class="font-headline font-bold text-headline-md">
+              Grupo REJ
+            </h3>
+            <p id="preview-tagline" class="font-body text-body-sm text-on-surface-muted text-pretty"></p>
+          </div>
+
+          <div class="p-6 bg-surface flex flex-col gap-5">
+            <div id="preview-announcement-box" class="p-4 rounded border border-outline flex flex-col gap-1.5">
+              <span id="preview-announcement-label" class="font-label font-medium text-label-sm uppercase tracking-wider">
+                Aviso de la semana
+              </span>
+              <p id="preview-announcement-text" class="font-body text-body-sm text-on-surface text-pretty"></p>
+            </div>
+
+            <div class="flex flex-col gap-2.5">
+              <span class="font-label font-medium text-label-sm uppercase tracking-wider text-on-surface-muted">
+                Horarios y lugar
+              </span>
+              <div class="p-3.5 rounded border border-outline bg-surface-subtle flex flex-col gap-1">
+                <span id="preview-schedule-main" class="font-title font-semibold text-title-md text-on-surface tabular-nums"></span>
+                <span id="preview-location" class="font-body text-body-sm text-on-surface-muted"></span>
+              </div>
+              <ul id="preview-extra-list" class="flex flex-col gap-1.5"></ul>
+            </div>
+
+            <div class="pt-2">
+              <span
+                id="preview-cta-btn"
+                class="w-full inline-flex items-center justify-center px-4 py-2.5 rounded font-label font-medium text-label-lg text-center transition-colors duration-150"
+              ></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Acciones de guardado + Loader caminante -->
+        <div class="bg-surface border border-outline rounded-md p-4 flex flex-col gap-3">
+          <div class="flex flex-col sm:flex-row gap-3">
+            <button
+              id="save-changes-btn"
+              type="button"
+              class="flex-1 inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded bg-primary text-on-primary font-label font-medium text-label-lg hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 disabled:opacity-75 transition-colors duration-150 ease-out"
+            >
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+                <polyline points="17 21 17 13 7 13 7 21"></polyline>
+                <polyline points="7 3 7 8 15 8"></polyline>
+              </svg>
+              <span>Guardar cambios</span>
+            </button>
+
+            <button
+              id="reset-group-btn"
+              type="button"
+              class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded bg-surface text-primary border border-outline-strong font-label font-medium text-label-lg hover:bg-surface-subtle hover:border-accent hover:text-accent transition-colors duration-150 ease-out"
+            >
+              <span>Restablecer</span>
+            </button>
+          </div>
+
+          <FormLoader id="panel-walking-loader" message="Publicando cambios del grupo..." />
+
+          <div
+            id="save-feedback"
+            class="hidden items-center gap-2.5 font-body text-body-sm text-on-secondary-container bg-secondary-container border border-secondary px-3.5 py-2.5 rounded"
+            role="status"
+          >
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"></circle>
+              <path d="m9 12 2 2 4-4"></path>
+            </svg>
+            <span>Cambios guardados y aplicados en la página del grupo.</span>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  import { fetchBootstrap, postToApi } from '../../lib/api';
+
+  interface ExtraSchedule {
+    title: string;
+    when: string;
+  }
+
+  interface GroupConfig {
+    id: string;
+    shortName: string;
+    name: string;
+    community: string;
+    publicUrl: string;
+    tagline: string;
+    announcement: string;
+    ctaMessage: string;
+    day: string;
+    time: string;
+    location: string;
+    extraSchedules: ExtraSchedule[];
+    colors: { primary: string; accent: string; surface: string };
+  }
+
+  const STORAGE_KEY = 'pjp_group_overrides';
+  const AUTH_KEY = 'pjp_authenticated_group';
+
+  const DEFAULT_GROUPS: Record<string, GroupConfig> = {
+    rej: {
+      id: 'rej',
+      shortName: 'REJ',
+      name: 'Grupo REJ',
+      community: 'Centro Parroquial',
+      publicUrl: '/grupos/rej',
+      tagline: 'Grupo juvenil del Centro Parroquial vinculado a la espiritualidad ignaciana y a la Red Juvenil Ignaciana Paraguay (RJI).',
+      announcement: 'Este sábado tenemos encuentro especial de preparación para la jornada parroquial. Traé tu termo de tereré.',
+      ctaMessage: 'Completar Censo como integrante',
+      day: 'Sábados',
+      time: '17:00 a 19:00 hs',
+      location: 'Centro Parroquial San José Obrero',
+      extraSchedules: [
+        { title: 'Ensayo de animación y cantos', when: 'Miércoles · 19:00 hs' },
+        { title: 'Visita solidaria al barrio', when: 'Último domingo · 09:30 hs' },
+      ],
+      colors: { primary: '#7C1D26', accent: '#581219', surface: '#FBF7F7' },
+    },
+    mfcj: {
+      id: 'mfcj',
+      shortName: 'MFCJ',
+      name: 'MFCJ Base San José Obrero',
+      community: 'Centro Parroquial',
+      publicUrl: '/grupos/mfcj-san-jose-obrero',
+      tagline: 'Movimiento Familiar Cristiano Juvenil — Base San José Obrero, creciendo en amistad y valores.',
+      announcement: 'Inscripciones abiertas para el próximo encuentro zonal. Consultá con los coordinadores al finalizar la reunión.',
+      ctaMessage: 'Completar Censo como integrante',
+      day: 'Sábados',
+      time: '16:30 a 18:30 hs',
+      location: 'Centro Parroquial San José Obrero',
+      extraSchedules: [{ title: 'Reunión de equipo de formación', when: 'Jueves · 19:30 hs' }],
+      colors: { primary: '#0055A4', accent: '#116B34', surface: '#F5F9FE' },
+    },
+    kairos: {
+      id: 'kairos',
+      shortName: 'Kairós',
+      name: 'Kairós',
+      community: 'Virgen de Caacupé',
+      publicUrl: '/grupos/kairos',
+      tagline: 'Grupo juvenil de la comunidad Virgen de Caacupé viviendo el tiempo de Dios con alegría y servicio.',
+      announcement: 'Jornada de oración y compartir fraterno este fin de semana en la capilla.',
+      ctaMessage: 'Completar Censo como integrante',
+      day: 'Sábados',
+      time: '17:30 a 19:30 hs',
+      location: 'Capilla Virgen de Caacupé',
+      extraSchedules: [],
+      colors: { primary: '#B8550A', accent: '#8F3F06', surface: '#FBF8F4' },
+    },
+    adc: {
+      id: 'adc',
+      shortName: 'ADC',
+      name: 'Amigos de Cristo (ADC)',
+      community: 'San Roque',
+      publicUrl: '/grupos/adc',
+      tagline: 'Grupo juvenil de la comunidad San Roque fortaleciendo la fraternidad, la música y el compromiso barrial.',
+      announcement: 'Ensayo de coro juvenil y preparación de dinámicas para el sábado.',
+      ctaMessage: 'Completar Censo como integrante',
+      day: 'Sábados',
+      time: '17:30 a 19:00 hs',
+      location: 'Capilla San Roque',
+      extraSchedules: [],
+      colors: { primary: '#6B3F7D', accent: '#C9641B', surface: '#FAF7FC' },
+    },
+    sanmiguel: {
+      id: 'sanmiguel',
+      shortName: 'San Miguel',
+      name: 'Jóvenes San Miguel',
+      community: 'San Miguel',
+      publicUrl: '/comunidades/san-miguel',
+      tagline: 'Comunidad con proyecto juvenil en camino, abierta a jóvenes que quieran sumarse a construir.',
+      announcement: 'Convocatoria abierta para jóvenes de la Capilla San Miguel interesados en iniciar el grupo.',
+      ctaMessage: 'Anotarme en el Censo',
+      day: 'Domingos',
+      time: '18:00 hs',
+      location: 'Capilla San Miguel',
+      extraSchedules: [],
+      colors: { primary: '#0F4C5C', accent: '#1B7A9E', surface: '#F6F8F7' },
+    },
+    fatima: {
+      id: 'fatima',
+      shortName: 'Fátima',
+      name: 'Jóvenes Virgen de Fátima',
+      community: 'Virgen de Fátima',
+      publicUrl: '/comunidades/virgen-de-fatima',
+      tagline: 'Comunidad con proyecto juvenil en camino, preparando nuevos encuentros para jóvenes del barrio.',
+      announcement: 'Sumate a las primeras reuniones organizativas en la Capilla Virgen de Fátima.',
+      ctaMessage: 'Anotarme en el Censo',
+      day: 'Sábados',
+      time: '18:00 hs',
+      location: 'Capilla Virgen de Fátima',
+      extraSchedules: [],
+      colors: { primary: '#0F4C5C', accent: '#78BE20', surface: '#F6F8F7' },
+    },
+  };
+
+  const PALETTE_PRESETS = [
+    { name: 'PJP Institucional', primary: '#0F4C5C', accent: '#1B7A9E', surface: '#F6F8F7' },
+    { name: 'REJ Bordó', primary: '#7C1D26', accent: '#581219', surface: '#FBF7F7' },
+    { name: 'MFCJ Azul', primary: '#0055A4', accent: '#116B34', surface: '#F5F9FE' },
+    { name: 'Kairós Ámbar', primary: '#B8550A', accent: '#8F3F06', surface: '#FBF8F4' },
+    { name: 'ADC Violeta', primary: '#6B3F7D', accent: '#C9641B', surface: '#FAF7FC' },
+    { name: 'Verde Esperanza', primary: '#1F5E3B', accent: '#78BE20', surface: '#F4FAF6' },
+  ];
+
+  document.addEventListener('astro:page-load', async () => {
+    const selectorBar = document.getElementById('group-selector-bar');
+    if (!selectorBar) return;
+
+    let session: { entity_key: string; password: string } | null = null;
+    try {
+      session = JSON.parse(sessionStorage.getItem('pjp_coord_session') || 'null');
+    } catch {
+      session = null;
+    }
+
+    if (!session || !session.entity_key || !session.password) {
+      window.location.href = '/coordinacion/login';
+      return;
+    }
+
+    const authedGroup = session.entity_key;
+
+    let overrides: Record<string, Partial<GroupConfig>> = {};
+    try {
+      overrides = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+    } catch {
+      overrides = {};
+    }
+
+    const params = new URLSearchParams(window.location.search);
+    const paramGroup = params.get('grupo') || '';
+    let activeKey =
+      paramGroup && DEFAULT_GROUPS[paramGroup]
+        ? paramGroup
+        : DEFAULT_GROUPS[authedGroup]
+          ? authedGroup
+          : 'rej';
+
+    function getGroupState(key: string): GroupConfig {
+      const base = structuredClone(DEFAULT_GROUPS[key]);
+      const ov = overrides[key];
+      if (!ov) return base;
+      return {
+        ...base,
+        ...ov,
+        colors: { ...base.colors, ...(ov.colors || {}) },
+        extraSchedules: Array.isArray(ov.extraSchedules)
+          ? ov.extraSchedules
+          : base.extraSchedules,
+      };
+    }
+
+    let current = getGroupState(activeKey);
+
+    const inputTagline = document.getElementById('input-tagline') as HTMLInputElement;
+    const inputAnnouncement = document.getElementById('input-announcement') as HTMLTextAreaElement;
+    const inputCta = document.getElementById('input-cta-message') as HTMLInputElement;
+    const inputDay = document.getElementById('input-day') as HTMLSelectElement;
+    const inputTime = document.getElementById('input-time') as HTMLInputElement;
+    const inputLocation = document.getElementById('input-location') as HTMLInputElement;
+    const colorPrimary = document.getElementById('color-primary') as HTMLInputElement;
+    const colorAccent = document.getElementById('color-accent') as HTMLInputElement;
+    const colorSurface = document.getElementById('color-surface') as HTMLInputElement;
+    const hexPrimary = document.getElementById('hex-primary')!;
+    const hexAccent = document.getElementById('hex-accent')!;
+    const hexSurface = document.getElementById('hex-surface')!;
+    const saveStatusText = document.getElementById('save-status-text')!;
+    const saveFeedback = document.getElementById('save-feedback')!;
+    const walkingLoader = document.getElementById('panel-walking-loader');
+    const saveBtn = document.getElementById('save-changes-btn') as HTMLButtonElement;
+    const resetBtn = document.getElementById('reset-group-btn') as HTMLButtonElement;
+    const logoutBtn = document.getElementById('logout-btn') as HTMLButtonElement;
+    const viewPublicBtn = document.getElementById('view-public-page-btn') as HTMLAnchorElement;
+
+    function markUnsaved() {
+      saveStatusText.textContent = 'Cambios sin guardar';
+      saveFeedback.classList.add('hidden');
+      saveFeedback.classList.remove('flex');
+    }
+
+    function renderGroupSelector() {
+      selectorBar!.innerHTML = Object.values(DEFAULT_GROUPS)
+        .map((g) => {
+          const isSelected = g.id === activeKey;
+          return `
+            <button
+              type="button"
+              role="tab"
+              aria-selected="${isSelected}"
+              data-group-key="${g.id}"
+              class="group-tab-btn px-3 py-2.5 rounded border text-left transition-colors duration-150 ${
+                isSelected
+                  ? 'border-primary bg-primary-container text-on-primary-container font-semibold'
+                  : 'border-outline bg-surface text-on-surface hover:border-accent'
+              }"
+            >
+              <span class="block font-label text-label-sm truncate">${g.shortName}</span>
+              <span class="block font-body text-[11px] text-on-surface-muted truncate">${g.community}</span>
+            </button>
+          `;
+        })
+        .join('');
+
+      selectorBar!.querySelectorAll<HTMLButtonElement>('.group-tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const key = btn.getAttribute('data-group-key');
+          if (!key || !DEFAULT_GROUPS[key]) return;
+          activeKey = key;
+          current = getGroupState(activeKey);
+          loadIntoForm();
+          renderGroupSelector();
+          renderPreview();
+        });
+      });
+    }
+
+    function renderExtraSchedules() {
+      const list = document.getElementById('extra-schedules-list')!;
+      const count = document.getElementById('extra-schedules-count')!;
+      count.textContent = `${current.extraSchedules.length} ${
+        current.extraSchedules.length === 1 ? 'actividad' : 'actividades'
+      }`;
+
+      if (current.extraSchedules.length === 0) {
+        list.innerHTML =
+          '<p class="font-body text-body-sm text-on-surface-muted italic">Sin actividades adicionales cargadas.</p>';
+        return;
+      }
+
+      list.innerHTML = current.extraSchedules
+        .map(
+          (item, idx) => `
+          <div class="flex items-center justify-between gap-3 px-3 py-2 rounded border border-outline bg-surface-subtle">
+            <div class="flex flex-col">
+              <span class="font-body text-body-sm font-medium text-on-surface">${item.title}</span>
+              <span class="font-body text-label-sm text-on-surface-muted tabular-nums">${item.when}</span>
+            </div>
+            <button
+              type="button"
+              data-remove-idx="${idx}"
+              aria-label="Quitar actividad"
+              class="remove-activity-btn text-on-surface-muted hover:text-error p-1 rounded"
+            >
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M18 6 6 18"></path><path d="m6 6 12 12"></path>
+              </svg>
+            </button>
+          </div>
+        `
+        )
+        .join('');
+
+      list.querySelectorAll<HTMLButtonElement>('.remove-activity-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.getAttribute('data-remove-idx'));
+          current.extraSchedules.splice(idx, 1);
+          renderExtraSchedules();
+          renderPreview();
+          markUnsaved();
+        });
+      });
+    }
+
+    function renderPalettes() {
+      const container = document.getElementById('palette-presets')!;
+      container.innerHTML = PALETTE_PRESETS.map(
+        (p, idx) => `
+        <button
+          type="button"
+          data-palette-idx="${idx}"
+          class="palette-btn flex items-center gap-2.5 p-2.5 rounded border border-outline bg-surface hover:border-accent text-left transition-colors"
+        >
+          <span class="flex items-center shrink-0">
+            <span class="w-4 h-4 rounded-full border border-outline" style="background:${p.primary}"></span>
+            <span class="w-4 h-4 rounded-full border border-outline -ml-1.5" style="background:${p.accent}"></span>
+          </span>
+          <span class="font-label text-label-sm text-on-surface truncate">${p.name}</span>
+        </button>
+      `
+      ).join('');
+
+      container.querySelectorAll<HTMLButtonElement>('.palette-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.getAttribute('data-palette-idx'));
+          const p = PALETTE_PRESETS[idx];
+          if (!p) return;
+          current.colors = { primary: p.primary, accent: p.accent, surface: p.surface };
+          colorPrimary.value = p.primary;
+          colorAccent.value = p.accent;
+          colorSurface.value = p.surface;
+          renderPreview();
+          markUnsaved();
+        });
+      });
+    }
+
+    function loadIntoForm() {
+      inputTagline.value = current.tagline;
+      inputAnnouncement.value = current.announcement;
+      inputCta.value = current.ctaMessage;
+      inputDay.value = current.day;
+      inputTime.value = current.time;
+      inputLocation.value = current.location;
+      colorPrimary.value = current.colors.primary;
+      colorAccent.value = current.colors.accent;
+      colorSurface.value = current.colors.surface;
+      viewPublicBtn.href = current.publicUrl;
+      renderExtraSchedules();
+    }
+
+    function renderPreview() {
+      hexPrimary.textContent = current.colors.primary.toUpperCase();
+      hexAccent.textContent = current.colors.accent.toUpperCase();
+      hexSurface.textContent = current.colors.surface.toUpperCase();
+
+      document.getElementById('preview-group-badge')!.textContent = `${current.shortName} · ${current.community}`;
+      document.getElementById('preview-url')!.textContent = `pjp-san-jose-obrero${current.publicUrl}`;
+      document.getElementById('preview-community-pill')!.textContent = current.community;
+      document.getElementById('preview-name')!.textContent = current.name;
+      document.getElementById('preview-tagline')!.textContent = current.tagline;
+      document.getElementById('preview-announcement-text')!.textContent = current.announcement;
+      document.getElementById('preview-schedule-main')!.textContent = `${current.day} · ${current.time}`;
+      document.getElementById('preview-location')!.textContent = current.location;
+      document.getElementById('preview-cta-btn')!.textContent = current.ctaMessage;
+
+      const hero = document.getElementById('preview-hero')!;
+      hero.style.backgroundColor = current.colors.surface;
+
+      const pill = document.getElementById('preview-community-pill')!;
+      pill.style.backgroundColor = `${current.colors.primary}1A`;
+      pill.style.color = current.colors.primary;
+
+      const pName = document.getElementById('preview-name')!;
+      pName.style.color = current.colors.primary;
+
+      const annBox = document.getElementById('preview-announcement-box')!;
+      annBox.style.backgroundColor = current.colors.surface;
+      annBox.style.borderColor = `${current.colors.accent}44`;
+
+      const annLabel = document.getElementById('preview-announcement-label')!;
+      annLabel.style.color = current.colors.accent;
+
+      const ctaBtn = document.getElementById('preview-cta-btn')!;
+      ctaBtn.style.backgroundColor = current.colors.primary;
+      ctaBtn.style.color = '#FFFFFF';
+
+      const extraList = document.getElementById('preview-extra-list')!;
+      extraList.innerHTML = current.extraSchedules
+        .map(
+          (item) => `
+          <li class="px-3 py-2 rounded border border-outline bg-surface flex items-center justify-between gap-2 text-body-sm">
+            <span class="text-on-surface">${item.title}</span>
+            <span class="text-on-surface-muted tabular-nums shrink-0">${item.when}</span>
+          </li>
+        `
+        )
+        .join('');
+    }
+
+    // Listeners de edición en tiempo real
+    [
+      [inputTagline, 'tagline'],
+      [inputAnnouncement, 'announcement'],
+      [inputCta, 'ctaMessage'],
+      [inputDay, 'day'],
+      [inputTime, 'time'],
+      [inputLocation, 'location'],
+    ].forEach(([el, field]) => {
+      (el as HTMLElement).addEventListener('input', () => {
+        (current as unknown as Record<string, string>)[field as string] = (
+          el as HTMLInputElement
+        ).value;
+        renderPreview();
+        markUnsaved();
+      });
+    });
+
+    [
+      [colorPrimary, 'primary'],
+      [colorAccent, 'accent'],
+      [colorSurface, 'surface'],
+    ].forEach(([el, key]) => {
+      (el as HTMLInputElement).addEventListener('input', () => {
+        current.colors[key as keyof typeof current.colors] = (el as HTMLInputElement).value;
+        renderPreview();
+        markUnsaved();
+      });
+    });
+
+    document.getElementById('add-activity-btn')?.addEventListener('click', () => {
+      const titleEl = document.getElementById('new-activity-title') as HTMLInputElement;
+      const whenEl = document.getElementById('new-activity-when') as HTMLInputElement;
+      const title = titleEl.value.trim();
+      const when = whenEl.value.trim();
+      if (!title || !when) return;
+      current.extraSchedules.push({ title, when });
+      titleEl.value = '';
+      whenEl.value = '';
+      renderExtraSchedules();
+      renderPreview();
+      markUnsaved();
+    });
+
+    saveBtn.addEventListener('click', async () => {
+      if (saveBtn.disabled) return;
+      if (activeKey !== session!.entity_key) {
+        window.location.href = `/coordinacion/login?grupo=${encodeURIComponent(activeKey)}`;
+        return;
+      }
+
+      saveBtn.disabled = true;
+      saveFeedback.classList.add('hidden');
+      saveFeedback.classList.remove('flex');
+      saveStatusText.textContent = 'Guardando en Sheet...';
+
+      if (walkingLoader) {
+        walkingLoader.classList.remove('hidden');
+        walkingLoader.classList.add('flex');
+      }
+
+      try {
+        const res = await postToApi({
+          action: 'panel_save',
+          entity_key: activeKey,
+          password: session!.password,
+          data: {
+            lema_bienvenida: current.tagline,
+            aviso_semana: current.announcement,
+            cta_texto: current.ctaMessage,
+            dia_principal: current.day,
+            horario_detalle: current.time,
+            lugar: current.location,
+            actividades_extra: current.extraSchedules,
+            color_primario: current.colors.primary,
+            color_acento: current.colors.accent,
+            color_fondo: current.colors.surface,
+          },
+        });
+
+        if (!res.ok) {
+          throw new Error(res.error || 'No se pudieron guardar los cambios en el Sheet.');
+        }
+
+        overrides[activeKey] = current;
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(overrides));
+        } catch {}
+
+        saveStatusText.textContent = 'Sincronizado en Sheet';
+        saveFeedback.classList.remove('hidden');
+        saveFeedback.classList.add('flex');
+        const span = saveFeedback.querySelector('span');
+        if (span) span.textContent = 'Cambios guardados en Google Sheets y publicados.';
+      } catch (err) {
+        saveStatusText.textContent = 'Error al guardar';
+        alert(err instanceof Error ? err.message : 'Error al guardar en Google Sheets.');
+      } finally {
+        if (walkingLoader) {
+          walkingLoader.classList.add('hidden');
+          walkingLoader.classList.remove('flex');
+        }
+        saveBtn.disabled = false;
+      }
+    });
+
+    resetBtn.addEventListener('click', () => {
+      delete overrides[activeKey];
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(overrides));
+      } catch {}
+      current = getGroupState(activeKey);
+      loadIntoForm();
+      renderPreview();
+      saveStatusText.textContent = 'Restablecido';
+    });
+
+    logoutBtn.addEventListener('click', () => {
+      try {
+        sessionStorage.removeItem('pjp_coord_session');
+        localStorage.removeItem(AUTH_KEY);
+      } catch {}
+      window.location.href = '/coordinacion/login';
+    });
+
+    renderGroupSelector();
+    renderPalettes();
+    loadIntoForm();
+    renderPreview();
+
+    // Hidratar valores actuales desde Google Sheets (?action=bootstrap)
+    const liveData = await fetchBootstrap();
+    if (Array.isArray(liveData?.panel_grupos)) {
+      liveData.panel_grupos.forEach((pg) => {
+        if (!DEFAULT_GROUPS[pg.id]) return;
+        let parsedExtra: ExtraSchedule[] = [];
+        try {
+          parsedExtra = pg.actividades_extra ? JSON.parse(pg.actividades_extra) : [];
+        } catch {
+          parsedExtra = [];
+        }
+        overrides[pg.id] = {
+          tagline: pg.lema_bienvenida || DEFAULT_GROUPS[pg.id].tagline,
+          announcement: pg.aviso_semana || '',
+          ctaMessage: pg.cta_texto || DEFAULT_GROUPS[pg.id].ctaMessage,
+          day: pg.dia_principal || DEFAULT_GROUPS[pg.id].day,
+          time: pg.horario_detalle || DEFAULT_GROUPS[pg.id].time,
+          location: pg.lugar || DEFAULT_GROUPS[pg.id].location,
+          extraSchedules: Array.isArray(parsedExtra) ? parsedExtra : [],
+          colors: {
+            primary: pg.color_primario || DEFAULT_GROUPS[pg.id].colors.primary,
+            accent: pg.color_acento || DEFAULT_GROUPS[pg.id].colors.accent,
+            surface: pg.color_fondo || DEFAULT_GROUPS[pg.id].colors.surface,
+          },
+        };
+      });
+      current = getGroupState(activeKey);
+      loadIntoForm();
+      renderPreview();
+    }
+  });
+</script>

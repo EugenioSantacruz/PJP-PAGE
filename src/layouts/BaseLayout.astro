@@ -1,0 +1,211 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import '../styles/global.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+  activePath?: string;
+  showSplash?: boolean;
+}
+
+const {
+  title = 'Pastoral Juvenil Parroquial (PJP) — San José Obrero, Ciudad del Este',
+  description = 'Plataforma pública de la Pastoral Juvenil Parroquial (PJP) San José Obrero. Conocé nuestras 5 comunidades, grupos juveniles, el Censo 2026 y las Memorias de los Grupos.',
+  activePath = '/',
+  showSplash = false,
+} = Astro.props;
+
+const siteBase = Astro.site ?? new URL('https://pjp-san-jose-obrero.vercel.app');
+const canonicalUrl = new URL(Astro.url.pathname, siteBase).toString();
+const ogImageUrl = new URL('/logos/pjp.png', siteBase).toString();
+---
+
+<!doctype html>
+<html lang="es" class="scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/png" href="/logos/pjp.png" />
+
+    <!-- Open Graph para WhatsApp y redes -->
+    <link rel="canonical" href={canonicalUrl} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:locale" content="es_PY" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Permanent+Marker&display=swap"
+      rel="stylesheet"
+    />
+
+    <ClientRouter />
+  </head>
+  <body class="min-h-screen bg-surface text-on-surface font-body antialiased flex flex-col">
+    {showSplash && (
+      <div
+        id="intro-splash"
+        aria-hidden="true"
+        class="fixed inset-0 z-50 bg-surface-subtle hidden flex-col items-center justify-center gap-4"
+      >
+        <div class="relative w-36 h-36 flex items-center justify-center">
+          <svg class="absolute inset-0 w-full h-full pjp-ring-spin" viewBox="0 0 120 120" fill="none" aria-hidden="true">
+            <circle cx="60" cy="60" r="54" stroke="#E2E8F0" stroke-width="2"></circle>
+            <circle
+              cx="60"
+              cy="60"
+              r="54"
+              stroke="#78BE20"
+              stroke-width="2.5"
+              stroke-linecap="round"
+              class="pjp-ring-arc"
+              style="transform-box: fill-box; transform-origin: center;"
+            ></circle>
+          </svg>
+          <img
+            src="/logos/pjp.png"
+            alt="Pastoral Juvenil Parroquial San José Obrero"
+            class="h-20 w-auto object-contain splash-logo-anim pjp-logo-breathe"
+            width="80"
+            height="80"
+          />
+        </div>
+      </div>
+    )}
+
+    <Header activePath={activePath} />
+
+    <main class="flex-1">
+      <slot />
+    </main>
+
+    <Footer />
+
+    <script>
+      import { fetchBootstrap } from '../lib/api';
+
+      function initPageInteractions() {
+        const prefersReducedMotion =
+          window.matchMedia &&
+          window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        // 1. Intro splash (solo primera vez en la sesión)
+        const splash = document.getElementById('intro-splash');
+        const heroSection = document.getElementById('inicio');
+
+        function triggerHeroStagger() {
+          if (!heroSection) return;
+          if (prefersReducedMotion) {
+            heroSection.classList.remove('hero-ready');
+            heroSection.classList.add('hero-animate');
+            return;
+          }
+          heroSection.classList.add('hero-ready');
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+              heroSection.classList.add('hero-animate');
+            });
+          });
+        }
+
+        let introSeen = false;
+        try {
+          introSeen = sessionStorage.getItem('pjp_intro_seen') === '1';
+        } catch {
+          introSeen = true;
+        }
+
+        if (!prefersReducedMotion && !introSeen && splash) {
+          splash.classList.remove('hidden');
+          splash.classList.add('flex');
+          try {
+            sessionStorage.setItem('pjp_intro_seen', '1');
+          } catch {}
+
+          setTimeout(() => {
+            splash.classList.add('is-leaving');
+            triggerHeroStagger();
+            setTimeout(() => {
+              splash.classList.add('hidden');
+              splash.classList.remove('flex');
+            }, 360);
+          }, 650);
+        } else {
+          triggerHeroStagger();
+        }
+
+        // 2. Scroll reveal con IntersectionObserver
+        const revealItems = document.querySelectorAll('.reveal-item');
+        if (!prefersReducedMotion && 'IntersectionObserver' in window) {
+          const observer = new IntersectionObserver(
+            (entries) => {
+              entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                  entry.target.classList.remove('reveal-pending');
+                  entry.target.classList.add('is-revealed');
+                  observer.unobserve(entry.target);
+                }
+              });
+            },
+            { threshold: 0.1, rootMargin: '0px 0px -24px 0px' }
+          );
+
+          revealItems.forEach((el) => {
+            const rect = el.getBoundingClientRect();
+            if (rect.top < window.innerHeight * 0.92) {
+              el.classList.add('is-revealed');
+            } else {
+              el.classList.add('reveal-pending');
+              observer.observe(el);
+            }
+          });
+        } else {
+          revealItems.forEach((el) => el.classList.add('is-revealed'));
+        }
+      }
+
+      // Hidratación ligera de redes en el footer desde Config pública
+      async function hydrateFooterConfig() {
+        try {
+          const data = await fetchBootstrap();
+          if (data?.config?.pjp_instagram) {
+            const igLabel = document.getElementById('footer-ig-label');
+            const igLink = document.getElementById('footer-ig-link') as HTMLAnchorElement | null;
+            if (igLabel) igLabel.textContent = data.config.pjp_instagram;
+            if (igLink) {
+              const handle = data.config.pjp_instagram.replace(/^@/, '');
+              igLink.href = `https://www.instagram.com/${handle}/`;
+            }
+          }
+          if (data?.config?.pjp_whatsapp_general) {
+            const waLink = document.getElementById('footer-wa-link') as HTMLAnchorElement | null;
+            if (waLink) {
+              const digits = String(data.config.pjp_whatsapp_general).replace(/\D/g, '');
+              if (digits) {
+                waLink.href = `https://wa.me/${digits}`;
+                waLink.target = '_blank';
+                waLink.rel = 'noopener noreferrer';
+              }
+            }
+          }
+        } catch {
+          // Mantiene los valores estáticos de respaldo
+        }
+      }
+
+      document.addEventListener('astro:page-load', () => {
+        initPageInteractions();
+        hydrateFooterConfig();
+      });
+    </script>
+  </body>
+</html>

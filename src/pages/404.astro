@@ -1,0 +1,38 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import WalkingPilgrim from '../components/WalkingPilgrim.astro';
+---
+
+<BaseLayout
+  title="Página no encontrada — PJP San José Obrero"
+  description="No encontramos la página solicitada en la Plataforma de la PJP San José Obrero."
+>
+  <section class="bg-surface py-20 md:py-28">
+    <div class="max-w-2xl mx-auto px-6 lg:px-8 flex flex-col items-center text-center gap-6">
+      <WalkingPilgrim className="w-36 h-40" />
+      <span class="inline-flex items-center px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label font-medium text-label-sm uppercase tracking-wider">
+        Error 404
+      </span>
+      <h1 class="font-display text-display-lg-mobile md:text-display-lg text-primary text-balance">
+        No encontramos este camino
+      </h1>
+      <p class="font-body text-body-md text-on-surface-muted max-w-md text-pretty">
+        La página que buscás no existe o cambió de lugar. Podés volver a la portada o ir directamente al Censo 2026.
+      </p>
+      <div class="flex flex-wrap items-center justify-center gap-4 pt-2">
+        <a
+          href="/censo"
+          class="inline-flex items-center justify-center px-5 py-2.5 rounded bg-primary text-on-primary font-label font-medium text-label-lg hover:bg-accent transition-colors duration-150"
+        >
+          Ir al Censo 2026
+        </a>
+        <a
+          href="/"
+          class="inline-flex items-center justify-center px-5 py-2.5 rounded bg-surface text-primary border border-outline-strong font-label font-medium text-label-lg hover:bg-surface-subtle hover:border-accent transition-colors duration-150"
+        >
+          Volver al inicio
+        </a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

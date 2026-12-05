@@ -1,0 +1,10 @@
+{
+  "name": "pjp-apps-script",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Backend Google Apps Script para la Plataforma Web PJP San José Obrero",
+  "devDependencies": {
+    "@google/clasp": "3.4.1",
+    "@types/google-apps-script": "2.0.18"
+  }
+}

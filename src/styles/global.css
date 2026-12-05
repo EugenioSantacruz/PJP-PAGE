@@ -1,0 +1,308 @@
+@import "tailwindcss";
+
+@theme {
+  /* Paleta institucional PJP San José Obrero */
+  --color-primary: #0F4C5C;
+  --color-on-primary: #FFFFFF;
+  --color-primary-container: #E6F1F4;
+  --color-on-primary-container: #0F4C5C;
+
+  --color-secondary: #78BE20;
+  --color-on-secondary: #0E2000;
+  --color-secondary-container: #EEF8DF;
+  --color-on-secondary-container: #264600;
+
+  --color-accent: #1B7A9E;
+  --color-on-accent: #FFFFFF;
+
+  --color-surface: #FFFFFF;
+  --color-surface-subtle: #F6F8F7;
+  --color-on-surface: #1A2421;
+  --color-on-surface-muted: #4B5563;
+
+  --color-outline: #E2E8F0;
+  --color-outline-strong: #CBD5E1;
+
+  --color-error: #BA1A1A;
+  --color-on-error: #FFFFFF;
+
+  /* Identidad ADC (San Roque) */
+  --color-adc-primary: #6B3F7D;
+  --color-adc-on-primary: #FFFFFF;
+  --color-adc-primary-container: #F4ECF7;
+  --color-adc-on-primary-container: #4A2658;
+  --color-adc-secondary: #D9412E;
+  --color-adc-secondary-container: #FCECE9;
+  --color-adc-on-secondary-container: #7A1E12;
+  --color-adc-accent: #C9641B;
+  --color-adc-accent-container: #FEF3EA;
+  --color-adc-on-accent-container: #733408;
+  --color-adc-surface-subtle: #FAF7FC;
+  --color-adc-gold-container: #FEF8E6;
+  --color-adc-on-gold-container: #6E4F05;
+
+  /* Identidad Kairós (Virgen de Caacupé) */
+  --color-kairos-primary: #B8550A;
+  --color-kairos-on-primary: #FFFFFF;
+  --color-kairos-primary-container: #FDF1E4;
+  --color-kairos-on-primary-container: #6B3004;
+  --color-kairos-secondary: #1C1917;
+  --color-kairos-on-secondary: #FFFFFF;
+  --color-kairos-secondary-container: #F4F2F0;
+  --color-kairos-on-secondary-container: #1C1917;
+  --color-kairos-accent: #8F3F06;
+  --color-kairos-surface-subtle: #FBF8F4;
+
+  /* Identidad REJ (Centro Parroquial) */
+  --color-rej-primary: #7C1D26;
+  --color-rej-on-primary: #FFFFFF;
+  --color-rej-primary-container: #F9EBEC;
+  --color-rej-on-primary-container: #541016;
+  --color-rej-secondary: #1F1D1D;
+  --color-rej-on-secondary: #FFFFFF;
+  --color-rej-secondary-container: #F3F2F2;
+  --color-rej-on-secondary-container: #1F1D1D;
+  --color-rej-accent: #581219;
+  --color-rej-surface-subtle: #FBF7F7;
+
+  /* Identidad MFCJ (Centro Parroquial) */
+  --color-mfcj-primary: #0055A4;
+  --color-mfcj-on-primary: #FFFFFF;
+  --color-mfcj-primary-container: #EBF3FC;
+  --color-mfcj-on-primary-container: #003366;
+  --color-mfcj-secondary: #116B34;
+  --color-mfcj-secondary-container: #ECFDF3;
+  --color-mfcj-on-secondary-container: #0C4A24;
+  --color-mfcj-accent: #003D7A;
+  --color-mfcj-surface-subtle: #F5F9FE;
+
+  /* Tipografías */
+  --font-display: "Permanent Marker", sans-serif;
+  --font-headline: "Montserrat", sans-serif;
+  --font-title: "Montserrat", sans-serif;
+  --font-body: "Montserrat", sans-serif;
+  --font-label: "Montserrat", sans-serif;
+
+  /* Escala tipográfica */
+  --text-display-lg: 2.75rem;
+  --text-display-lg--line-height: 3.25rem;
+  --text-display-lg-mobile: 2rem;
+  --text-display-lg-mobile--line-height: 2.375rem;
+
+  --text-headline-lg: 2.25rem;
+  --text-headline-lg--line-height: 2.75rem;
+  --text-headline-lg--letter-spacing: -0.03125rem;
+  --text-headline-lg-mobile: 1.625rem;
+  --text-headline-lg-mobile--line-height: 2rem;
+  --text-headline-lg-mobile--letter-spacing: -0.015625rem;
+
+  --text-headline-md: 1.5rem;
+  --text-headline-md--line-height: 2rem;
+  --text-headline-md--letter-spacing: -0.015625rem;
+
+  --text-headline-sm: 1.25rem;
+  --text-headline-sm--line-height: 1.75rem;
+  --text-headline-sm--letter-spacing: -0.009375rem;
+
+  --text-title-md: 1rem;
+  --text-title-md--line-height: 1.5rem;
+
+  --text-body-lg: 1.125rem;
+  --text-body-lg--line-height: 1.75rem;
+  --text-body-md: 1rem;
+  --text-body-md--line-height: 1.5rem;
+  --text-body-sm: 0.875rem;
+  --text-body-sm--line-height: 1.25rem;
+
+  --text-label-lg: 0.875rem;
+  --text-label-lg--line-height: 1.25rem;
+  --text-label-sm: 0.75rem;
+  --text-label-sm--line-height: 1rem;
+  --text-label-sm--letter-spacing: 0.046875rem;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    font-family: var(--font-body);
+    background-color: var(--color-surface);
+    color: var(--color-on-surface);
+    -webkit-font-smoothing: antialiased;
+  }
+}
+
+/* Intro Splash */
+#intro-splash {
+  transition: transform 350ms cubic-bezier(0.22, 1, 0.36, 1), opacity 300ms ease-out;
+}
+#intro-splash.is-leaving {
+  transform: translateY(-100%);
+  opacity: 0;
+  pointer-events: none;
+}
+@keyframes splashLogoIn {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+.splash-logo-anim {
+  animation: splashLogoIn 450ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Hero Stagger */
+.hero-ready [data-hero-stagger] {
+  opacity: 0;
+  transform: translateY(12px);
+}
+.hero-animate [data-hero-stagger] {
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 420ms cubic-bezier(0.22, 1, 0.36, 1), transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.hero-animate [data-hero-stagger="1"] { transition-delay: 80ms; }
+.hero-animate [data-hero-stagger="2"] { transition-delay: 160ms; }
+.hero-animate [data-hero-stagger="3"] { transition-delay: 240ms; }
+.hero-animate [data-hero-stagger="4"] { transition-delay: 320ms; }
+
+/* Scroll Reveal */
+.reveal-pending {
+  opacity: 0;
+  transform: translateY(14px);
+}
+.reveal-item {
+  transition: opacity 400ms cubic-bezier(0.22, 1, 0.36, 1), transform 400ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: calc(var(--stagger-index, 0) * 60ms);
+}
+.reveal-item.is-revealed {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Dependent group select transition */
+.group-field-transition {
+  transition: opacity 200ms ease-out, transform 200ms ease-out;
+}
+.group-field-updating {
+  opacity: 0.38;
+  transform: translateY(-4px);
+}
+
+/* Animated Checkmark SVG */
+.check-draw-circle {
+  stroke-dasharray: 63;
+  stroke-dashoffset: 63;
+}
+.check-draw-path {
+  stroke-dasharray: 16;
+  stroke-dashoffset: 16;
+}
+.is-drawn .check-draw-circle {
+  animation: drawStroke 380ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.is-drawn .check-draw-path {
+  animation: drawStroke 260ms cubic-bezier(0.22, 1, 0.36, 1) 200ms forwards;
+}
+@keyframes drawStroke {
+  to { stroke-dashoffset: 0; }
+}
+
+/* Minimal Spinner */
+@keyframes spinMinimal {
+  to { transform: rotate(360deg); }
+}
+.spinner-minimal {
+  animation: spinMinimal 750ms linear infinite;
+}
+
+/* Red Juvenil Ignaciana Orbit */
+.rji-orbit-stage {
+  --orbit-radius: 122px;
+}
+@media (min-width: 640px) {
+  .rji-orbit-stage {
+    --orbit-radius: 168px;
+  }
+}
+@keyframes rjiOrbitSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+@keyframes rjiCounterSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(-360deg); }
+}
+.rji-orbit-ring {
+  animation: rjiOrbitSpin 34s linear infinite;
+}
+.rji-orbit-item {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: rotate(var(--angle)) translate(var(--orbit-radius)) rotate(calc(-1 * var(--angle)));
+}
+.rji-orbit-badge {
+  transform: translate(-50%, -50%);
+}
+.rji-orbit-upright {
+  animation: rjiCounterSpin 34s linear infinite;
+}
+.rji-orbit-stage:hover .rji-orbit-ring,
+.rji-orbit-stage:hover .rji-orbit-upright {
+  animation-play-state: paused;
+}
+
+/* Loader PJP Anillo Circular */
+@keyframes logoBreathe {
+  0%, 100% { transform: scale(0.96); opacity: 0.9; }
+  50% { transform: scale(1.03); opacity: 1; }
+}
+@keyframes ringRotate {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+@keyframes arcDash {
+  0% { stroke-dasharray: 24 220; stroke-dashoffset: 0; }
+  50% { stroke-dasharray: 120 220; stroke-dashoffset: -45; }
+  100% { stroke-dasharray: 24 220; stroke-dashoffset: -210; }
+}
+.pjp-logo-breathe {
+  animation: logoBreathe 1.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+.pjp-ring-spin {
+  animation: ringRotate 1.6s linear infinite;
+}
+.pjp-ring-arc {
+  animation: arcDash 1.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #intro-splash {
+    display: none !important;
+  }
+  .hero-ready [data-hero-stagger],
+  .reveal-pending {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  .check-draw-circle,
+  .check-draw-path {
+    stroke-dashoffset: 0 !important;
+    animation: none !important;
+  }
+  .spinner-minimal,
+  .rji-orbit-ring,
+  .rji-orbit-upright,
+  .pjp-logo-breathe,
+  .pjp-ring-spin,
+  .pjp-ring-arc {
+    animation: none !important;
+  }
+}

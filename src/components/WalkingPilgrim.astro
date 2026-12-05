@@ -1,0 +1,216 @@
+---
+interface Props {
+  className?: string;
+}
+
+const { className = 'w-32 h-36' } = Astro.props;
+---
+
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 360 400"
+  class={className}
+  role="img"
+  aria-label="Ilustración animada de peregrino caminando con túnica y bastón"
+>
+  <style>
+    .walk-body {
+      transform-box: view-box;
+      transform-origin: 178px 300px;
+      animation: bodyBob 0.9s ease-in-out infinite;
+    }
+    .walk-shadow {
+      transform-box: view-box;
+      transform-origin: 178px 368px;
+      animation: shadowPulse 0.9s ease-in-out infinite;
+    }
+    .leg-back {
+      transform-box: view-box;
+      transform-origin: 158px 298px;
+      animation: swingBackLeg 0.9s ease-in-out infinite;
+    }
+    .leg-front {
+      transform-box: view-box;
+      transform-origin: 196px 298px;
+      animation: swingFrontLeg 0.9s ease-in-out infinite;
+    }
+    .arm-back {
+      transform-box: view-box;
+      transform-origin: 148px 198px;
+      animation: swingBackArm 0.9s ease-in-out infinite;
+    }
+    .arm-front-staff {
+      transform-box: view-box;
+      transform-origin: 202px 200px;
+      animation: swingFrontArm 0.9s ease-in-out infinite;
+    }
+    .staff-tilt {
+      transform-box: view-box;
+      transform-origin: 250px 226px;
+      animation: staffCounterTilt 0.9s ease-in-out infinite;
+    }
+    .head-group {
+      transform-box: view-box;
+      transform-origin: 178px 180px;
+      animation: headBob 0.9s ease-in-out infinite;
+    }
+    .rope-knots {
+      transform-box: view-box;
+      transform-origin: 165px 256px;
+      animation: ropeSway 0.9s ease-in-out infinite;
+    }
+    .eye-blink {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: blinkEye 4.2s ease-in-out infinite;
+    }
+    @keyframes bodyBob {
+      0%, 100% { transform: translateY(0px) rotate(-1deg); }
+      25% { transform: translateY(-6px) rotate(1deg); }
+      50% { transform: translateY(0px) rotate(1.5deg); }
+      75% { transform: translateY(-6px) rotate(-0.5deg); }
+    }
+    @keyframes shadowPulse {
+      0%, 100% { transform: scaleX(1) scaleY(1); opacity: 0.14; }
+      25%, 75% { transform: scaleX(0.88) scaleY(0.92); opacity: 0.09; }
+      50% { transform: scaleX(1.02) scaleY(1); opacity: 0.14; }
+    }
+    @keyframes swingBackLeg {
+      0%, 100% { transform: rotate(22deg) translateY(0px); }
+      25% { transform: rotate(0deg) translateY(-4px); }
+      50% { transform: rotate(-22deg) translateY(-2px); }
+      75% { transform: rotate(0deg) translateY(-1px); }
+    }
+    @keyframes swingFrontLeg {
+      0%, 100% { transform: rotate(-22deg) translateY(-2px); }
+      25% { transform: rotate(0deg) translateY(-1px); }
+      50% { transform: rotate(22deg) translateY(0px); }
+      75% { transform: rotate(0deg) translateY(-5px); }
+    }
+    @keyframes swingBackArm {
+      0%, 100% { transform: rotate(-18deg); }
+      50% { transform: rotate(20deg); }
+    }
+    @keyframes swingFrontArm {
+      0%, 100% { transform: rotate(10deg); }
+      50% { transform: rotate(-9deg); }
+    }
+    @keyframes staffCounterTilt {
+      0%, 100% { transform: rotate(-7deg); }
+      50% { transform: rotate(6deg); }
+    }
+    @keyframes headBob {
+      0%, 100% { transform: rotate(1.5deg) translateY(0px); }
+      25%, 75% { transform: rotate(-1deg) translateY(-1.5px); }
+      50% { transform: rotate(1.5deg) translateY(0px); }
+    }
+    @keyframes ropeSway {
+      0%, 100% { transform: rotate(5deg); }
+      50% { transform: rotate(-6deg); }
+    }
+    @keyframes blinkEye {
+      0%, 92%, 100% { transform: scaleY(1); }
+      96% { transform: scaleY(0.1); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .walk-body, .walk-shadow, .leg-back, .leg-front,
+      .arm-back, .arm-front-staff, .staff-tilt, .head-group,
+      .rope-knots, .eye-blink {
+        animation: none !important;
+      }
+    }
+  </style>
+
+  <ellipse class="walk-shadow" cx="178" cy="368" rx="68" ry="11" fill="#1E1510" opacity="0.13" />
+
+  <g class="walk-body">
+    <g class="leg-back">
+      <path d="M148 298 L166 302 L156 338 L138 332 Z" fill="#3B3530" stroke="#1E1510" stroke-width="3.5" stroke-linejoin="round" />
+      <path d="M138 330 C134 342, 134 358, 146 363 C158 367, 173 366, 175 357 C176 349, 166 344, 159 341 L157 332 Z" fill="#4A433D" stroke="#1E1510" stroke-width="3.5" stroke-linejoin="round" />
+      <path d="M138 355 C142 363, 168 365, 174 357" fill="none" stroke="#25201C" stroke-width="3" stroke-linecap="round" />
+    </g>
+
+    <g class="leg-front">
+      <path d="M186 298 L206 296 L216 334 L196 340 Z" fill="#3B3530" stroke="#1E1510" stroke-width="3.5" stroke-linejoin="round" />
+      <path d="M196 336 C196 348, 200 361, 210 361 C222 361, 240 347, 243 336 C245 327, 236 320, 226 325 C220 328, 216 332, 214 330 Z" fill="#4A433D" stroke="#1E1510" stroke-width="3.5" stroke-linejoin="round" />
+      <path d="M204 357 C216 359, 236 344, 241 334" fill="none" stroke="#25201C" stroke-width="3" stroke-linecap="round" />
+    </g>
+
+    <g class="arm-back">
+      <path d="M153 190 C136 202, 122 224, 114 248 L138 256 C145 238, 154 222, 162 212 Z" fill="#BD863D" stroke="#1E1510" stroke-width="3.5" stroke-linejoin="round" />
+      <path d="M135 218 L142 230" fill="none" stroke="#8C5D22" stroke-width="2.5" stroke-linecap="round" />
+      <path d="M116 250 C108 258, 108 272, 117 278 C124 282, 134 278, 136 270 C138 264, 135 256, 133 253 Z" fill="#FAC3A0" stroke="#1E1510" stroke-width="3.5" stroke-linejoin="round" />
+      <path d="M122 269 C125 273, 131 273, 133 268" fill="none" stroke="#1E1510" stroke-width="2.5" stroke-linecap="round" />
+    </g>
+
+    <g>
+      <path d="M152 186 C166 180, 190 180, 200 188 C206 212, 214 252, 224 306 C202 325, 160 330, 131 312 C142 282, 148 242, 152 186 Z" fill="#C58F44" stroke="#1E1510" stroke-width="3.8" stroke-linejoin="round" />
+      <path d="M196 190 C203 220, 210 262, 219 304 C205 314, 189 318, 178 318 C194 302, 198 254, 190 192 Z" fill="#A6722E" />
+      <path d="M168 308 C182 301, 196 290, 204 276" fill="none" stroke="#1E1510" stroke-width="2.6" stroke-linecap="round" />
+      <path d="M180 311 C191 305, 202 297, 208 287" fill="none" stroke="#1E1510" stroke-width="2.2" stroke-linecap="round" />
+      <path d="M171 186 L181 198 L190 186" fill="#E5A27B" stroke="#1E1510" stroke-width="3" stroke-linejoin="round" />
+
+      <g transform="translate(188, 198)" fill="#4A2B11">
+        <rect x="6.5" y="0" width="2.2" height="9" rx="1" />
+        <rect x="3.2" y="2.5" width="8.8" height="2" rx="1" />
+        <text x="7.5" y="18.5" text-anchor="middle" font-family="Georgia, serif" font-weight="bold" font-size="10.5" letter-spacing="-0.3">IHS</text>
+      </g>
+
+      <path d="M157 185 C172 208, 190 232, 204 256 L211 253 C196 226, 178 202, 163 183 Z" fill="#6B4730" stroke="#1E1510" stroke-width="3" stroke-linejoin="round" />
+      <path d="M148 247 C168 253, 188 253, 207 248 L208 255 C188 260, 168 260, 147 254 Z" fill="#D8B88A" stroke="#1E1510" stroke-width="3" stroke-linejoin="round" />
+
+      <g class="rope-knots">
+        <path d="M163 255 C160 272, 156 286, 152 296" fill="none" stroke="#1E1510" stroke-width="7.5" stroke-linecap="round" />
+        <path d="M163 255 C160 272, 156 286, 152 296" fill="none" stroke="#D8B88A" stroke-width="3.8" stroke-linecap="round" />
+        <path d="M169 256 C170 274, 168 288, 164 300" fill="none" stroke="#1E1510" stroke-width="7.5" stroke-linecap="round" />
+        <path d="M169 256 C170 274, 168 288, 164 300" fill="none" stroke="#D8B88A" stroke-width="3.8" stroke-linecap="round" />
+        <circle cx="151" cy="296" r="4.2" fill="#D8B88A" stroke="#1E1510" stroke-width="2.5" />
+        <circle cx="164" cy="301" r="4.2" fill="#D8B88A" stroke="#1E1510" stroke-width="2.5" />
+      </g>
+      <circle cx="166" cy="253" r="6" fill="#D8B88A" stroke="#1E1510" stroke-width="3" />
+
+      <g>
+        <path d="M196 254 L222 250 C227 268, 229 286, 223 295 C215 302, 200 299, 196 289 C193 279, 194 265, 196 254 Z" fill="#5C3B26" stroke="#1E1510" stroke-width="3.5" stroke-linejoin="round" />
+        <path d="M196 254 L222 250 C226 261, 225 270, 217 273 C208 276, 199 271, 196 263 Z" fill="#6E4931" stroke="#1E1510" stroke-width="3" stroke-linejoin="round" />
+      </g>
+    </g>
+
+    <g class="arm-front-staff">
+      <path d="M196 190 C206 204, 214 214, 224 218 L244 214 L242 238 C222 242, 206 238, 195 220 Z" fill="#C58F44" stroke="#1E1510" stroke-width="3.5" stroke-linejoin="round" />
+      <g class="staff-tilt">
+        <path d="M254 146 C257 145, 263 147, 263 153 C262 162, 261 171, 263 176 C265 180, 261 186, 260 194 L250 364 C249 367, 241 367, 241 363 L250 192 C251 174, 250 156, 254 146 Z" fill="#7D512D" stroke="#1E1510" stroke-width="3.5" stroke-linejoin="round" />
+        <path d="M255 162 L252 204 M251 248 L247 332" fill="none" stroke="#59371C" stroke-width="2" stroke-linecap="round" />
+      </g>
+      <g>
+        <path d="M238 214 C239 205, 248 204, 252 212 L252 232 C245 236, 236 232, 236 223 Z" fill="#FAC3A0" stroke="#1E1510" stroke-width="3.2" stroke-linejoin="round" />
+        <rect x="249" y="211" width="15" height="7" rx="3.5" fill="#FAC3A0" stroke="#1E1510" stroke-width="2.8" />
+        <rect x="250" y="218" width="15" height="7" rx="3.5" fill="#FAC3A0" stroke="#1E1510" stroke-width="2.8" />
+        <rect x="249" y="225" width="14" height="7" rx="3.5" fill="#FAC3A0" stroke="#1E1510" stroke-width="2.8" />
+      </g>
+    </g>
+
+    <g class="head-group">
+      <path d="M222 108 C231 104, 236 116, 231 126 C228 131, 222 130, 219 125 Z" fill="#FAC3A0" stroke="#1E1510" stroke-width="3.5" stroke-linejoin="round" />
+      <path d="M133 114 C131 76, 152 54, 180 54 C208 54, 226 76, 225 112 C225 148, 206 181, 182 182 C154 183, 134 152, 133 114 Z" fill="#FAC3A0" stroke="#1E1510" stroke-width="3.8" stroke-linejoin="round" />
+      <ellipse cx="196" cy="70" rx="14" ry="7" transform="rotate(20 196 70)" fill="#FDE0CC" opacity="0.7" />
+      <path d="M137 110 C138 142, 153 166, 174 174 C162 174, 144 162, 137 132 Z" fill="#E59F7A" opacity="0.55" />
+      <path d="M134 102 C142 98, 150 105, 150 118 C150 134, 158 146, 171 149 C174 140, 183 134, 196 134 C208 134, 217 138, 222 145 C224 134, 224 122, 225 110 C227 124, 229 144, 222 161 C214 177, 198 184, 181 183 C158 182, 139 164, 134 136 Z" fill="#2B2A29" stroke="#1E1510" stroke-width="3.5" stroke-linejoin="round" />
+      <path d="M174 152 C176 142, 186 138, 197 139 C207 140, 212 148, 210 158 C208 166, 198 171, 187 170 C178 169, 173 161, 174 152 Z" fill="#FAC3A0" stroke="#1E1510" stroke-width="3" />
+      <path d="M189 167 C192 162, 198 162, 200 168 L195 174 Z" fill="#2B2A29" />
+      <path d="M180 151 C185 156, 194 156, 199 152" fill="none" stroke="#1E1510" stroke-width="2.8" stroke-linecap="round" />
+      <path d="M135 114 C122 110, 117 123, 122 135 C126 144, 136 145, 141 139" fill="#FAC3A0" stroke="#1E1510" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
+      <path d="M132 122 C126 121, 125 131, 131 134" fill="none" stroke="#1E1510" stroke-width="2.5" stroke-linecap="round" />
+      <path d="M159 95 C165 89, 174 88, 180 91" fill="none" stroke="#1E1510" stroke-width="4.5" stroke-linecap="round" />
+      <path d="M201 89 C207 87, 214 88, 219 92" fill="none" stroke="#1E1510" stroke-width="4.5" stroke-linecap="round" />
+      <g class="eye-blink">
+        <ellipse cx="174" cy="112" rx="6.2" ry="9.5" fill="#141210" />
+        <circle cx="176" cy="108" r="2.2" fill="#FFFFFF" />
+      </g>
+      <g class="eye-blink">
+        <ellipse cx="209" cy="109" rx="5.2" ry="8.5" fill="#141210" />
+        <circle cx="211" cy="105.5" r="1.9" fill="#FFFFFF" />
+      </g>
+      <path d="M196 105 C201 116, 206 124, 205 130 C204 136, 196 138, 190 134" fill="#F4B28C" stroke="#1E1510" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+    </g>
+  </g>
+</svg>
