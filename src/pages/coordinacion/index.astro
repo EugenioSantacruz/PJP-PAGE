@@ -70,11 +70,52 @@ import FormLoader from '../../components/FormLoader.astro';
           class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3"
         ></div>
       </div>
+
+      <!-- Pestañas principales del panel -->
+      <div
+        role="tablist"
+        aria-label="Secciones del panel"
+        class="flex flex-wrap items-center gap-2 pt-2 border-t border-outline"
+      >
+        <button
+          type="button"
+          role="tab"
+          aria-selected="true"
+          data-panel-tab="editor"
+          class="panel-section-tab px-4 py-2 rounded-md font-label font-medium text-label-lg bg-primary text-on-primary transition-colors"
+        >
+          Editar página
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected="false"
+          data-panel-tab="censo"
+          class="panel-section-tab inline-flex items-center gap-2 px-4 py-2 rounded-md font-label font-medium text-label-lg bg-surface-subtle text-on-surface-muted border border-outline hover:border-accent transition-colors"
+        >
+          <span>Participantes del Censo</span>
+          <span
+            id="tab-censo-count"
+            class="inline-flex items-center px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label font-semibold text-label-sm tabular-nums"
+          >
+            0
+          </span>
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected="false"
+          data-panel-tab="seguridad"
+          class="panel-section-tab px-4 py-2 rounded-md font-label font-medium text-label-lg bg-surface-subtle text-on-surface-muted border border-outline hover:border-accent transition-colors"
+        >
+          Cambiar contraseña
+        </button>
+      </div>
     </div>
   </section>
 
-  <!-- Área de trabajo principal: Editor + Vista previa en vivo -->
-  <section class="bg-surface-subtle py-10 md:py-12">
+  <!-- Tab 1: Editor + Vista previa en vivo -->
+  <section id="panel-view-editor" class="bg-surface-subtle py-10 md:py-12">
     <div class="max-w-6xl mx-auto px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
       <!-- Columna izquierda: Controles de edición -->
       <div class="lg:col-span-7 flex flex-col gap-6">
@@ -453,11 +494,10 @@ import FormLoader from '../../components/FormLoader.astro';
     </div>
   </section>
 
-  <!-- Sección Privada del Panel: Participantes del Censo + Cambio de Contraseña -->
-  <section class="bg-surface py-10 md:py-14 border-t border-outline">
-    <div class="max-w-6xl mx-auto px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-      <!-- Lista de participantes censados de su grupo -->
-      <article class="lg:col-span-8 bg-surface border border-outline rounded-md p-6 md:p-8 flex flex-col gap-6">
+  <!-- Tab 2: Lista privada de participantes del Censo -->
+  <section id="panel-view-censo" class="hidden bg-surface-subtle py-10 md:py-12">
+    <div class="max-w-5xl mx-auto px-6 lg:px-8">
+      <article class="bg-surface border border-outline rounded-md p-6 md:p-8 flex flex-col gap-6">
         <header class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-outline pb-4">
           <div class="flex flex-col gap-1">
             <div class="flex items-center gap-2.5">
@@ -522,9 +562,13 @@ import FormLoader from '../../components/FormLoader.astro';
 
         <div id="censo-list-container" class="hidden flex-col gap-3"></div>
       </article>
+    </div>
+  </section>
 
-      <!-- Seguridad: Cambiar contraseña del grupo -->
-      <article class="lg:col-span-4 bg-surface border border-outline rounded-md p-6 md:p-8 flex flex-col gap-5">
+  <!-- Tab 3: Seguridad (Cambiar contraseña del grupo) -->
+  <section id="panel-view-seguridad" class="hidden bg-surface-subtle py-10 md:py-12">
+    <div class="max-w-md mx-auto px-6 lg:px-8">
+      <article class="bg-surface border border-outline rounded-md p-6 md:p-8 flex flex-col gap-5">
         <header class="flex flex-col gap-1 border-b border-outline pb-4">
           <h2 class="font-headline font-semibold text-headline-sm text-on-surface">
             Cambiar contraseña
@@ -1199,6 +1243,8 @@ import FormLoader from '../../components/FormLoader.astro';
       });
 
       censoBadge.textContent = String(allParticipants.length);
+      const tabCount = document.getElementById('tab-censo-count');
+      if (tabCount) tabCount.textContent = String(allParticipants.length);
 
       if (filtered.length === 0) {
         censoContainer.classList.add('hidden');
@@ -1302,6 +1348,35 @@ import FormLoader from '../../components/FormLoader.astro';
     censoStatusFilter?.addEventListener('change', renderParticipants);
     refreshCensoBtn?.addEventListener('click', loadCensoList);
     loadCensoList();
+
+    // ==================== Navegación por pestañas del Panel ====================
+    const sectionTabs = document.querySelectorAll<HTMLButtonElement>('.panel-section-tab');
+    const views: Record<string, HTMLElement | null> = {
+      editor: document.getElementById('panel-view-editor'),
+      censo: document.getElementById('panel-view-censo'),
+      seguridad: document.getElementById('panel-view-seguridad'),
+    };
+
+    sectionTabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        const target = tab.getAttribute('data-panel-tab') || 'editor';
+        sectionTabs.forEach((t) => {
+          const active = t === tab;
+          t.setAttribute('aria-selected', String(active));
+          t.className = active
+            ? 'panel-section-tab inline-flex items-center gap-2 px-4 py-2 rounded-md font-label font-medium text-label-lg bg-primary text-on-primary transition-colors'
+            : 'panel-section-tab inline-flex items-center gap-2 px-4 py-2 rounded-md font-label font-medium text-label-lg bg-surface-subtle text-on-surface-muted border border-outline hover:border-accent transition-colors';
+        });
+        Object.entries(views).forEach(([key, el]) => {
+          if (!el) return;
+          if (key === target) {
+            el.classList.remove('hidden');
+          } else {
+            el.classList.add('hidden');
+          }
+        });
+      });
+    });
 
     // ==================== Cambio de contraseña del grupo ====================
     const pwdForm = document.getElementById('change-password-form') as HTMLFormElement | null;
