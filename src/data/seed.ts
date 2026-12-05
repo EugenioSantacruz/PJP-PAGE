@@ -381,3 +381,131 @@ export const GROUP_THEMES: Record<
     borderAccent: 'border-adc-primary/30',
   },
 };
+
+export interface EncuentroMomento {
+  tag: string;
+  title: string;
+  desc: string;
+}
+
+export const ENCUENTRO_MOMENTOS: Record<string, EncuentroMomento[]> = {
+  'GRP-REJ': [
+    {
+      tag: '01 · Tereré y patio',
+      title: 'Acogida fraterna',
+      desc: 'Nos recibimos en el salón parroquial con mate o tereré, charla abierta y dinámicas para integrarnos desde el primer minuto.',
+    },
+    {
+      tag: '02 · Espiritualidad ignaciana',
+      title: 'Evangelio y discernimiento',
+      desc: 'Compartimos un tema de vida y fe a la luz del Evangelio, buscando descubrir dónde nos llama Dios hoy como jóvenes.',
+    },
+    {
+      tag: '03 · Pausa y red RJI',
+      title: 'Oración y misión',
+      desc: 'Cerramos con una pausa ignaciana y coordinamos nuestras acciones solidarias y encuentros junto a la Red Juvenil Ignaciana.',
+    },
+  ],
+  'GRP-MFCJ': [
+    {
+      tag: '01 · Espíritu de familia',
+      title: 'Bienvenida cercana',
+      desc: 'Arrancamos compartiendo cómo estuvo la semana en un clima de amistad, juegos y música juvenil.',
+    },
+    {
+      tag: '02 · Valores cristianos',
+      title: 'Formación y diálogo',
+      desc: 'Conversamos en grupos pequeños sobre familia, amistad y compromiso cristiano en el día a día.',
+    },
+    {
+      tag: '03 · Servicio parroquial',
+      title: 'Oración y compromiso',
+      desc: 'Rezamos juntos y organizamos el servicio en las actividades litúrgicas y solidarias de la parroquia.',
+    },
+  ],
+  'GRP-KAIROS': [
+    {
+      tag: '01 · Alegría del Área 3',
+      title: 'Reencuentro y dinámicas',
+      desc: 'Nos encontramos en la Capilla Virgen de Caacupé para recibir a quienes llegan por primera vez con cantos y dinámicas.',
+    },
+    {
+      tag: '02 · El tiempo de Dios',
+      title: 'Reflexión compartida',
+      desc: 'Profundizamos juntos en la Palabra y compartimos experiencias reales de estudio, trabajo y fe en el barrio.',
+    },
+    {
+      tag: '03 · Corazón mariano',
+      title: 'Oración y gestos solidarios',
+      desc: 'Cerramos con oración bajo el amparo de la Virgen de Caacupé y planificamos ayudas comunitarias en la zona.',
+    },
+  ],
+  'GRP-ADC': [
+    {
+      tag: '01 · Música y patio',
+      title: 'Bienvenida con guitarra',
+      desc: 'Nos reunimos en la Capilla San Roque con juegos al aire libre, mate o tereré y ensayo de cantos juveniles.',
+    },
+    {
+      tag: '02 · Crecer en Cristo',
+      title: 'Tema y escucha',
+      desc: 'Abordamos un tema formativo cercano a la realidad juvenil, escuchándonos con respeto y alegría.',
+    },
+    {
+      tag: '03 · Fraternidad en acción',
+      title: 'Oración y servicio',
+      desc: 'Finalizamos con un momento de oración y preparamos las actividades de animación y servicio en San Roque.',
+    },
+  ],
+  'COM-SANMIGUEL': [
+    {
+      tag: '01 · Primer paso',
+      title: 'Tereré y escucha en el barrio',
+      desc: 'Nos juntamos en la Capilla San Miguel para conocernos entre jóvenes de la zona y compartir inquietudes.',
+    },
+    {
+      tag: '02 · En construcción',
+      title: 'Soñamos el nuevo grupo',
+      desc: 'Definimos juntos horarios, intereses y actividades para dar forma estable al espacio juvenil de San Miguel.',
+    },
+    {
+      tag: '03 · Red parroquial',
+      title: 'Caminando con la PJP',
+      desc: 'Nos integramos con las demás comunidades de San José Obrero en retiros, pascuas y misiones.',
+    },
+  ],
+  'COM-FATIMA': [
+    {
+      tag: '01 · Primer paso',
+      title: 'Encuentro abierto',
+      desc: 'Abrimos las puertas de la Capilla Virgen de Fátima para recibir a jóvenes del barrio con ganas de sumarse.',
+    },
+    {
+      tag: '02 · En construcción',
+      title: 'Armamos comunidad',
+      desc: 'Compartimos dinámicas, oración sencilla y organizamos los primeros encuentros juveniles de la capilla.',
+    },
+    {
+      tag: '03 · Red parroquial',
+      title: 'Unidos a toda la PJP',
+      desc: 'Caminamos acompañados por la PJP San José Obrero para consolidar nuestro propio grupo juvenil.',
+    },
+  ],
+  DEFAULT: [
+    {
+      tag: '01 · Acogida',
+      title: 'Bienvenida y tereré',
+      desc: 'Recibimos a quienes llegan por primera vez con dinámicas cortas, música y charla en comunidad.',
+    },
+    {
+      tag: '02 · Formación',
+      title: 'Tema y reflexión grupal',
+      desc: 'Conversamos sobre vida cotidiana, fe y Evangelio escuchando la voz de cada joven.',
+    },
+    {
+      tag: '03 · Misión',
+      title: 'Oración y servicio',
+      desc: 'Cerramos con un momento de oración y coordinamos proyectos solidarios o litúrgicos de la semana.',
+    },
+  ],
+};

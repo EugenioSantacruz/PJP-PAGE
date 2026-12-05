@@ -1,0 +1,68 @@
+---
+import type { EncuentroMomento } from '../data/seed';
+
+interface Props {
+  moments: EncuentroMomento[];
+  subtitle?: string;
+  title?: string;
+  badgeBgClass?: string;
+  badgeTextClass?: string;
+  accentTextClass?: string;
+}
+
+const {
+  moments,
+  subtitle = 'Dinámica del encuentro',
+  title = 'Cómo vivimos cada encuentro',
+  badgeBgClass = 'bg-primary-container',
+  badgeTextClass = 'text-on-primary-container',
+  accentTextClass = 'text-accent',
+} = Astro.props;
+---
+
+<section class="bg-surface py-14 md:py-20 border-b border-outline">
+  <div class="max-w-6xl mx-auto px-6 lg:px-8 flex flex-col gap-10 reveal-item">
+    <div class="flex flex-col gap-3 max-w-2xl">
+      <span class="font-label font-medium text-label-sm text-on-secondary-container uppercase tracking-wider">
+        {subtitle}
+      </span>
+      <h2 class="font-headline font-bold text-headline-lg-mobile md:text-headline-lg text-primary text-balance">
+        {title}
+      </h2>
+    </div>
+
+    <div class="relative grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
+      <!-- Línea conectora en escritorio -->
+      <div
+        aria-hidden="true"
+        class="hidden md:block absolute top-11 left-12 right-12 h-0.5 bg-outline pointer-events-none"
+      ></div>
+
+      {moments.map((m, idx) => (
+        <article
+          style={`--stagger-index: ${idx};`}
+          class="reveal-item relative bg-surface-subtle border border-outline rounded-xl p-6 flex flex-col gap-4 hover:border-accent hover:shadow-md transition-all duration-200"
+        >
+          <div class="flex items-center justify-between gap-3">
+            <span
+              class={`relative z-10 inline-flex items-center justify-center w-9 h-9 rounded-full font-headline font-bold text-body-sm tabular-nums ${badgeBgClass} ${badgeTextClass}`}
+            >
+              0{idx + 1}
+            </span>
+            <span class={`font-label font-medium text-label-sm uppercase tracking-wider ${accentTextClass}`}>
+              {m.tag}
+            </span>
+          </div>
+
+          <h3 class="font-headline font-semibold text-headline-sm text-on-surface">
+            {m.title}
+          </h3>
+
+          <p class="font-body text-body-sm text-on-surface-muted text-pretty">
+            {m.desc}
+          </p>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>

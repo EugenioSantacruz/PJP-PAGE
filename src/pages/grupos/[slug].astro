@@ -1,6 +1,8 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import EncuentroTimeline from '../../components/EncuentroTimeline.astro';
 import {
+  ENCUENTRO_MOMENTOS,
   GROUP_THEMES,
   SEED_COMUNIDADES,
   SEED_GRUPOS,
@@ -20,6 +22,7 @@ interface Props {
 
 const { grupo } = Astro.props;
 const comunidad = SEED_COMUNIDADES.find((c) => c.id === grupo.comunidad_id);
+const moments = ENCUENTRO_MOMENTOS[grupo.id] || ENCUENTRO_MOMENTOS.DEFAULT;
 const theme = GROUP_THEMES[grupo.id] || {
   badgeBg: 'bg-secondary-container',
   badgeText: 'text-on-secondary-container',
@@ -149,6 +152,15 @@ const theme = GROUP_THEMES[grupo.id] || {
       </div>
     </div>
   </section>
+
+  <EncuentroTimeline
+    moments={moments}
+    subtitle={`Dinámica de ${grupo.sigla || grupo.nombre}`}
+    title="Cómo vivimos cada encuentro"
+    badgeBgClass={theme.badgeBg}
+    badgeTextClass={theme.badgeText}
+    accentTextClass={theme.accentText}
+  />
 
   <section class="bg-surface-subtle py-16 md:py-20">
     <div class="max-w-6xl mx-auto px-6 lg:px-8 grid grid-cols-1 md:grid-cols-2 gap-6">

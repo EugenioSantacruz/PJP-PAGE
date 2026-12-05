@@ -1,6 +1,12 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { SEED_COMUNIDADES, SEED_GRUPOS, type Comunidad } from '../../data/seed';
+import EncuentroTimeline from '../../components/EncuentroTimeline.astro';
+import {
+  ENCUENTRO_MOMENTOS,
+  SEED_COMUNIDADES,
+  SEED_GRUPOS,
+  type Comunidad,
+} from '../../data/seed';
 
 export function getStaticPaths() {
   return SEED_COMUNIDADES.map((comunidad) => ({
@@ -18,6 +24,7 @@ const grupos = SEED_GRUPOS.filter(
   (g) => g.comunidad_id === comunidad.id && g.estado_historia === 'activo' && g.activo
 );
 const isProject = comunidad.estado_pastoral === 'en_proyecto';
+const moments = ENCUENTRO_MOMENTOS[comunidad.id] || ENCUENTRO_MOMENTOS.DEFAULT;
 ---
 
 <BaseLayout
@@ -26,9 +33,9 @@ const isProject = comunidad.estado_pastoral === 'en_proyecto';
   activePath={`/comunidades/${comunidad.slug}`}
 >
   <!-- Encabezado de comunidad -->
-  <section class="bg-surface py-12 md:py-16 border-b border-outline">
+  <section id="comunidad-hero-section" class="bg-surface py-12 md:py-16 border-b border-outline">
     <div class="max-w-6xl mx-auto px-6 lg:px-8 flex flex-col gap-8">
-      <div>
+      <div class="flex flex-wrap items-center justify-between gap-4">
         <a
           href="/#comunidades"
           class="inline-flex items-center gap-2 font-label font-medium text-label-lg text-accent hover:text-primary transition-colors duration-150 ease-out"
@@ -39,6 +46,14 @@ const isProject = comunidad.estado_pastoral === 'en_proyecto';
           </svg>
           <span>Volver a comunidades</span>
         </a>
+        {isProject && (
+          <a
+            href="/coordinacion/login"
+            class="font-label font-medium text-label-sm text-on-surface-muted hover:text-primary transition-colors"
+          >
+            Administrar comunidad
+          </a>
+        )}
       </div>
 
       <div
@@ -65,18 +80,26 @@ const isProject = comunidad.estado_pastoral === 'en_proyecto';
             {comunidad.nombre}
           </h1>
 
-          <p class="font-body text-body-lg text-on-surface-muted max-w-prose text-pretty">
+          <p id="comunidad-historia" class="font-body text-body-lg text-on-surface-muted max-w-prose text-pretty">
             {comunidad.historia || comunidad.descripcion_corta}
           </p>
+
+          <!-- Aviso semanal del coordinador (para comunidades en proyecto editadas en Panel) -->
+          <div id="comunidad-weekly-announcement" class="hidden w-full rounded-md border border-outline bg-surface-subtle p-4 flex-col gap-1">
+            <span id="comunidad-announcement-label" class="font-label font-medium text-label-sm uppercase tracking-wider text-accent">
+              Aviso de la semana
+            </span>
+            <p id="comunidad-announcement-text" class="font-body text-body-sm text-on-surface"></p>
+          </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full pt-2">
             <div class="bg-surface-subtle border border-outline rounded p-4 flex flex-col gap-1">
               <span class="font-label font-medium text-label-sm text-on-surface-muted">Horario general</span>
-              <span class="font-body text-body-sm text-on-surface">{comunidad.dia_horario || 'A confirmar'}</span>
+              <span id="comunidad-dia-horario" class="font-body text-body-sm text-on-surface">{comunidad.dia_horario || 'A confirmar'}</span>
             </div>
             <div class="bg-surface-subtle border border-outline rounded p-4 flex flex-col gap-1">
               <span class="font-label font-medium text-label-sm text-on-surface-muted">Punto de encuentro</span>
-              <span class="font-body text-body-sm text-on-surface">{comunidad.lugar_reunion || comunidad.capilla_zona}</span>
+              <span id="comunidad-lugar" class="font-body text-body-sm text-on-surface">{comunidad.lugar_reunion || comunidad.capilla_zona}</span>
               {comunidad.id === 'COM-CENTRO' && (
                 <a
                   href="https://www.google.com/maps/place/Parroquia+San+Jos%C3%A9+Obrero/@-25.5324946,-54.7596035,12z/data=!4m10!1m2!2m1!1sparroquia+san+jos%C3%A9+obrero+direcci%C3%B3n!3m6!1s0x94f68fe0a92640e5:0x74bedb9c2f2c2ef5!8m2!3d-25.5324946!4d-54.6145506!15sCiVwYXJyb3F1aWEgc2FuIGpvc8OpIG9icmVybyBkaXJlY2Npw7NuIgJIAZIBBmNodXJjaOABAA!16s%2Fg%2F11cffj4pn?entry=ttu"
@@ -90,16 +113,35 @@ const isProject = comunidad.estado_pastoral === 'en_proyecto';
             </div>
           </div>
 
-          <div class="pt-2 flex flex-wrap gap-3">
+          <div id="comunidad-actions-bar" data-comunidad-id={comunidad.id} class="pt-2 flex flex-wrap gap-3">
             <a
+              id="comunidad-cta-btn"
               href={`/censo?comunidad=${comunidad.id}`}
               class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded bg-primary text-on-primary font-label font-medium text-label-lg hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 transition-colors duration-150 ease-out"
             >
-              <span>Completar Censo en esta comunidad</span>
+              <span id="comunidad-cta-label">Completar Censo en esta comunidad</span>
               <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M5 12h14"></path>
                 <path d="m12 5 7 7-7 7"></path>
               </svg>
+            </a>
+            <a
+              id="comunidad-ig-btn"
+              href="#"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="hidden inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded bg-surface text-on-surface border border-outline-strong font-label font-medium text-label-lg hover:border-accent transition-colors"
+            >
+              <span>Instagram</span>
+            </a>
+            <a
+              id="comunidad-wa-btn"
+              href="#"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="hidden inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded bg-surface text-on-surface border border-outline-strong font-label font-medium text-label-lg hover:border-accent transition-colors"
+            >
+              <span>WhatsApp</span>
             </a>
           </div>
         </div>
@@ -116,6 +158,13 @@ const isProject = comunidad.estado_pastoral === 'en_proyecto';
       </div>
     </div>
   </section>
+
+  <!-- Cómo vivimos cada encuentro -->
+  <EncuentroTimeline
+    moments={moments}
+    subtitle={isProject ? 'Proyecto en camino' : `Encuentros en ${comunidad.nombre}`}
+    title={isProject ? 'Cómo empezamos a caminar' : 'Cómo vivimos cada encuentro'}
+  />
 
   <!-- Grupos juveniles de la comunidad o estado en proyecto -->
   <section class="bg-surface-subtle py-16 md:py-20">
@@ -207,3 +256,74 @@ const isProject = comunidad.estado_pastoral === 'en_proyecto';
     </div>
   </section>
 </BaseLayout>
+
+<script>
+  import { fetchBootstrap } from '../../lib/api';
+
+  const COM_TO_PANEL_KEY: Record<string, string> = {
+    'COM-SANMIGUEL': 'sanmiguel',
+    'COM-FATIMA': 'fatima',
+  };
+
+  document.addEventListener('astro:page-load', async () => {
+    const actionsBar = document.getElementById('comunidad-actions-bar');
+    const comId = actionsBar?.getAttribute('data-comunidad-id') || '';
+    const panelKey = COM_TO_PANEL_KEY[comId];
+    if (!panelKey) return;
+
+    const data = await fetchBootstrap();
+    const pg = data?.panel_grupos?.find((p) => p.id === panelKey);
+    if (!pg) return;
+
+    const historia = document.getElementById('comunidad-historia');
+    const horario = document.getElementById('comunidad-dia-horario');
+    const lugar = document.getElementById('comunidad-lugar');
+    const annBox = document.getElementById('comunidad-weekly-announcement');
+    const annLabel = document.getElementById('comunidad-announcement-label');
+    const annText = document.getElementById('comunidad-announcement-text');
+    const ctaBtn = document.getElementById('comunidad-cta-btn');
+    const ctaLabel = document.getElementById('comunidad-cta-label');
+    const heroEl = document.getElementById('comunidad-hero-section');
+    const igBtn = document.getElementById('comunidad-ig-btn') as HTMLAnchorElement | null;
+    const waBtn = document.getElementById('comunidad-wa-btn') as HTMLAnchorElement | null;
+
+    if (historia && pg.lema_bienvenida) historia.textContent = pg.lema_bienvenida;
+    if (lugar && pg.lugar) lugar.textContent = pg.lugar;
+    if (horario && (pg.dia_principal || pg.horario_detalle)) {
+      horario.textContent = [pg.dia_principal, pg.horario_detalle].filter(Boolean).join(' · ');
+    }
+    if (ctaLabel && pg.cta_texto) ctaLabel.textContent = pg.cta_texto;
+
+    if (annBox && annText && pg.aviso_semana) {
+      annText.textContent = pg.aviso_semana;
+      annBox.classList.remove('hidden');
+      annBox.classList.add('flex');
+    }
+
+    if (heroEl && pg.color_fondo) heroEl.style.backgroundColor = pg.color_fondo;
+    if (ctaBtn && pg.color_primario) ctaBtn.style.backgroundColor = pg.color_primario;
+    if (annLabel && pg.color_acento) annLabel.style.color = pg.color_acento;
+    if (annBox && pg.color_acento) annBox.style.borderColor = `${pg.color_acento}44`;
+
+    if (igBtn && pg.instagram) {
+      const handle = pg.instagram.trim().replace(/^https?:\/\/(www\.)?instagram\.com\//i, '').replace(/\/.*$/, '').replace(/^@+/, '');
+      if (handle) {
+        igBtn.href = `https://www.instagram.com/${handle}/`;
+        const span = igBtn.querySelector('span');
+        if (span) span.textContent = `@${handle}`;
+        igBtn.classList.remove('hidden');
+      }
+    }
+
+    if (waBtn && pg.whatsapp_contacto) {
+      let digits = pg.whatsapp_contacto.replace(/\D/g, '');
+      if (digits.startsWith('0')) digits = '595' + digits.slice(1);
+      if (digits.length >= 9) {
+        waBtn.href = `https://wa.me/${digits}`;
+        const span = waBtn.querySelector('span');
+        if (span) span.textContent = 'WhatsApp de la comunidad';
+        waBtn.classList.remove('hidden');
+      }
+    }
+  });
+</script>
