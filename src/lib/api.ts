@@ -36,6 +36,7 @@ export interface PanelLoginPayload {
 
 export interface PanelSavePayload {
   action: 'panel_save';
+  auth_key?: string;
   entity_key: string;
   password: string;
   data: {
@@ -63,12 +64,14 @@ export interface PanelChangePasswordPayload {
 
 export interface PanelCensoListPayload {
   action: 'panel_censo_list';
+  auth_key?: string;
   entity_key: string;
   password: string;
 }
 
 export interface PanelCensoEstadoPayload {
   action: 'panel_censo_estado';
+  auth_key?: string;
   entity_key: string;
   password: string;
   record_id: string;
@@ -94,6 +97,7 @@ export interface ApiPostResponse {
   message?: string;
   error?: string;
   code?: string;
+  role?: 'pjp_admin' | 'group_admin';
   edad?: number;
   estado?: string;
   group?: PanelGrupo;

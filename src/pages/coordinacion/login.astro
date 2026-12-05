@@ -47,7 +47,8 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
               required
               class="w-full rounded border border-outline bg-surface px-3.5 py-2.5 font-body text-body-md text-on-surface focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent"
             >
-              <option value="" disabled selected>Seleccioná tu grupo</option>
+              <option value="" disabled selected>Seleccioná tu grupo o coordinación</option>
+              <option value="pjp">Coordinación General PJP (Acceso total)</option>
               <option value="rej">REJ · Centro Parroquial</option>
               <option value="mfcj">MFCJ · Centro Parroquial</option>
               <option value="kairos">Kairós · Virgen de Caacupé</option>
@@ -177,6 +178,9 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
               <li><span class="text-on-surface font-medium">ADC:</span> adc2026</li>
               <li><span class="text-on-surface font-medium">San Miguel:</span> sanmiguel2026</li>
               <li><span class="text-on-surface font-medium">Fátima:</span> fatima2026</li>
+              <li class="col-span-2 pt-1 border-t border-outline mt-1">
+                <span class="text-primary font-semibold">PJP General (todo):</span> pjp2026
+              </li>
             </ul>
           </details>
         </div>
@@ -189,6 +193,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
   import { postToApi } from '../../lib/api';
 
   const GROUP_NAMES: Record<string, string> = {
+    pjp: 'Coordinación General PJP',
     rej: 'REJ (Centro Parroquial)',
     mfcj: 'MFCJ (Centro Parroquial)',
     kairos: 'Kairós (Virgen de Caacupé)',
@@ -280,7 +285,11 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
         try {
           sessionStorage.setItem(
             'pjp_coord_session',
-            JSON.stringify({ entity_key: groupId, password })
+            JSON.stringify({
+              entity_key: groupId,
+              password,
+              role: res.role || (groupId === 'pjp' ? 'pjp_admin' : 'group_admin'),
+            })
           );
           localStorage.setItem('pjp_authenticated_group', groupId);
         } catch {}

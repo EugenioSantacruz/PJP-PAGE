@@ -773,7 +773,7 @@ import FormLoader from '../../components/FormLoader.astro';
     const selectorBar = document.getElementById('group-selector-bar');
     if (!selectorBar) return;
 
-    let session: { entity_key: string; password: string } | null = null;
+    let session: { entity_key: string; password: string; role?: 'pjp_admin' | 'group_admin' } | null = null;
     try {
       session = JSON.parse(sessionStorage.getItem('pjp_coord_session') || 'null');
     } catch {
@@ -785,6 +785,7 @@ import FormLoader from '../../components/FormLoader.astro';
       return;
     }
 
+    const isPjpAdmin = session.role === 'pjp_admin' || session.entity_key === 'pjp';
     const authedGroup = session.entity_key;
 
     let overrides: Record<string, Partial<GroupConfig>> = {};
@@ -796,12 +797,13 @@ import FormLoader from '../../components/FormLoader.astro';
 
     const params = new URLSearchParams(window.location.search);
     const paramGroup = params.get('grupo') || '';
-    let activeKey =
-      paramGroup && DEFAULT_GROUPS[paramGroup]
+    let activeKey = isPjpAdmin
+      ? paramGroup && DEFAULT_GROUPS[paramGroup]
         ? paramGroup
-        : DEFAULT_GROUPS[authedGroup]
-          ? authedGroup
-          : 'rej';
+        : 'rej'
+      : DEFAULT_GROUPS[authedGroup]
+        ? authedGroup
+        : 'rej';
 
     function getGroupState(key: string): GroupConfig {
       const base = structuredClone(DEFAULT_GROUPS[key]);
@@ -848,6 +850,21 @@ import FormLoader from '../../components/FormLoader.astro';
     }
 
     function renderGroupSelector() {
+      if (!isPjpAdmin) {
+        const g = DEFAULT_GROUPS[activeKey];
+        selectorBar!.className = 'flex flex-wrap items-center gap-3';
+        selectorBar!.innerHTML = `
+          <div class="inline-flex items-center gap-2.5 px-4 py-2.5 rounded border border-primary bg-primary-container text-on-primary-container">
+            <span class="font-label font-semibold text-label-lg">${g.name}</span>
+            <span class="font-body text-body-sm text-on-surface-muted">· ${g.community}</span>
+          </div>
+          <span class="font-body text-body-sm text-on-surface-muted">
+            Tu cuenta administra únicamente este grupo.
+          </span>
+        `;
+        return;
+      }
+
       selectorBar!.innerHTML = Object.values(DEFAULT_GROUPS)
         .map((g) => {
           const isSelected = g.id === activeKey;
@@ -879,6 +896,7 @@ import FormLoader from '../../components/FormLoader.astro';
           loadIntoForm();
           renderGroupSelector();
           renderPreview();
+          loadCensoList();
         });
       });
     }
@@ -1101,7 +1119,7 @@ import FormLoader from '../../components/FormLoader.astro';
 
     saveBtn.addEventListener('click', async () => {
       if (saveBtn.disabled) return;
-      if (activeKey !== session!.entity_key) {
+      if (!isPjpAdmin && activeKey !== session!.entity_key) {
         window.location.href = `/coordinacion/login?grupo=${encodeURIComponent(activeKey)}`;
         return;
       }
@@ -1119,6 +1137,7 @@ import FormLoader from '../../components/FormLoader.astro';
       try {
         const res = await postToApi({
           action: 'panel_save',
+          auth_key: session!.entity_key,
           entity_key: activeKey,
           password: session!.password,
           data: {
@@ -1306,7 +1325,8 @@ import FormLoader from '../../components/FormLoader.astro';
           try {
             const r = await postToApi({
               action: 'panel_censo_estado',
-              entity_key: session!.entity_key,
+              auth_key: session!.entity_key,
+              entity_key: activeKey,
               password: session!.password,
               record_id: recordId,
               estado: newEstado,
@@ -1330,7 +1350,8 @@ import FormLoader from '../../components/FormLoader.astro';
       try {
         const res = await postToApi({
           action: 'panel_censo_list',
-          entity_key: session!.entity_key,
+          auth_key: session!.entity_key,
+          entity_key: activeKey,
           password: session!.password,
         });
         if (res.ok && Array.isArray(res.participantes)) {

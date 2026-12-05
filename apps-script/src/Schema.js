@@ -427,6 +427,13 @@ var SEED_CONFIG = [
     tipo: 'string',
     descripcion: 'Contacto general de la PJP',
     publico: true
+  },
+  {
+    clave: 'pjp_admin_clave',
+    valor: 'pjp2026',
+    tipo: 'string',
+    descripcion: 'Contraseña de Coordinación General PJP (acceso total)',
+    publico: false
   }
 ];
 

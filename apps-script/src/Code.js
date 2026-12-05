@@ -299,8 +299,71 @@ function ensurePanelGruposReady_(ss) {
 }
 
 /**
+ * Garantiza que la clave pjp_admin_clave exista en Config (publico=FALSE) y la devuelve.
+ */
+function getPjpAdminPassword_(ss) {
+  var cfgSheet = ss.getSheetByName('Config');
+  if (!cfgSheet) return 'pjp2026';
+  var rows = readSheetObjects_(cfgSheet);
+  var found = findByField_(rows, 'clave', 'pjp_admin_clave');
+  if (found && String(found.valor || '').trim()) {
+    return String(found.valor).trim();
+  }
+  appendRecordByColumnName_(cfgSheet, {
+    clave: 'pjp_admin_clave',
+    valor: 'pjp2026',
+    tipo: 'string',
+    descripcion: 'Contraseña de Coordinación General PJP (acceso total)',
+    publico: false
+  });
+  return 'pjp2026';
+}
+
+/**
+ * Valida sesión de encargado:
+ * - Si authKey === 'pjp', valida contra Config.pjp_admin_clave y otorga rol 'pjp_admin' (acceso total).
+ * - Si authKey es un grupo, exige authKey === targetKey y valida contra Panel_Grupos.clave_acceso.
+ */
+function authorizePanelSession_(ss, authKey, targetKey, password) {
+  var aKey = String(authKey || targetKey || '').trim();
+  var tKey = String(targetKey || aKey).trim();
+  var pass = String(password || '').trim();
+
+  if (!aKey || !pass) {
+    return { ok: false, code: 'UNAUTHORIZED', error: 'Sesión no válida. Volvé a iniciar sesión.' };
+  }
+
+  if (aKey === 'pjp') {
+    var pjpPass = getPjpAdminPassword_(ss);
+    if (pass !== pjpPass) {
+      return { ok: false, code: 'INVALID_PASSWORD', error: 'La contraseña de Coordinación General PJP es incorrecta.' };
+    }
+    return { ok: true, role: 'pjp_admin', authKey: 'pjp', targetKey: tKey };
+  }
+
+  if (tKey && tKey !== 'all' && tKey !== aKey) {
+    return { ok: false, code: 'FORBIDDEN', error: 'Solo podés administrar la página de tu propio grupo.' };
+  }
+
+  var panelSheet = ensurePanelGruposReady_(ss);
+  var row = findByField_(readSheetObjects_(panelSheet), 'id', aKey);
+  if (!row) {
+    return { ok: false, code: 'NOT_FOUND', error: 'El grupo seleccionado no existe.' };
+  }
+  if (String(row.clave_acceso || '').trim() !== pass) {
+    return {
+      ok: false,
+      code: 'INVALID_PASSWORD',
+      error: 'La contraseña no coincide con ' + (row.nombre || aKey) + '.'
+    };
+  }
+
+  return { ok: true, role: 'group_admin', authKey: aKey, targetKey: aKey, groupRow: row };
+}
+
+/**
  * POST action=panel_login
- * Valida la clave del encargado contra la columna clave_acceso en Panel_Grupos.
+ * Valida la clave del encargado (grupo específico o 'pjp' general).
  */
 function handlePanelLoginPost_(payload) {
   var entityKey = String(payload.entity_key || '').trim();
@@ -310,75 +373,52 @@ function handlePanelLoginPost_(payload) {
     return {
       ok: false,
       code: 'VALIDATION_ERROR',
-      error: 'Seleccioná tu grupo e ingresá la contraseña.'
+      error: 'Seleccioná tu grupo o coordinación e ingresá la contraseña.'
     };
   }
 
   var ss = getSpreadsheet_();
-  var sheet = ensurePanelGruposReady_(ss);
-  var rows = readSheetObjects_(sheet);
-  var row = findByField_(rows, 'id', entityKey);
-
-  if (!row) {
-    return {
-      ok: false,
-      code: 'NOT_FOUND',
-      error: 'El grupo seleccionado no existe.'
-    };
-  }
-
-  if (String(row.clave_acceso || '').trim() !== password) {
-    return {
-      ok: false,
-      code: 'INVALID_PASSWORD',
-      error: 'La contraseña no coincide con ' + (row.nombre || entityKey) + '.'
-    };
-  }
+  var auth = authorizePanelSession_(ss, entityKey, entityKey, password);
+  if (!auth.ok) return auth;
 
   return {
     ok: true,
-    group: pickColumns_(row, SCHEMA_DEF.Panel_Grupos.publicColumns)
+    role: auth.role,
+    group: auth.groupRow ? pickColumns_(auth.groupRow, SCHEMA_DEF.Panel_Grupos.publicColumns) : null
   };
 }
 
 /**
  * POST action=panel_save
- * Actualiza la configuración pública de un grupo en Panel_Grupos (y sincroniza horario/lugar en Grupos si aplica).
+ * Actualiza la configuración pública de un grupo en Panel_Grupos.
  */
 function handlePanelSavePost_(payload) {
   var entityKey = String(payload.entity_key || '').trim();
+  var authKey = String(payload.auth_key || entityKey).trim();
   var password = String(payload.password || '').trim();
   var data = payload.data || {};
-
-  if (!entityKey || !password) {
-    return {
-      ok: false,
-      code: 'UNAUTHORIZED',
-      error: 'Sesión de encargado no válida. Volvé a iniciar sesión.'
-    };
-  }
 
   var lock = LockService.getScriptLock();
   lock.waitLock(15000);
   try {
     var ss = getSpreadsheet_();
+    var auth = authorizePanelSession_(ss, authKey, entityKey, password);
+    if (!auth.ok) return auth;
+
     var sheet = ensurePanelGruposReady_(ss);
     var headers = getSheetHeaders_(sheet);
     var idColIdx = headers.indexOf('id');
-    var passColIdx = headers.indexOf('clave_acceso');
-    if (idColIdx === -1 || passColIdx === -1) {
+    if (idColIdx === -1) {
       throw new Error('Estructura inválida en Panel_Grupos.');
     }
 
     var lastRow = sheet.getLastRow();
     var targetRowNum = -1;
-    var rowValues = [];
     if (lastRow >= 2) {
       var allValues = sheet.getRange(2, 1, lastRow - 1, headers.length).getValues();
       for (var r = 0; r < allValues.length; r++) {
         if (String(allValues[r][idColIdx] || '').trim() === entityKey) {
           targetRowNum = r + 2;
-          rowValues = allValues[r];
           break;
         }
       }
@@ -386,14 +426,6 @@ function handlePanelSavePost_(payload) {
 
     if (targetRowNum === -1) {
       return { ok: false, code: 'NOT_FOUND', error: 'Grupo no encontrado en el Sheet.' };
-    }
-
-    if (String(rowValues[passColIdx] || '').trim() !== password) {
-      return {
-        ok: false,
-        code: 'INVALID_PASSWORD',
-        error: 'Contraseña incorrecta. No se pudieron guardar los cambios.'
-      };
     }
 
     var rawIg = String(data.instagram || '').trim()
@@ -463,6 +495,28 @@ function handlePanelChangePasswordPost_(payload) {
   lock.waitLock(15000);
   try {
     var ss = getSpreadsheet_();
+    if (entityKey === 'pjp') {
+      var curPjp = getPjpAdminPassword_(ss);
+      if (curPjp !== currentPassword) {
+        return { ok: false, code: 'INVALID_PASSWORD', error: 'La contraseña actual no es correcta.' };
+      }
+      var cfgSheet = ss.getSheetByName('Config');
+      var cfgHeaders = getSheetHeaders_(cfgSheet);
+      var kIdx = cfgHeaders.indexOf('clave');
+      var vIdx = cfgHeaders.indexOf('valor');
+      var cfgLast = cfgSheet.getLastRow();
+      if (cfgLast >= 2) {
+        var cfgVals = cfgSheet.getRange(2, 1, cfgLast - 1, cfgHeaders.length).getValues();
+        for (var c = 0; c < cfgVals.length; c++) {
+          if (String(cfgVals[c][kIdx] || '').trim() === 'pjp_admin_clave') {
+            cfgSheet.getRange(c + 2, vIdx + 1).setValue(newPassword);
+            return { ok: true, message: 'Contraseña de Coordinación General PJP actualizada.' };
+          }
+        }
+      }
+      return { ok: false, code: 'NOT_FOUND', error: 'No se encontró pjp_admin_clave en Config.' };
+    }
+
     var sheet = ensurePanelGruposReady_(ss);
     var headers = getSheetHeaders_(sheet);
     var idColIdx = headers.indexOf('id');
@@ -502,25 +556,24 @@ function handlePanelChangePasswordPost_(payload) {
  */
 function handlePanelCensoListPost_(payload) {
   var entityKey = String(payload.entity_key || '').trim();
+  var authKey = String(payload.auth_key || entityKey).trim();
   var password = String(payload.password || '').trim();
 
-  if (!entityKey || !password) {
-    return { ok: false, code: 'UNAUTHORIZED', error: 'Sesión no válida.' };
-  }
-
   var ss = getSpreadsheet_();
-  var panelSheet = ensurePanelGruposReady_(ss);
-  var panelRows = readSheetObjects_(panelSheet);
-  var panelObj = findByField_(panelRows, 'id', entityKey);
+  var auth = authorizePanelSession_(ss, authKey, entityKey, password);
+  if (!auth.ok) return auth;
 
-  if (!panelObj) {
-    return { ok: false, code: 'NOT_FOUND', error: 'Grupo no encontrado.' };
-  }
-  if (String(panelObj.clave_acceso || '').trim() !== password) {
-    return { ok: false, code: 'INVALID_PASSWORD', error: 'Contraseña incorrecta.' };
+  var entidadId = '';
+  if (auth.role === 'pjp_admin' && (!entityKey || entityKey === 'pjp' || entityKey === 'all')) {
+    entidadId = 'ALL';
+  } else {
+    var targetObj = auth.groupRow || findByField_(readSheetObjects_(ensurePanelGruposReady_(ss)), 'id', entityKey);
+    if (!targetObj) {
+      return { ok: false, code: 'NOT_FOUND', error: 'Grupo no encontrado.' };
+    }
+    entidadId = String(targetObj.entidad_id || '').trim();
   }
 
-  var entidadId = String(panelObj.entidad_id || '').trim();
   var censoSheet = ss.getSheetByName('Censo_PJP');
   var censoRows = readSheetObjects_(censoSheet);
 
@@ -528,7 +581,9 @@ function handlePanelCensoListPost_(payload) {
   for (var i = 0; i < censoRows.length; i++) {
     var row = censoRows[i];
     var matches = false;
-    if (entidadId.indexOf('GRP-') === 0) {
+    if (entidadId === 'ALL') {
+      matches = true;
+    } else if (entidadId.indexOf('GRP-') === 0) {
       matches = String(row.grupo_id || '').trim() === entidadId;
     } else if (entidadId.indexOf('COM-') === 0) {
       matches = String(row.comunidad_id || '').trim() === entidadId;
@@ -564,6 +619,7 @@ function handlePanelCensoListPost_(payload) {
  */
 function handlePanelCensoEstadoPost_(payload) {
   var entityKey = String(payload.entity_key || '').trim();
+  var authKey = String(payload.auth_key || entityKey).trim();
   var password = String(payload.password || '').trim();
   var recordId = String(payload.record_id || '').trim();
   var newEstado = String(payload.estado || '').trim();
@@ -576,13 +632,10 @@ function handlePanelCensoEstadoPost_(payload) {
   lock.waitLock(15000);
   try {
     var ss = getSpreadsheet_();
-    var panelSheet = ensurePanelGruposReady_(ss);
-    var panelObj = findByField_(readSheetObjects_(panelSheet), 'id', entityKey);
-    if (!panelObj || String(panelObj.clave_acceso || '').trim() !== password) {
-      return { ok: false, code: 'UNAUTHORIZED', error: 'No autorizado.' };
-    }
+    var auth = authorizePanelSession_(ss, authKey, entityKey, password);
+    if (!auth.ok) return auth;
 
-    var entidadId = String(panelObj.entidad_id || '').trim();
+    var entidadId = auth.role === 'pjp_admin' ? 'ALL' : String(auth.groupRow.entidad_id || '').trim();
     var censoSheet = ss.getSheetByName('Censo_PJP');
     if (!censoSheet) return { ok: false, code: 'NOT_FOUND', error: 'Hoja Censo_PJP no encontrada.' };
 
@@ -601,6 +654,7 @@ function handlePanelCensoEstadoPost_(payload) {
       for (var r = 0; r < values.length; r++) {
         if (String(values[r][idIdx] || '').trim() === recordId) {
           var belongs =
+            entidadId === 'ALL' ||
             (entidadId.indexOf('GRP-') === 0 && String(values[r][grpIdx] || '').trim() === entidadId) ||
             (entidadId.indexOf('COM-') === 0 && String(values[r][comIdx] || '').trim() === entidadId);
           if (!belongs) {
@@ -694,8 +748,71 @@ function ensurePanelGruposReady_(ss) {
 }
 
 /**
+ * Garantiza que la clave pjp_admin_clave exista en Config (publico=FALSE) y la devuelve.
+ */
+function getPjpAdminPassword_(ss) {
+  var cfgSheet = ss.getSheetByName('Config');
+  if (!cfgSheet) return 'pjp2026';
+  var rows = readSheetObjects_(cfgSheet);
+  var found = findByField_(rows, 'clave', 'pjp_admin_clave');
+  if (found && String(found.valor || '').trim()) {
+    return String(found.valor).trim();
+  }
+  appendRecordByColumnName_(cfgSheet, {
+    clave: 'pjp_admin_clave',
+    valor: 'pjp2026',
+    tipo: 'string',
+    descripcion: 'Contraseña de Coordinación General PJP (acceso total)',
+    publico: false
+  });
+  return 'pjp2026';
+}
+
+/**
+ * Valida sesión de encargado:
+ * - Si authKey === 'pjp', valida contra Config.pjp_admin_clave y otorga rol 'pjp_admin' (acceso total).
+ * - Si authKey es un grupo, exige authKey === targetKey y valida contra Panel_Grupos.clave_acceso.
+ */
+function authorizePanelSession_(ss, authKey, targetKey, password) {
+  var aKey = String(authKey || targetKey || '').trim();
+  var tKey = String(targetKey || aKey).trim();
+  var pass = String(password || '').trim();
+
+  if (!aKey || !pass) {
+    return { ok: false, code: 'UNAUTHORIZED', error: 'Sesión no válida. Volvé a iniciar sesión.' };
+  }
+
+  if (aKey === 'pjp') {
+    var pjpPass = getPjpAdminPassword_(ss);
+    if (pass !== pjpPass) {
+      return { ok: false, code: 'INVALID_PASSWORD', error: 'La contraseña de Coordinación General PJP es incorrecta.' };
+    }
+    return { ok: true, role: 'pjp_admin', authKey: 'pjp', targetKey: tKey };
+  }
+
+  if (tKey && tKey !== 'all' && tKey !== aKey) {
+    return { ok: false, code: 'FORBIDDEN', error: 'Solo podés administrar la página de tu propio grupo.' };
+  }
+
+  var panelSheet = ensurePanelGruposReady_(ss);
+  var row = findByField_(readSheetObjects_(panelSheet), 'id', aKey);
+  if (!row) {
+    return { ok: false, code: 'NOT_FOUND', error: 'El grupo seleccionado no existe.' };
+  }
+  if (String(row.clave_acceso || '').trim() !== pass) {
+    return {
+      ok: false,
+      code: 'INVALID_PASSWORD',
+      error: 'La contraseña no coincide con ' + (row.nombre || aKey) + '.'
+    };
+  }
+
+  return { ok: true, role: 'group_admin', authKey: aKey, targetKey: aKey, groupRow: row };
+}
+
+/**
  * POST action=panel_login
- * Valida la clave del encargado contra la columna clave_acceso en Panel_Grupos.
+ * Valida la clave del encargado (grupo específico o 'pjp' general).
  */
 function handlePanelLoginPost_(payload) {
   var entityKey = String(payload.entity_key || '').trim();
@@ -705,75 +822,52 @@ function handlePanelLoginPost_(payload) {
     return {
       ok: false,
       code: 'VALIDATION_ERROR',
-      error: 'Seleccioná tu grupo e ingresá la contraseña.'
+      error: 'Seleccioná tu grupo o coordinación e ingresá la contraseña.'
     };
   }
 
   var ss = getSpreadsheet_();
-  var sheet = ensurePanelGruposReady_(ss);
-  var rows = readSheetObjects_(sheet);
-  var row = findByField_(rows, 'id', entityKey);
-
-  if (!row) {
-    return {
-      ok: false,
-      code: 'NOT_FOUND',
-      error: 'El grupo seleccionado no existe.'
-    };
-  }
-
-  if (String(row.clave_acceso || '').trim() !== password) {
-    return {
-      ok: false,
-      code: 'INVALID_PASSWORD',
-      error: 'La contraseña no coincide con ' + (row.nombre || entityKey) + '.'
-    };
-  }
+  var auth = authorizePanelSession_(ss, entityKey, entityKey, password);
+  if (!auth.ok) return auth;
 
   return {
     ok: true,
-    group: pickColumns_(row, SCHEMA_DEF.Panel_Grupos.publicColumns)
+    role: auth.role,
+    group: auth.groupRow ? pickColumns_(auth.groupRow, SCHEMA_DEF.Panel_Grupos.publicColumns) : null
   };
 }
 
 /**
  * POST action=panel_save
- * Actualiza la configuración pública de un grupo en Panel_Grupos (y sincroniza horario/lugar en Grupos si aplica).
+ * Actualiza la configuración pública de un grupo en Panel_Grupos.
  */
 function handlePanelSavePost_(payload) {
   var entityKey = String(payload.entity_key || '').trim();
+  var authKey = String(payload.auth_key || entityKey).trim();
   var password = String(payload.password || '').trim();
   var data = payload.data || {};
-
-  if (!entityKey || !password) {
-    return {
-      ok: false,
-      code: 'UNAUTHORIZED',
-      error: 'Sesión de encargado no válida. Volvé a iniciar sesión.'
-    };
-  }
 
   var lock = LockService.getScriptLock();
   lock.waitLock(15000);
   try {
     var ss = getSpreadsheet_();
+    var auth = authorizePanelSession_(ss, authKey, entityKey, password);
+    if (!auth.ok) return auth;
+
     var sheet = ensurePanelGruposReady_(ss);
     var headers = getSheetHeaders_(sheet);
     var idColIdx = headers.indexOf('id');
-    var passColIdx = headers.indexOf('clave_acceso');
-    if (idColIdx === -1 || passColIdx === -1) {
+    if (idColIdx === -1) {
       throw new Error('Estructura inválida en Panel_Grupos.');
     }
 
     var lastRow = sheet.getLastRow();
     var targetRowNum = -1;
-    var rowValues = [];
     if (lastRow >= 2) {
       var allValues = sheet.getRange(2, 1, lastRow - 1, headers.length).getValues();
       for (var r = 0; r < allValues.length; r++) {
         if (String(allValues[r][idColIdx] || '').trim() === entityKey) {
           targetRowNum = r + 2;
-          rowValues = allValues[r];
           break;
         }
       }
@@ -781,14 +875,6 @@ function handlePanelSavePost_(payload) {
 
     if (targetRowNum === -1) {
       return { ok: false, code: 'NOT_FOUND', error: 'Grupo no encontrado en el Sheet.' };
-    }
-
-    if (String(rowValues[passColIdx] || '').trim() !== password) {
-      return {
-        ok: false,
-        code: 'INVALID_PASSWORD',
-        error: 'Contraseña incorrecta. No se pudieron guardar los cambios.'
-      };
     }
 
     var rawIg = String(data.instagram || '').trim()
@@ -858,6 +944,28 @@ function handlePanelChangePasswordPost_(payload) {
   lock.waitLock(15000);
   try {
     var ss = getSpreadsheet_();
+    if (entityKey === 'pjp') {
+      var curPjp = getPjpAdminPassword_(ss);
+      if (curPjp !== currentPassword) {
+        return { ok: false, code: 'INVALID_PASSWORD', error: 'La contraseña actual no es correcta.' };
+      }
+      var cfgSheet = ss.getSheetByName('Config');
+      var cfgHeaders = getSheetHeaders_(cfgSheet);
+      var kIdx = cfgHeaders.indexOf('clave');
+      var vIdx = cfgHeaders.indexOf('valor');
+      var cfgLast = cfgSheet.getLastRow();
+      if (cfgLast >= 2) {
+        var cfgVals = cfgSheet.getRange(2, 1, cfgLast - 1, cfgHeaders.length).getValues();
+        for (var c = 0; c < cfgVals.length; c++) {
+          if (String(cfgVals[c][kIdx] || '').trim() === 'pjp_admin_clave') {
+            cfgSheet.getRange(c + 2, vIdx + 1).setValue(newPassword);
+            return { ok: true, message: 'Contraseña de Coordinación General PJP actualizada.' };
+          }
+        }
+      }
+      return { ok: false, code: 'NOT_FOUND', error: 'No se encontró pjp_admin_clave en Config.' };
+    }
+
     var sheet = ensurePanelGruposReady_(ss);
     var headers = getSheetHeaders_(sheet);
     var idColIdx = headers.indexOf('id');
@@ -897,25 +1005,24 @@ function handlePanelChangePasswordPost_(payload) {
  */
 function handlePanelCensoListPost_(payload) {
   var entityKey = String(payload.entity_key || '').trim();
+  var authKey = String(payload.auth_key || entityKey).trim();
   var password = String(payload.password || '').trim();
 
-  if (!entityKey || !password) {
-    return { ok: false, code: 'UNAUTHORIZED', error: 'Sesión no válida.' };
-  }
-
   var ss = getSpreadsheet_();
-  var panelSheet = ensurePanelGruposReady_(ss);
-  var panelRows = readSheetObjects_(panelSheet);
-  var panelObj = findByField_(panelRows, 'id', entityKey);
+  var auth = authorizePanelSession_(ss, authKey, entityKey, password);
+  if (!auth.ok) return auth;
 
-  if (!panelObj) {
-    return { ok: false, code: 'NOT_FOUND', error: 'Grupo no encontrado.' };
-  }
-  if (String(panelObj.clave_acceso || '').trim() !== password) {
-    return { ok: false, code: 'INVALID_PASSWORD', error: 'Contraseña incorrecta.' };
+  var entidadId = '';
+  if (auth.role === 'pjp_admin' && (!entityKey || entityKey === 'pjp' || entityKey === 'all')) {
+    entidadId = 'ALL';
+  } else {
+    var targetObj = auth.groupRow || findByField_(readSheetObjects_(ensurePanelGruposReady_(ss)), 'id', entityKey);
+    if (!targetObj) {
+      return { ok: false, code: 'NOT_FOUND', error: 'Grupo no encontrado.' };
+    }
+    entidadId = String(targetObj.entidad_id || '').trim();
   }
 
-  var entidadId = String(panelObj.entidad_id || '').trim();
   var censoSheet = ss.getSheetByName('Censo_PJP');
   var censoRows = readSheetObjects_(censoSheet);
 
@@ -923,7 +1030,9 @@ function handlePanelCensoListPost_(payload) {
   for (var i = 0; i < censoRows.length; i++) {
     var row = censoRows[i];
     var matches = false;
-    if (entidadId.indexOf('GRP-') === 0) {
+    if (entidadId === 'ALL') {
+      matches = true;
+    } else if (entidadId.indexOf('GRP-') === 0) {
       matches = String(row.grupo_id || '').trim() === entidadId;
     } else if (entidadId.indexOf('COM-') === 0) {
       matches = String(row.comunidad_id || '').trim() === entidadId;
@@ -959,6 +1068,7 @@ function handlePanelCensoListPost_(payload) {
  */
 function handlePanelCensoEstadoPost_(payload) {
   var entityKey = String(payload.entity_key || '').trim();
+  var authKey = String(payload.auth_key || entityKey).trim();
   var password = String(payload.password || '').trim();
   var recordId = String(payload.record_id || '').trim();
   var newEstado = String(payload.estado || '').trim();
@@ -971,13 +1081,10 @@ function handlePanelCensoEstadoPost_(payload) {
   lock.waitLock(15000);
   try {
     var ss = getSpreadsheet_();
-    var panelSheet = ensurePanelGruposReady_(ss);
-    var panelObj = findByField_(readSheetObjects_(panelSheet), 'id', entityKey);
-    if (!panelObj || String(panelObj.clave_acceso || '').trim() !== password) {
-      return { ok: false, code: 'UNAUTHORIZED', error: 'No autorizado.' };
-    }
+    var auth = authorizePanelSession_(ss, authKey, entityKey, password);
+    if (!auth.ok) return auth;
 
-    var entidadId = String(panelObj.entidad_id || '').trim();
+    var entidadId = auth.role === 'pjp_admin' ? 'ALL' : String(auth.groupRow.entidad_id || '').trim();
     var censoSheet = ss.getSheetByName('Censo_PJP');
     if (!censoSheet) return { ok: false, code: 'NOT_FOUND', error: 'Hoja Censo_PJP no encontrada.' };
 
@@ -996,6 +1103,7 @@ function handlePanelCensoEstadoPost_(payload) {
       for (var r = 0; r < values.length; r++) {
         if (String(values[r][idIdx] || '').trim() === recordId) {
           var belongs =
+            entidadId === 'ALL' ||
             (entidadId.indexOf('GRP-') === 0 && String(values[r][grpIdx] || '').trim() === entidadId) ||
             (entidadId.indexOf('COM-') === 0 && String(values[r][comIdx] || '').trim() === entidadId);
           if (!belongs) {
