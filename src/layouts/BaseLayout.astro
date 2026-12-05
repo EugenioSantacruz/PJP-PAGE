@@ -9,6 +9,14 @@ interface Props {
   description?: string;
   activePath?: string;
   showSplash?: boolean;
+  footerBgClass?: string;
+  footerGroup?: {
+    nombre: string;
+    sigla?: string;
+    descripcion: string;
+    logoUrl: string;
+    lugar?: string;
+  };
 }
 
 const {
@@ -16,6 +24,8 @@ const {
   description = 'Plataforma pública de la Pastoral Juvenil Parroquial (PJP) San José Obrero. Conocé nuestras 5 comunidades, grupos juveniles, el Censo 2026 y las Memorias de los Grupos.',
   activePath = '/',
   showSplash = false,
+  footerBgClass,
+  footerGroup,
 } = Astro.props;
 
 const siteBase = Astro.site ?? new URL('https://pjp-san-jose-obrero.vercel.app');
@@ -92,7 +102,7 @@ const ogImageUrl = new URL('/logos/pjp.png', siteBase).toString();
       <slot />
     </main>
 
-    <Footer />
+    <Footer footerBgClass={footerBgClass} footerGroup={footerGroup} />
 
     <script>
       import { fetchBootstrap } from '../lib/api';
@@ -181,7 +191,8 @@ const ogImageUrl = new URL('/logos/pjp.png', siteBase).toString();
       async function hydrateFooterConfig() {
         try {
           const data = await fetchBootstrap();
-          if (data?.config?.pjp_instagram) {
+          const footerEl = document.getElementById('contacto');
+          if (data?.config?.pjp_instagram && footerEl?.dataset.groupIg !== '1') {
             const igLabel = document.getElementById('footer-ig-label');
             const igLink = document.getElementById('footer-ig-link') as HTMLAnchorElement | null;
             if (igLabel) igLabel.textContent = data.config.pjp_instagram;
@@ -190,7 +201,7 @@ const ogImageUrl = new URL('/logos/pjp.png', siteBase).toString();
               igLink.href = `https://www.instagram.com/${handle}/`;
             }
           }
-          if (data?.config?.pjp_whatsapp_general) {
+          if (data?.config?.pjp_whatsapp_general && footerEl?.dataset.groupWa !== '1') {
             const waLink = document.getElementById('footer-wa-link') as HTMLAnchorElement | null;
             if (waLink) {
               const digits = String(data.config.pjp_whatsapp_general).replace(/\D/g, '');

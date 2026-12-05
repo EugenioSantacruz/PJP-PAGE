@@ -1,6 +1,21 @@
 ---
 import { SEED_CONFIG } from '../data/seed';
 
+interface FooterGroupInfo {
+  nombre: string;
+  sigla?: string;
+  descripcion: string;
+  logoUrl: string;
+  lugar?: string;
+}
+
+interface Props {
+  footerBgClass?: string;
+  footerGroup?: FooterGroupInfo;
+}
+
+const { footerBgClass = 'bg-primary', footerGroup } = Astro.props;
+
 const igHandle = SEED_CONFIG.pjp_instagram.replace(/^@/, '');
 const igUrl = `https://www.instagram.com/${igHandle}/`;
 const waDigits = SEED_CONFIG.pjp_whatsapp_general.replace(/\D/g, '');
@@ -9,33 +24,38 @@ const MAPS_URL =
   'https://www.google.com/maps/place/Parroquia+San+Jos%C3%A9+Obrero/@-25.5324946,-54.7596035,12z/data=!4m10!1m2!2m1!1sparroquia+san+jos%C3%A9+obrero+direcci%C3%B3n!3m6!1s0x94f68fe0a92640e5:0x74bedb9c2f2c2ef5!8m2!3d-25.5324946!4d-54.6145506!15sCiVwYXJyb3F1aWEgc2FuIGpvc8OpIG9icmVybyBkaXJlY2Npw7NuIgJIAZIBBmNodXJjaOABAA!16s%2Fg%2F11cffj4pn?entry=ttu';
 ---
 
-<footer id="contacto" class="bg-primary text-on-primary py-14 border-t border-outline">
+<footer id="contacto" class={`${footerBgClass} text-on-primary py-14 border-t border-outline`}>
   <div class="max-w-6xl mx-auto px-6 lg:px-8 grid grid-cols-1 md:grid-cols-12 gap-10">
     <!-- Identidad y dirección -->
     <div class="md:col-span-5 flex flex-col gap-4">
       <div class="inline-flex self-start items-center gap-3 bg-surface rounded-md px-3 py-2">
         <img
-          src="/logos/pjp.png"
-          alt="Logo PJP San José Obrero"
+          id="footer-logo"
+          src={footerGroup ? footerGroup.logoUrl : '/logos/pjp.png'}
+          alt={footerGroup ? `Logo ${footerGroup.nombre}` : 'Logo PJP San José Obrero'}
           class="h-10 w-auto object-contain"
           width="40"
           height="40"
         />
       </div>
-      <p class="font-body text-body-md text-primary-container max-w-sm">
-        Pastoral Juvenil Parroquial — Parroquia San José Obrero, Ciudad del Este, Alto Paraná, Paraguay.
+      <p id="footer-desc" class="font-body text-body-md text-on-primary/90 max-w-sm">
+        {footerGroup
+          ? `${footerGroup.nombre} — ${footerGroup.descripcion}`
+          : 'Pastoral Juvenil Parroquial — Parroquia San José Obrero, Ciudad del Este, Alto Paraná, Paraguay.'}
       </p>
       <a
         href={MAPS_URL}
         target="_blank"
         rel="noopener noreferrer"
-        class="inline-flex items-center gap-2 font-body text-body-sm text-primary-container/90 hover:text-on-primary underline underline-offset-4 transition-colors"
+        class="inline-flex items-center gap-2 font-body text-body-sm text-on-primary/85 hover:text-on-primary underline underline-offset-4 transition-colors"
       >
         <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path>
           <circle cx="12" cy="10" r="3"></circle>
         </svg>
-        <span>Parroquia San José Obrero · Ver en Google Maps</span>
+        <span id="footer-location-label">
+          {footerGroup?.lugar ? `${footerGroup.lugar} · Ver en Google Maps` : 'Parroquia San José Obrero · Ver en Google Maps'}
+        </span>
       </a>
     </div>
 
@@ -44,32 +64,36 @@ const MAPS_URL =
       <h3 class="font-title font-semibold text-title-md text-on-primary">Secciones</h3>
       <ul class="flex flex-col gap-2.5">
         <li>
-          <a href="/" class="font-body text-body-sm text-primary-container hover:text-on-primary transition-colors duration-150">
+          <a href="/" class="font-body text-body-sm text-on-primary/85 hover:text-on-primary transition-colors duration-150">
             Inicio
           </a>
         </li>
         <li>
-          <a href="/#sobre-la-pjp" class="font-body text-body-sm text-primary-container hover:text-on-primary transition-colors duration-150">
+          <a href="/#sobre-la-pjp" class="font-body text-body-sm text-on-primary/85 hover:text-on-primary transition-colors duration-150">
             Sobre la PJP
           </a>
         </li>
         <li>
-          <a href="/#comunidades" class="font-body text-body-sm text-primary-container hover:text-on-primary transition-colors duration-150">
+          <a href="/#comunidades" class="font-body text-body-sm text-on-primary/85 hover:text-on-primary transition-colors duration-150">
             Comunidades
           </a>
         </li>
         <li>
-          <a href="/memorias" class="font-body text-body-sm text-primary-container hover:text-on-primary transition-colors duration-150">
+          <a href="/memorias" class="font-body text-body-sm text-on-primary/85 hover:text-on-primary transition-colors duration-150">
             Memorias de los Grupos
           </a>
         </li>
         <li>
-          <a href="/censo" class="font-body text-body-sm text-secondary font-medium hover:text-on-primary transition-colors duration-150">
+          <a
+            id="footer-censo-link"
+            href="/censo"
+            class={`font-body text-body-sm font-medium hover:text-on-primary transition-colors duration-150 ${footerGroup ? 'text-on-primary underline underline-offset-4' : 'text-secondary'}`}
+          >
             Censo de Grupos 2026
           </a>
         </li>
         <li>
-          <a href="/coordinacion/login" class="font-body text-body-sm text-primary-container/80 hover:text-on-primary transition-colors duration-150">
+          <a href="/coordinacion/login" class="font-body text-body-sm text-on-primary/75 hover:text-on-primary transition-colors duration-150">
             Acceso encargados
           </a>
         </li>
@@ -79,8 +103,10 @@ const MAPS_URL =
     <!-- Redes y contacto directo -->
     <div class="md:col-span-4 flex flex-col gap-3">
       <h3 class="font-title font-semibold text-title-md text-on-primary">Conectate con nosotros</h3>
-      <p class="font-body text-body-sm text-primary-container">
-        Escribinos ante cualquier duda sobre horarios, retiros o cómo sumarte por primera vez a una comunidad.
+      <p id="footer-connect-desc" class="font-body text-body-sm text-on-primary/90">
+        {footerGroup
+          ? `Escribinos ante cualquier duda sobre encuentros o cómo sumarte por primera vez a ${footerGroup.sigla || footerGroup.nombre}.`
+          : 'Escribinos ante cualquier duda sobre horarios, retiros o cómo sumarte por primera vez a una comunidad.'}
       </p>
       <div class="flex flex-wrap items-center gap-3 pt-1">
         <a
@@ -88,7 +114,7 @@ const MAPS_URL =
           href={igUrl}
           target="_blank"
           rel="noopener noreferrer"
-          class="inline-flex items-center gap-2 px-4 py-2 rounded border border-primary-container text-on-primary font-label font-medium text-label-lg hover:bg-accent hover:border-accent transition-colors duration-150"
+          class="inline-flex items-center gap-2 px-4 py-2 rounded border border-on-primary/45 text-on-primary font-label font-medium text-label-lg hover:bg-white/15 hover:border-on-primary transition-colors duration-150"
         >
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <rect width="20" height="20" x="2" y="2" rx="5" ry="5"></rect>
@@ -102,22 +128,24 @@ const MAPS_URL =
           href={waUrl}
           target={waDigits ? '_blank' : undefined}
           rel={waDigits ? 'noopener noreferrer' : undefined}
-          class="inline-flex items-center gap-2 px-4 py-2 rounded border border-primary-container text-on-primary font-label font-medium text-label-lg hover:bg-accent hover:border-accent transition-colors duration-150"
+          class="inline-flex items-center gap-2 px-4 py-2 rounded border border-on-primary/45 text-on-primary font-label font-medium text-label-lg hover:bg-white/15 hover:border-on-primary transition-colors duration-150"
         >
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
           </svg>
-          <span>WhatsApp PJP</span>
+          <span id="footer-wa-label">WhatsApp PJP</span>
         </a>
       </div>
     </div>
   </div>
 
-  <div class="max-w-6xl mx-auto px-6 lg:px-8 mt-10 pt-6 border-t border-accent flex flex-col sm:flex-row items-center justify-between gap-4">
-    <span class="font-body text-body-sm text-primary-container">
-      Pastoral Juvenil Parroquial · Parroquia San José Obrero
+  <div id="footer-divider" class="max-w-6xl mx-auto px-6 lg:px-8 mt-10 pt-6 border-t border-on-primary/20 flex flex-col sm:flex-row items-center justify-between gap-4">
+    <span id="footer-brand-line" class="font-body text-body-sm text-on-primary/85">
+      {footerGroup
+        ? `${footerGroup.nombre} · Pastoral Juvenil Parroquial San José Obrero`
+        : 'Pastoral Juvenil Parroquial · Parroquia San José Obrero'}
     </span>
-    <span class="font-body text-body-sm text-primary-container">
+    <span class="font-body text-body-sm text-on-primary/85">
       Ciudad del Este, Paraguay
     </span>
   </div>

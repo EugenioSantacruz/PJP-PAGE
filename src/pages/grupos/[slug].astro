@@ -39,6 +39,14 @@ const theme = GROUP_THEMES[grupo.id] || {
   title={`${grupo.nombre} — PJP San José Obrero`}
   description={grupo.descripcion_corta}
   activePath={`/grupos/${grupo.slug}`}
+  footerBgClass={theme.primaryBg}
+  footerGroup={{
+    nombre: grupo.nombre,
+    sigla: grupo.sigla,
+    descripcion: grupo.descripcion_corta,
+    logoUrl: grupo.logo_url,
+    lugar: grupo.punto_encuentro,
+  }}
 >
   <section id="grupo-hero-section" class="bg-surface py-12 md:py-16 border-b border-outline">
     <div class="max-w-6xl mx-auto px-6 lg:px-8 flex flex-col gap-8">
@@ -417,6 +425,91 @@ const theme = GROUP_THEMES[grupo.id] || {
         const span = waBtn.querySelector('span');
         if (span) span.textContent = 'WhatsApp del grupo';
         waBtn.classList.remove('hidden');
+      }
+    }
+
+    // 3. Adaptar también el Footer al color e información del grupo
+    const footerEl = document.getElementById('contacto');
+    if (footerEl) {
+      const groupName = sheetPanel?.nombre || liveGroup?.nombre || '';
+      const groupSigla = sheetPanel?.nombre_corto || liveGroup?.sigla || groupName;
+      const groupDesc = ov.tagline || liveGroup?.descripcion_corta || '';
+      const groupPlace = ov.location || liveGroup?.punto_encuentro || '';
+      const groupSchedule = [ov.day, ov.time].filter(Boolean).join(' · ') || liveGroup?.dia_horario || '';
+
+      if (ov.colors?.primary) {
+        footerEl.style.backgroundColor = ov.colors.primary;
+      }
+      const footerDivider = document.getElementById('footer-divider');
+      if (footerDivider && ov.colors?.accent) {
+        footerDivider.style.borderTopColor = `${ov.colors.accent}66`;
+      }
+      const footerCensoLink = document.getElementById('footer-censo-link');
+      if (footerCensoLink && ov.colors?.accent) {
+        footerCensoLink.style.color = '#FFFFFF';
+      }
+
+      const footerLogo = document.getElementById('footer-logo') as HTMLImageElement | null;
+      if (footerLogo && liveGroup?.logo_url) {
+        footerLogo.src = liveGroup.logo_url;
+        if (groupName) footerLogo.alt = `Logo ${groupName}`;
+      }
+
+      const footerDescEl = document.getElementById('footer-desc');
+      if (footerDescEl && groupName && groupDesc) {
+        footerDescEl.textContent = `${groupName} — ${groupDesc}`;
+      }
+
+      const footerLocationEl = document.getElementById('footer-location-label');
+      if (footerLocationEl && groupPlace) {
+        footerLocationEl.textContent = `${groupPlace} · Ver en Google Maps`;
+      }
+
+      const footerConnectEl = document.getElementById('footer-connect-desc');
+      if (footerConnectEl && groupSigla) {
+        footerConnectEl.textContent = `Escribinos ante cualquier duda sobre encuentros${groupSchedule ? ` (${groupSchedule})` : ''} o cómo sumarte a ${groupSigla}.`;
+      }
+
+      const footerBrandLine = document.getElementById('footer-brand-line');
+      if (footerBrandLine && groupName) {
+        footerBrandLine.textContent = `${groupName} · Pastoral Juvenil Parroquial San José Obrero`;
+      }
+
+      const effectiveIg = ov.instagram || liveGroup?.instagram || '';
+      if (effectiveIg) {
+        const handle = effectiveIg.trim().replace(/^https?:\/\/(www\.)?instagram\.com\//i, '').replace(/\/.*$/, '').replace(/^@+/, '');
+        const fIgLink = document.getElementById('footer-ig-link') as HTMLAnchorElement | null;
+        const fIgLabel = document.getElementById('footer-ig-label');
+        if (handle && fIgLink && fIgLabel) {
+          fIgLink.href = `https://www.instagram.com/${handle}/`;
+          fIgLabel.textContent = `@${handle}`;
+          footerEl.dataset.groupIg = '1';
+        }
+      }
+
+      const effectiveWa = ov.whatsapp || liveGroup?.link_grupo_wa || '';
+      if (effectiveWa) {
+        const fWaLink = document.getElementById('footer-wa-link') as HTMLAnchorElement | null;
+        const fWaLabel = document.getElementById('footer-wa-label');
+        if (fWaLink && fWaLabel) {
+          if (effectiveWa.startsWith('http')) {
+            fWaLink.href = effectiveWa;
+            fWaLink.target = '_blank';
+            fWaLink.rel = 'noopener noreferrer';
+            fWaLabel.textContent = `WhatsApp ${groupSigla || 'del grupo'}`;
+            footerEl.dataset.groupWa = '1';
+          } else {
+            let digits = effectiveWa.replace(/\D/g, '');
+            if (digits.startsWith('0')) digits = '595' + digits.slice(1);
+            if (digits.length >= 9) {
+              fWaLink.href = `https://wa.me/${digits}`;
+              fWaLink.target = '_blank';
+              fWaLink.rel = 'noopener noreferrer';
+              fWaLabel.textContent = `WhatsApp ${groupSigla || 'del grupo'}`;
+              footerEl.dataset.groupWa = '1';
+            }
+          }
+        }
       }
     }
   });
