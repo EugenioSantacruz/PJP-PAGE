@@ -397,22 +397,4 @@
     stroke-dashoffset: 0 !important;
     animation: none !important;
   }
-  .spinner-minimal,
-  .rji-orbit-ring,
-  .rji-orbit-upright,
-  .pjp-logo-breathe,
-  .pjp-ring-spin,
-  .pjp-ring-arc,
-  .walk-body,
-  .walk-shadow,
-  .leg-back,
-  .leg-front,
-  .arm-back,
-  .arm-front-staff,
-  .staff-tilt,
-  .head-group,
-  .rope-knots,
-  .eye-blink {
-    animation: none !important;
-  }
 }

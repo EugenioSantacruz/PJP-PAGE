@@ -83,21 +83,4 @@ const { id, message = 'Enviando...' } = Astro.props;
   .pjp-walker-track {
     animation: walkerAdvance 3.6s linear infinite;
   }
-  @media (prefers-reduced-motion: reduce) {
-    .pjp-logo-difuminado {
-      opacity: 0.25;
-      filter: none;
-      animation: none !important;
-    }
-    .pjp-road-fill {
-      width: 65%;
-      opacity: 1;
-      animation: none !important;
-    }
-    .pjp-walker-track {
-      transform: translateX(92px);
-      opacity: 1;
-      animation: none !important;
-    }
-  }
 </style>
