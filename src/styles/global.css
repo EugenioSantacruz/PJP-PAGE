@@ -294,6 +294,11 @@
 .rji-orbit-stage {
   --orbit-radius: 122px;
 }
+@media (max-width: 400px) {
+  .rji-orbit-stage {
+    --orbit-radius: 108px;
+  }
+}
 @media (min-width: 640px) {
   .rji-orbit-stage {
     --orbit-radius: 168px;
