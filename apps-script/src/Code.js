@@ -101,6 +101,12 @@ function handleBootstrap_() {
     if (!clave) continue;
     config[clave] = parseConfigValue_(row.valor, row.tipo);
   }
+  if (!config.pjp_instagram || config.pjp_instagram === '@pjpsanjoseobrero') {
+    config.pjp_instagram = '@pjpcde';
+  }
+  if (!config.pjp_whatsapp_general) {
+    config.pjp_whatsapp_general = '+595 973 442035';
+  }
 
   var comunidadesRaw = readSheetObjects_(ss.getSheetByName('Comunidades'));
   var comunidades = comunidadesRaw
