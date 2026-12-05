@@ -92,8 +92,8 @@ export const SEED_CONFIG: PublicConfig = {
     'Más de 3 años',
   ],
   memorias_sugerencias_activo: true,
-  pjp_instagram: '@pjpsanjoseobrero',
-  pjp_whatsapp_general: '',
+  pjp_instagram: '@pjpcde',
+  pjp_whatsapp_general: '+595 973 442035',
 };
 
 export const SEED_COMUNIDADES: Comunidad[] = [

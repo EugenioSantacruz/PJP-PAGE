@@ -416,14 +416,14 @@ var SEED_CONFIG = [
   },
   {
     clave: 'pjp_instagram',
-    valor: '@pjpsanjoseobrero',
+    valor: '@pjpcde',
     tipo: 'string',
     descripcion: 'Red oficial de la PJP',
     publico: true
   },
   {
     clave: 'pjp_whatsapp_general',
-    valor: '',
+    valor: '+595 973 442035',
     tipo: 'string',
     descripcion: 'Contacto general de la PJP',
     publico: true
