@@ -20,13 +20,13 @@ const {
 } = Astro.props;
 ---
 
-<section class="bg-surface py-14 md:py-20 border-b border-outline">
+<section data-timeline-section class="bg-surface py-14 md:py-20 border-b border-outline">
   <div class="max-w-6xl mx-auto px-6 lg:px-8 flex flex-col gap-10 reveal-item">
     <div class="flex flex-col gap-3 max-w-2xl">
-      <span class="font-label font-medium text-label-sm text-on-secondary-container uppercase tracking-wider">
+      <span data-timeline-subtitle class={`font-label font-medium text-label-sm uppercase tracking-wider ${accentTextClass}`}>
         {subtitle}
       </span>
-      <h2 class="font-headline font-bold text-headline-lg-mobile md:text-headline-lg text-primary text-balance">
+      <h2 data-timeline-title class="font-headline font-bold text-headline-lg-mobile md:text-headline-lg text-primary text-balance">
         {title}
       </h2>
     </div>
@@ -40,16 +40,18 @@ const {
 
       {moments.map((m, idx) => (
         <article
+          data-timeline-card
           style={`--stagger-index: ${idx};`}
           class="reveal-item relative bg-surface-subtle border border-outline rounded-xl p-6 flex flex-col gap-4 hover:border-accent hover:shadow-md transition-all duration-200"
         >
           <div class="flex items-center justify-between gap-3">
             <span
+              data-timeline-badge
               class={`relative z-10 inline-flex items-center justify-center w-9 h-9 rounded-full font-headline font-bold text-body-sm tabular-nums ${badgeBgClass} ${badgeTextClass}`}
             >
               0{idx + 1}
             </span>
-            <span class={`font-label font-medium text-label-sm uppercase tracking-wider ${accentTextClass}`}>
+            <span data-timeline-tag class={`font-label font-medium text-label-sm uppercase tracking-wider ${accentTextClass}`}>
               {m.tag}
             </span>
           </div>

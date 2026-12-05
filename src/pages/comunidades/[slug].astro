@@ -305,6 +305,23 @@ const moments = ENCUENTRO_MOMENTOS[comunidad.id] || ENCUENTRO_MOMENTOS.DEFAULT;
     if (annLabel && pg.color_acento) annLabel.style.color = pg.color_acento;
     if (annBox && pg.color_acento) annBox.style.borderColor = `${pg.color_acento}44`;
 
+    const timelineTitle = document.querySelector<HTMLElement>('[data-timeline-title]');
+    const timelineSubtitle = document.querySelector<HTMLElement>('[data-timeline-subtitle]');
+    if (timelineTitle && pg.color_primario) timelineTitle.style.color = pg.color_primario;
+    if (timelineSubtitle && pg.color_acento) timelineSubtitle.style.color = pg.color_acento;
+    document.querySelectorAll<HTMLElement>('[data-timeline-badge]').forEach((badge) => {
+      if (pg.color_primario) {
+        badge.style.backgroundColor = `${pg.color_primario}1A`;
+        badge.style.color = pg.color_primario;
+      }
+    });
+    document.querySelectorAll<HTMLElement>('[data-timeline-tag]').forEach((tag) => {
+      if (pg.color_acento) tag.style.color = pg.color_acento;
+    });
+    document.querySelectorAll<HTMLElement>('[data-timeline-card]').forEach((card) => {
+      if (pg.color_acento) card.style.borderColor = `${pg.color_acento}33`;
+    });
+
     if (igBtn && pg.instagram) {
       const handle = pg.instagram.trim().replace(/^https?:\/\/(www\.)?instagram\.com\//i, '').replace(/\/.*$/, '').replace(/^@+/, '');
       if (handle) {

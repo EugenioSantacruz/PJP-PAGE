@@ -112,6 +112,7 @@ export async function fetchBootstrap(): Promise<BootstrapResponse> {
   try {
     const res = await fetch(`${API_URL}?action=bootstrap`, {
       method: 'GET',
+      cache: 'no-store',
       headers: { Accept: 'application/json' },
     });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);

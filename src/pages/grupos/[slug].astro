@@ -91,11 +91,11 @@ const theme = GROUP_THEMES[grupo.id] || {
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full pt-2">
-            <div class={`border rounded p-4 flex flex-col gap-1 ${theme.surfaceSubtle} ${theme.borderAccent}`}>
+            <div id="grupo-card-punto" class={`border rounded p-4 flex flex-col gap-1 ${theme.surfaceSubtle} ${theme.borderAccent}`}>
               <span class="font-label font-medium text-label-sm text-on-surface-muted">Punto de encuentro</span>
               <span id="grupo-punto-encuentro" class="font-body text-body-sm text-on-surface">{grupo.punto_encuentro || 'A confirmar'}</span>
             </div>
-            <div class={`border rounded p-4 flex flex-col gap-1 ${theme.surfaceSubtle} ${theme.borderAccent}`}>
+            <div id="grupo-card-horario" class={`border rounded p-4 flex flex-col gap-1 ${theme.surfaceSubtle} ${theme.borderAccent}`}>
               <span class="font-label font-medium text-label-sm text-on-surface-muted">Día y horario</span>
               <span id="grupo-dia-horario" class="font-body text-body-sm text-on-surface">{grupo.dia_horario || 'A confirmar'}</span>
             </div>
@@ -141,7 +141,7 @@ const theme = GROUP_THEMES[grupo.id] || {
         </div>
 
         <div class="lg:col-span-5 flex justify-center">
-          <div class={`w-full max-w-[260px] sm:max-w-sm aspect-square rounded-lg border p-6 sm:p-10 flex items-center justify-center ${theme.surfaceSubtle} ${theme.borderAccent}`}>
+          <div id="grupo-logo-frame" class={`w-full max-w-[260px] sm:max-w-sm aspect-square rounded-lg border p-6 sm:p-10 flex items-center justify-center ${theme.surfaceSubtle} ${theme.borderAccent}`}>
             <img
               src={grupo.logo_url}
               alt={`Logo oficial de ${grupo.nombre}`}
@@ -162,10 +162,10 @@ const theme = GROUP_THEMES[grupo.id] || {
     accentTextClass={theme.accentText}
   />
 
-  <section class="bg-surface-subtle py-16 md:py-20">
+  <section id="grupo-bottom-section" class="bg-surface-subtle py-16 md:py-20">
     <div class="max-w-6xl mx-auto px-6 lg:px-8 grid grid-cols-1 md:grid-cols-2 gap-6">
       <div class="bg-surface border border-outline rounded-md p-6 flex flex-col gap-3">
-        <span class={`font-label font-medium text-label-sm uppercase tracking-wider ${theme.accentText}`}>
+        <span id="grupo-vida-label" class={`font-label font-medium text-label-sm uppercase tracking-wider ${theme.accentText}`}>
           Vida del grupo
         </span>
         <h2 class="font-headline font-bold text-headline-md text-on-surface">
@@ -179,11 +179,11 @@ const theme = GROUP_THEMES[grupo.id] || {
 
       <div class="bg-surface border border-outline rounded-md p-6 flex flex-col justify-between gap-4">
         <div class="flex flex-col gap-3">
-          <span class="font-label font-medium text-label-sm text-on-secondary-container uppercase tracking-wider">
+          <span id="grupo-censo-label" class={`font-label font-medium text-label-sm uppercase tracking-wider ${theme.accentText}`}>
             Censo 2026
           </span>
-          <h2 class="font-headline font-bold text-headline-md text-primary">
-            ¿Formás parte de {grupo.sigla || grupo.nombre}?
+          <h2 id="grupo-censo-title" class={`font-headline font-bold text-headline-md ${theme.primaryText}`}>
+            ¿Formás parte de <span id="grupo-censo-sigla">{grupo.sigla || grupo.nombre}</span>?
           </h2>
           <p class="font-body text-body-md text-on-surface-muted">
             Tu registro en el censo ayuda a la coordinación de la PJP a acompañar mejor a cada grupo y comunidad.
@@ -191,8 +191,9 @@ const theme = GROUP_THEMES[grupo.id] || {
         </div>
         <div>
           <a
+            id="grupo-censo-link"
             href={`/censo?comunidad=${grupo.comunidad_id}&grupo=${grupo.id}`}
-            class="inline-flex items-center gap-2 font-label font-medium text-label-lg text-primary hover:text-accent transition-colors"
+            class={`inline-flex items-center gap-2 font-label font-medium text-label-lg hover:opacity-80 transition-opacity ${theme.primaryText}`}
           >
             <span>Registrar mi participación en el Censo</span>
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -225,16 +226,27 @@ const theme = GROUP_THEMES[grupo.id] || {
     const punto = document.getElementById('grupo-punto-encuentro');
     const horario = document.getElementById('grupo-dia-horario');
     const actividades = document.getElementById('grupo-actividades');
+    const titleEl = document.getElementById('grupo-title');
+    const historiaEl = document.getElementById('grupo-historia');
+    const timelineSubtitle = document.querySelector<HTMLElement>('[data-timeline-subtitle]');
+    const censoSigla = document.getElementById('grupo-censo-sigla');
     const igBtn = document.getElementById('grupo-ig-btn') as HTMLAnchorElement | null;
     const waBtn = document.getElementById('grupo-wa-btn') as HTMLAnchorElement | null;
 
-    // 1. Hidratación en vivo desde Apps Script
+    // 1. Hidratación en vivo desde Apps Script (pestaña Grupos)
     const data = await fetchBootstrap();
     const liveGroup = data?.grupos?.find((g) => g.id === grupoId);
     if (liveGroup) {
+      if (titleEl && liveGroup.nombre) titleEl.textContent = liveGroup.nombre;
+      if (historiaEl && (liveGroup.historia || liveGroup.descripcion_corta)) {
+        historiaEl.textContent = liveGroup.historia || liveGroup.descripcion_corta;
+      }
       if (punto && liveGroup.punto_encuentro) punto.textContent = liveGroup.punto_encuentro;
       if (horario && liveGroup.dia_horario) horario.textContent = liveGroup.dia_horario;
       if (actividades && liveGroup.actividades) actividades.textContent = liveGroup.actividades;
+      const liveSigla = liveGroup.sigla || liveGroup.nombre;
+      if (timelineSubtitle && liveSigla) timelineSubtitle.textContent = `Dinámica de ${liveSigla}`;
+      if (censoSigla && liveSigla) censoSigla.textContent = liveSigla;
 
       if (igBtn && liveGroup.instagram) {
         const handle = liveGroup.instagram.replace(/^@/, '');
@@ -308,8 +320,16 @@ const theme = GROUP_THEMES[grupo.id] || {
     const annText = document.getElementById('grupo-announcement-text');
     const ctaLabel = document.getElementById('grupo-cta-label');
     const ctaBtn = document.getElementById('grupo-cta-btn');
-    const titleEl = document.getElementById('grupo-title');
     const heroEl = document.getElementById('grupo-hero-section');
+    const communityPill = document.getElementById('grupo-community-pill');
+    const cardPunto = document.getElementById('grupo-card-punto');
+    const cardHorario = document.getElementById('grupo-card-horario');
+    const logoFrame = document.getElementById('grupo-logo-frame');
+    const bottomSection = document.getElementById('grupo-bottom-section');
+    const vidaLabel = document.getElementById('grupo-vida-label');
+    const censoLabel = document.getElementById('grupo-censo-label');
+    const censoTitle = document.getElementById('grupo-censo-title');
+    const censoLink = document.getElementById('grupo-censo-link');
     const extraUl = document.getElementById('grupo-extra-schedules');
 
     if (historia && ov.tagline) historia.textContent = ov.tagline;
@@ -337,11 +357,46 @@ const theme = GROUP_THEMES[grupo.id] || {
     }
 
     if (ov.colors) {
-      if (heroEl && ov.colors.surface) heroEl.style.backgroundColor = ov.colors.surface;
-      if (titleEl && ov.colors.primary) titleEl.style.color = ov.colors.primary;
-      if (ctaBtn && ov.colors.primary) ctaBtn.style.backgroundColor = ov.colors.primary;
-      if (annLabel && ov.colors.accent) annLabel.style.color = ov.colors.accent;
-      if (annBox && ov.colors.accent) annBox.style.borderColor = `${ov.colors.accent}44`;
+      const { primary, accent, surface } = ov.colors;
+      if (heroEl && surface) heroEl.style.backgroundColor = surface;
+      if (titleEl && primary) titleEl.style.color = primary;
+      if (ctaBtn && primary) ctaBtn.style.backgroundColor = primary;
+      if (communityPill && primary) {
+        communityPill.style.backgroundColor = `${primary}1A`;
+        communityPill.style.color = primary;
+      }
+      if (cardPunto && surface) cardPunto.style.backgroundColor = surface;
+      if (cardHorario && surface) cardHorario.style.backgroundColor = surface;
+      if (logoFrame && surface) logoFrame.style.backgroundColor = surface;
+      if (cardPunto && accent) cardPunto.style.borderColor = `${accent}44`;
+      if (cardHorario && accent) cardHorario.style.borderColor = `${accent}44`;
+      if (logoFrame && accent) logoFrame.style.borderColor = `${accent}44`;
+      if (annLabel && accent) annLabel.style.color = accent;
+      if (annBox && accent) annBox.style.borderColor = `${accent}44`;
+
+      // Sección intermedia: Cómo vivimos cada encuentro
+      const timelineTitle = document.querySelector<HTMLElement>('[data-timeline-title]');
+      if (timelineTitle && primary) timelineTitle.style.color = primary;
+      if (timelineSubtitle && accent) timelineSubtitle.style.color = accent;
+      document.querySelectorAll<HTMLElement>('[data-timeline-badge]').forEach((badge) => {
+        if (primary) {
+          badge.style.backgroundColor = `${primary}1A`;
+          badge.style.color = primary;
+        }
+      });
+      document.querySelectorAll<HTMLElement>('[data-timeline-tag]').forEach((tag) => {
+        if (accent) tag.style.color = accent;
+      });
+      document.querySelectorAll<HTMLElement>('[data-timeline-card]').forEach((card) => {
+        if (accent) card.style.borderColor = `${accent}33`;
+      });
+
+      // Sección inferior: Vida del grupo y Censo 2026
+      if (bottomSection && surface) bottomSection.style.backgroundColor = surface;
+      if (vidaLabel && accent) vidaLabel.style.color = accent;
+      if (censoLabel && accent) censoLabel.style.color = accent;
+      if (censoTitle && primary) censoTitle.style.color = primary;
+      if (censoLink && primary) censoLink.style.color = primary;
     }
 
     if (igBtn && ov.instagram) {
