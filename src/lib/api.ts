@@ -54,6 +54,40 @@ export interface PanelSavePayload {
   };
 }
 
+export interface PanelChangePasswordPayload {
+  action: 'panel_change_password';
+  entity_key: string;
+  current_password: string;
+  new_password: string;
+}
+
+export interface PanelCensoListPayload {
+  action: 'panel_censo_list';
+  entity_key: string;
+  password: string;
+}
+
+export interface PanelCensoEstadoPayload {
+  action: 'panel_censo_estado';
+  entity_key: string;
+  password: string;
+  record_id: string;
+  estado: 'nuevo' | 'verificado' | 'contactado';
+}
+
+export interface CensoParticipante {
+  id: string;
+  fecha_registro: string;
+  nombre_completo: string;
+  edad: number | string;
+  whatsapp: string;
+  comunidad_nombre: string;
+  grupo_nombre: string;
+  antiguedad: string;
+  areas_interes: string;
+  estado: 'nuevo' | 'verificado' | 'contactado';
+}
+
 export interface ApiPostResponse {
   ok: boolean;
   id?: string;
@@ -61,7 +95,9 @@ export interface ApiPostResponse {
   error?: string;
   code?: string;
   edad?: number;
+  estado?: string;
   group?: PanelGrupo;
+  participantes?: CensoParticipante[];
 }
 
 /**
@@ -98,6 +134,9 @@ export async function postToApi<
     | MemoriaSugerenciaPayload
     | PanelLoginPayload
     | PanelSavePayload
+    | PanelChangePasswordPayload
+    | PanelCensoListPayload
+    | PanelCensoEstadoPayload
 >(
   payload: T
 ): Promise<ApiPostResponse> {

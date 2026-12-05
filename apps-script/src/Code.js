@@ -60,6 +60,18 @@ function doPost(e) {
       return jsonResponse_(handlePanelSavePost_(payload));
     }
 
+    if (action === 'panel_change_password') {
+      return jsonResponse_(handlePanelChangePasswordPost_(payload));
+    }
+
+    if (action === 'panel_censo_list') {
+      return jsonResponse_(handlePanelCensoListPost_(payload));
+    }
+
+    if (action === 'panel_censo_estado') {
+      return jsonResponse_(handlePanelCensoEstadoPost_(payload));
+    }
+
     return jsonResponse_({
       ok: false,
       error: 'Acción no reconocida: ' + (action || '(vacía)')
@@ -432,6 +444,180 @@ function handlePanelSavePost_(payload) {
 }
 
 /**
+ * POST action=panel_change_password
+ * Permite al encargado cambiar su clave_acceso en Panel_Grupos verificando la clave actual.
+ */
+function handlePanelChangePasswordPost_(payload) {
+  var entityKey = String(payload.entity_key || '').trim();
+  var currentPassword = String(payload.current_password || '').trim();
+  var newPassword = String(payload.new_password || '').trim();
+
+  if (!entityKey || !currentPassword || !newPassword) {
+    return { ok: false, code: 'VALIDATION_ERROR', error: 'Completá la contraseña actual y la nueva.' };
+  }
+  if (newPassword.length < 4 || newPassword.length > 40) {
+    return { ok: false, code: 'VALIDATION_ERROR', error: 'La nueva contraseña debe tener entre 4 y 40 caracteres.' };
+  }
+
+  var lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+  try {
+    var ss = getSpreadsheet_();
+    var sheet = ensurePanelGruposReady_(ss);
+    var headers = getSheetHeaders_(sheet);
+    var idColIdx = headers.indexOf('id');
+    var passColIdx = headers.indexOf('clave_acceso');
+    var lastRow = sheet.getLastRow();
+
+    var targetRowNum = -1;
+    var currentStored = '';
+    if (lastRow >= 2) {
+      var values = sheet.getRange(2, 1, lastRow - 1, headers.length).getValues();
+      for (var r = 0; r < values.length; r++) {
+        if (String(values[r][idColIdx] || '').trim() === entityKey) {
+          targetRowNum = r + 2;
+          currentStored = String(values[r][passColIdx] || '').trim();
+          break;
+        }
+      }
+    }
+
+    if (targetRowNum === -1) {
+      return { ok: false, code: 'NOT_FOUND', error: 'Grupo no encontrado.' };
+    }
+    if (currentStored !== currentPassword) {
+      return { ok: false, code: 'INVALID_PASSWORD', error: 'La contraseña actual no es correcta.' };
+    }
+
+    sheet.getRange(targetRowNum, passColIdx + 1).setValue(newPassword);
+    return { ok: true, message: 'Contraseña actualizada correctamente.' };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/**
+ * POST action=panel_censo_list
+ * Devuelve únicamente los participantes del grupo/comunidad autenticado (solo dentro del panel).
+ */
+function handlePanelCensoListPost_(payload) {
+  var entityKey = String(payload.entity_key || '').trim();
+  var password = String(payload.password || '').trim();
+
+  if (!entityKey || !password) {
+    return { ok: false, code: 'UNAUTHORIZED', error: 'Sesión no válida.' };
+  }
+
+  var ss = getSpreadsheet_();
+  var panelSheet = ensurePanelGruposReady_(ss);
+  var panelRows = readSheetObjects_(panelSheet);
+  var panelObj = findByField_(panelRows, 'id', entityKey);
+
+  if (!panelObj) {
+    return { ok: false, code: 'NOT_FOUND', error: 'Grupo no encontrado.' };
+  }
+  if (String(panelObj.clave_acceso || '').trim() !== password) {
+    return { ok: false, code: 'INVALID_PASSWORD', error: 'Contraseña incorrecta.' };
+  }
+
+  var entidadId = String(panelObj.entidad_id || '').trim();
+  var censoSheet = ss.getSheetByName('Censo_PJP');
+  var censoRows = readSheetObjects_(censoSheet);
+
+  var filtered = [];
+  for (var i = 0; i < censoRows.length; i++) {
+    var row = censoRows[i];
+    var matches = false;
+    if (entidadId.indexOf('GRP-') === 0) {
+      matches = String(row.grupo_id || '').trim() === entidadId;
+    } else if (entidadId.indexOf('COM-') === 0) {
+      matches = String(row.comunidad_id || '').trim() === entidadId;
+    }
+    if (!matches) continue;
+
+    filtered.push({
+      id: String(row.id || ''),
+      fecha_registro: row.fecha_registro ? formatDateCell_(row.fecha_registro) : '',
+      nombre_completo: String(row.nombre_completo || ''),
+      edad: Number(row.edad) || '',
+      whatsapp: String(row.whatsapp || ''),
+      comunidad_nombre: String(row.comunidad_nombre || ''),
+      grupo_nombre: String(row.grupo_nombre || ''),
+      antiguedad: String(row.antiguedad || ''),
+      areas_interes: String(row.areas_interes || ''),
+      estado: String(row.estado || 'nuevo')
+    });
+  }
+
+  filtered.reverse();
+
+  return {
+    ok: true,
+    entidad_id: entidadId,
+    participantes: filtered
+  };
+}
+
+/**
+ * POST action=panel_censo_estado
+ * Actualiza el estado (nuevo | verificado | contactado) de un participante perteneciente al grupo.
+ */
+function handlePanelCensoEstadoPost_(payload) {
+  var entityKey = String(payload.entity_key || '').trim();
+  var password = String(payload.password || '').trim();
+  var recordId = String(payload.record_id || '').trim();
+  var newEstado = String(payload.estado || '').trim();
+
+  if (['nuevo', 'verificado', 'contactado'].indexOf(newEstado) === -1) {
+    return { ok: false, code: 'VALIDATION_ERROR', error: 'Estado no válido.' };
+  }
+
+  var lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+  try {
+    var ss = getSpreadsheet_();
+    var panelSheet = ensurePanelGruposReady_(ss);
+    var panelObj = findByField_(readSheetObjects_(panelSheet), 'id', entityKey);
+    if (!panelObj || String(panelObj.clave_acceso || '').trim() !== password) {
+      return { ok: false, code: 'UNAUTHORIZED', error: 'No autorizado.' };
+    }
+
+    var entidadId = String(panelObj.entidad_id || '').trim();
+    var censoSheet = ss.getSheetByName('Censo_PJP');
+    if (!censoSheet) return { ok: false, code: 'NOT_FOUND', error: 'Hoja Censo_PJP no encontrada.' };
+
+    var headers = getSheetHeaders_(censoSheet);
+    var idIdx = headers.indexOf('id');
+    var grpIdx = headers.indexOf('grupo_id');
+    var comIdx = headers.indexOf('comunidad_id');
+    var estIdx = headers.indexOf('estado');
+    if (idIdx === -1 || estIdx === -1) {
+      throw new Error('Columnas faltantes en Censo_PJP.');
+    }
+
+    var lastRow = censoSheet.getLastRow();
+    if (lastRow >= 2) {
+      var values = censoSheet.getRange(2, 1, lastRow - 1, headers.length).getValues();
+      for (var r = 0; r < values.length; r++) {
+        if (String(values[r][idIdx] || '').trim() === recordId) {
+          var belongs =
+            (entidadId.indexOf('GRP-') === 0 && String(values[r][grpIdx] || '').trim() === entidadId) ||
+            (entidadId.indexOf('COM-') === 0 && String(values[r][comIdx] || '').trim() === entidadId);
+          if (!belongs) {
+            return { ok: false, code: 'FORBIDDEN', error: 'El participante no pertenece a tu grupo.' };
+          }
+          censoSheet.getRange(r + 2, estIdx + 1).setValue(newEstado);
+          return { ok: true, id: recordId, estado: newEstado };
+        }
+      }
+    }
+    return { ok: false, code: 'NOT_FOUND', error: 'Registro no encontrado.' };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/**
  * POST action=memoria_sugerencia
  */
 function handleMemoriaSugerenciaPost_(payload) {
@@ -647,6 +833,180 @@ function handlePanelSavePost_(payload) {
       message: 'Configuración guardada en Google Sheets.',
       group: pickColumns_(updatedObj, SCHEMA_DEF.Panel_Grupos.publicColumns)
     };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/**
+ * POST action=panel_change_password
+ * Permite al encargado cambiar su clave_acceso en Panel_Grupos verificando la clave actual.
+ */
+function handlePanelChangePasswordPost_(payload) {
+  var entityKey = String(payload.entity_key || '').trim();
+  var currentPassword = String(payload.current_password || '').trim();
+  var newPassword = String(payload.new_password || '').trim();
+
+  if (!entityKey || !currentPassword || !newPassword) {
+    return { ok: false, code: 'VALIDATION_ERROR', error: 'Completá la contraseña actual y la nueva.' };
+  }
+  if (newPassword.length < 4 || newPassword.length > 40) {
+    return { ok: false, code: 'VALIDATION_ERROR', error: 'La nueva contraseña debe tener entre 4 y 40 caracteres.' };
+  }
+
+  var lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+  try {
+    var ss = getSpreadsheet_();
+    var sheet = ensurePanelGruposReady_(ss);
+    var headers = getSheetHeaders_(sheet);
+    var idColIdx = headers.indexOf('id');
+    var passColIdx = headers.indexOf('clave_acceso');
+    var lastRow = sheet.getLastRow();
+
+    var targetRowNum = -1;
+    var currentStored = '';
+    if (lastRow >= 2) {
+      var values = sheet.getRange(2, 1, lastRow - 1, headers.length).getValues();
+      for (var r = 0; r < values.length; r++) {
+        if (String(values[r][idColIdx] || '').trim() === entityKey) {
+          targetRowNum = r + 2;
+          currentStored = String(values[r][passColIdx] || '').trim();
+          break;
+        }
+      }
+    }
+
+    if (targetRowNum === -1) {
+      return { ok: false, code: 'NOT_FOUND', error: 'Grupo no encontrado.' };
+    }
+    if (currentStored !== currentPassword) {
+      return { ok: false, code: 'INVALID_PASSWORD', error: 'La contraseña actual no es correcta.' };
+    }
+
+    sheet.getRange(targetRowNum, passColIdx + 1).setValue(newPassword);
+    return { ok: true, message: 'Contraseña actualizada correctamente.' };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/**
+ * POST action=panel_censo_list
+ * Devuelve únicamente los participantes del grupo/comunidad autenticado (solo dentro del panel).
+ */
+function handlePanelCensoListPost_(payload) {
+  var entityKey = String(payload.entity_key || '').trim();
+  var password = String(payload.password || '').trim();
+
+  if (!entityKey || !password) {
+    return { ok: false, code: 'UNAUTHORIZED', error: 'Sesión no válida.' };
+  }
+
+  var ss = getSpreadsheet_();
+  var panelSheet = ensurePanelGruposReady_(ss);
+  var panelRows = readSheetObjects_(panelSheet);
+  var panelObj = findByField_(panelRows, 'id', entityKey);
+
+  if (!panelObj) {
+    return { ok: false, code: 'NOT_FOUND', error: 'Grupo no encontrado.' };
+  }
+  if (String(panelObj.clave_acceso || '').trim() !== password) {
+    return { ok: false, code: 'INVALID_PASSWORD', error: 'Contraseña incorrecta.' };
+  }
+
+  var entidadId = String(panelObj.entidad_id || '').trim();
+  var censoSheet = ss.getSheetByName('Censo_PJP');
+  var censoRows = readSheetObjects_(censoSheet);
+
+  var filtered = [];
+  for (var i = 0; i < censoRows.length; i++) {
+    var row = censoRows[i];
+    var matches = false;
+    if (entidadId.indexOf('GRP-') === 0) {
+      matches = String(row.grupo_id || '').trim() === entidadId;
+    } else if (entidadId.indexOf('COM-') === 0) {
+      matches = String(row.comunidad_id || '').trim() === entidadId;
+    }
+    if (!matches) continue;
+
+    filtered.push({
+      id: String(row.id || ''),
+      fecha_registro: row.fecha_registro ? formatDateCell_(row.fecha_registro) : '',
+      nombre_completo: String(row.nombre_completo || ''),
+      edad: Number(row.edad) || '',
+      whatsapp: String(row.whatsapp || ''),
+      comunidad_nombre: String(row.comunidad_nombre || ''),
+      grupo_nombre: String(row.grupo_nombre || ''),
+      antiguedad: String(row.antiguedad || ''),
+      areas_interes: String(row.areas_interes || ''),
+      estado: String(row.estado || 'nuevo')
+    });
+  }
+
+  filtered.reverse();
+
+  return {
+    ok: true,
+    entidad_id: entidadId,
+    participantes: filtered
+  };
+}
+
+/**
+ * POST action=panel_censo_estado
+ * Actualiza el estado (nuevo | verificado | contactado) de un participante perteneciente al grupo.
+ */
+function handlePanelCensoEstadoPost_(payload) {
+  var entityKey = String(payload.entity_key || '').trim();
+  var password = String(payload.password || '').trim();
+  var recordId = String(payload.record_id || '').trim();
+  var newEstado = String(payload.estado || '').trim();
+
+  if (['nuevo', 'verificado', 'contactado'].indexOf(newEstado) === -1) {
+    return { ok: false, code: 'VALIDATION_ERROR', error: 'Estado no válido.' };
+  }
+
+  var lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+  try {
+    var ss = getSpreadsheet_();
+    var panelSheet = ensurePanelGruposReady_(ss);
+    var panelObj = findByField_(readSheetObjects_(panelSheet), 'id', entityKey);
+    if (!panelObj || String(panelObj.clave_acceso || '').trim() !== password) {
+      return { ok: false, code: 'UNAUTHORIZED', error: 'No autorizado.' };
+    }
+
+    var entidadId = String(panelObj.entidad_id || '').trim();
+    var censoSheet = ss.getSheetByName('Censo_PJP');
+    if (!censoSheet) return { ok: false, code: 'NOT_FOUND', error: 'Hoja Censo_PJP no encontrada.' };
+
+    var headers = getSheetHeaders_(censoSheet);
+    var idIdx = headers.indexOf('id');
+    var grpIdx = headers.indexOf('grupo_id');
+    var comIdx = headers.indexOf('comunidad_id');
+    var estIdx = headers.indexOf('estado');
+    if (idIdx === -1 || estIdx === -1) {
+      throw new Error('Columnas faltantes en Censo_PJP.');
+    }
+
+    var lastRow = censoSheet.getLastRow();
+    if (lastRow >= 2) {
+      var values = censoSheet.getRange(2, 1, lastRow - 1, headers.length).getValues();
+      for (var r = 0; r < values.length; r++) {
+        if (String(values[r][idIdx] || '').trim() === recordId) {
+          var belongs =
+            (entidadId.indexOf('GRP-') === 0 && String(values[r][grpIdx] || '').trim() === entidadId) ||
+            (entidadId.indexOf('COM-') === 0 && String(values[r][comIdx] || '').trim() === entidadId);
+          if (!belongs) {
+            return { ok: false, code: 'FORBIDDEN', error: 'El participante no pertenece a tu grupo.' };
+          }
+          censoSheet.getRange(r + 2, estIdx + 1).setValue(newEstado);
+          return { ok: true, id: recordId, estado: newEstado };
+        }
+      }
+    }
+    return { ok: false, code: 'NOT_FOUND', error: 'Registro no encontrado.' };
   } finally {
     lock.releaseLock();
   }

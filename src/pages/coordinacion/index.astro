@@ -452,10 +452,147 @@ import FormLoader from '../../components/FormLoader.astro';
       </aside>
     </div>
   </section>
+
+  <!-- Sección Privada del Panel: Participantes del Censo + Cambio de Contraseña -->
+  <section class="bg-surface py-10 md:py-14 border-t border-outline">
+    <div class="max-w-6xl mx-auto px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <!-- Lista de participantes censados de su grupo -->
+      <article class="lg:col-span-8 bg-surface border border-outline rounded-md p-6 md:p-8 flex flex-col gap-6">
+        <header class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-outline pb-4">
+          <div class="flex flex-col gap-1">
+            <div class="flex items-center gap-2.5">
+              <h2 class="font-headline font-semibold text-headline-sm text-on-surface">
+                Participantes del Censo
+              </h2>
+              <span
+                id="censo-count-badge"
+                class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-primary-container text-on-primary-container font-label font-medium text-label-sm tabular-nums"
+              >
+                0
+              </span>
+            </div>
+            <p class="font-body text-body-sm text-on-surface-muted">
+              Lista privada de jóvenes registrados en el Censo 2026 para tu grupo.
+            </p>
+          </div>
+
+          <button
+            id="refresh-censo-btn"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded border border-outline-strong bg-surface text-primary font-label font-medium text-label-sm hover:border-accent transition-colors self-start sm:self-auto"
+          >
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+              <path d="M3 3v5h5"></path>
+              <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"></path>
+              <path d="M16 16h5v5"></path>
+            </svg>
+            <span>Actualizar lista</span>
+          </button>
+        </header>
+
+        <div class="flex flex-col sm:flex-row gap-3">
+          <input
+            id="censo-search-input"
+            type="search"
+            placeholder="Buscar participante por nombre..."
+            class="flex-1 rounded border border-outline bg-surface-subtle px-3.5 py-2 font-body text-body-sm text-on-surface placeholder:text-on-surface-muted focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent"
+          />
+          <select
+            id="censo-status-filter"
+            class="rounded border border-outline bg-surface-subtle px-3.5 py-2 font-body text-body-sm text-on-surface focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent"
+          >
+            <option value="all">Todos los estados</option>
+            <option value="nuevo">Nuevo</option>
+            <option value="verificado">Verificado</option>
+            <option value="contactado">Contactado</option>
+          </select>
+        </div>
+
+        <div id="censo-list-loading" class="py-8 flex items-center justify-center gap-3 text-on-surface-muted font-body text-body-sm">
+          <svg class="w-4 h-4 spinner-minimal text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M21 12a9 9 0 1 1-6.219-8.56"></path>
+          </svg>
+          <span>Cargando participantes desde Google Sheets...</span>
+        </div>
+
+        <div id="censo-list-empty" class="hidden py-8 text-center font-body text-body-sm text-on-surface-muted">
+          Todavía no hay jóvenes registrados en el Censo para este grupo.
+        </div>
+
+        <div id="censo-list-container" class="hidden flex-col gap-3"></div>
+      </article>
+
+      <!-- Seguridad: Cambiar contraseña del grupo -->
+      <article class="lg:col-span-4 bg-surface border border-outline rounded-md p-6 md:p-8 flex flex-col gap-5">
+        <header class="flex flex-col gap-1 border-b border-outline pb-4">
+          <h2 class="font-headline font-semibold text-headline-sm text-on-surface">
+            Cambiar contraseña
+          </h2>
+          <p class="font-body text-body-sm text-on-surface-muted">
+            Actualizá la clave de acceso para los encargados de tu grupo.
+          </p>
+        </header>
+
+        <form id="change-password-form" class="flex flex-col gap-4">
+          <label class="flex flex-col gap-1.5">
+            <span class="font-label font-medium text-label-sm text-on-surface">Contraseña actual</span>
+            <input
+              id="pwd-current"
+              type="password"
+              required
+              autocomplete="current-password"
+              class="w-full rounded border border-outline bg-surface px-3 py-2 font-body text-body-sm text-on-surface focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent"
+            />
+          </label>
+
+          <label class="flex flex-col gap-1.5">
+            <span class="font-label font-medium text-label-sm text-on-surface">Nueva contraseña</span>
+            <input
+              id="pwd-new"
+              type="password"
+              required
+              minlength="4"
+              maxlength="40"
+              autocomplete="new-password"
+              placeholder="Mínimo 4 caracteres"
+              class="w-full rounded border border-outline bg-surface px-3 py-2 font-body text-body-sm text-on-surface focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent"
+            />
+          </label>
+
+          <label class="flex flex-col gap-1.5">
+            <span class="font-label font-medium text-label-sm text-on-surface">Confirmar nueva contraseña</span>
+            <input
+              id="pwd-confirm"
+              type="password"
+              required
+              minlength="4"
+              maxlength="40"
+              autocomplete="new-password"
+              class="w-full rounded border border-outline bg-surface px-3 py-2 font-body text-body-sm text-on-surface focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent"
+            />
+          </label>
+
+          <div id="pwd-alert" class="hidden rounded p-3 font-body text-body-sm" role="alert"></div>
+
+          <button
+            id="pwd-submit-btn"
+            type="submit"
+            class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded bg-primary text-on-primary font-label font-medium text-label-lg hover:bg-accent disabled:opacity-75 transition-colors"
+          >
+            <svg id="pwd-spinner" class="hidden w-4 h-4 spinner-minimal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <path d="M21 12a9 9 0 1 1-6.219-8.56"></path>
+            </svg>
+            <span id="pwd-submit-label">Actualizar contraseña</span>
+          </button>
+        </form>
+      </article>
+    </div>
+  </section>
 </BaseLayout>
 
 <script>
-  import { fetchBootstrap, postToApi } from '../../lib/api';
+  import { fetchBootstrap, postToApi, type CensoParticipante } from '../../lib/api';
 
   interface ExtraSchedule {
     title: string;
@@ -1038,5 +1175,189 @@ import FormLoader from '../../components/FormLoader.astro';
       loadIntoForm();
       renderPreview();
     }
+
+    // ==================== Lista Privada de Participantes del Censo ====================
+    const censoLoading = document.getElementById('censo-list-loading');
+    const censoEmpty = document.getElementById('censo-list-empty');
+    const censoContainer = document.getElementById('censo-list-container');
+    const censoBadge = document.getElementById('censo-count-badge');
+    const censoSearch = document.getElementById('censo-search-input') as HTMLInputElement | null;
+    const censoStatusFilter = document.getElementById('censo-status-filter') as HTMLSelectElement | null;
+    const refreshCensoBtn = document.getElementById('refresh-censo-btn');
+
+    let allParticipants: CensoParticipante[] = [];
+
+    function renderParticipants() {
+      if (!censoContainer || !censoEmpty || !censoBadge) return;
+      const q = (censoSearch?.value || '').trim().toLowerCase();
+      const statusF = censoStatusFilter?.value || 'all';
+
+      const filtered = allParticipants.filter((p) => {
+        const matchQ = !q || p.nombre_completo.toLowerCase().includes(q);
+        const matchS = statusF === 'all' || p.estado === statusF;
+        return matchQ && matchS;
+      });
+
+      censoBadge.textContent = String(allParticipants.length);
+
+      if (filtered.length === 0) {
+        censoContainer.classList.add('hidden');
+        censoContainer.classList.remove('flex');
+        censoEmpty.classList.remove('hidden');
+        return;
+      }
+
+      censoEmpty.classList.add('hidden');
+      censoContainer.classList.remove('hidden');
+      censoContainer.classList.add('flex');
+
+      censoContainer.innerHTML = filtered
+        .map((p) => {
+          const waDigits = p.whatsapp ? p.whatsapp.replace(/\D/g, '') : '';
+          const waHref = waDigits
+            ? `https://wa.me/${waDigits.startsWith('0') ? '595' + waDigits.slice(1) : waDigits}`
+            : '';
+          const ageTxt = p.edad ? `${p.edad} años` : '';
+          return `
+            <div class="rounded-md border border-outline bg-surface-subtle p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div class="flex flex-col gap-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="font-title font-semibold text-title-md text-on-surface">${p.nombre_completo}</span>
+                  ${ageTxt ? `<span class="px-2 py-0.5 rounded-full bg-surface border border-outline font-label text-label-sm text-on-surface-muted">${ageTxt}</span>` : ''}
+                </div>
+                <div class="flex flex-wrap items-center gap-x-3 gap-y-1 font-body text-body-sm text-on-surface-muted">
+                  <span>${p.antiguedad || 'Sin antigüedad'}</span>
+                  ${p.areas_interes ? `<span>· Interés: ${p.areas_interes}</span>` : ''}
+                  ${p.fecha_registro ? `<span>· ${p.fecha_registro}</span>` : ''}
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+                ${
+                  waHref
+                    ? `<a href="${waHref}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded border border-secondary bg-secondary-container text-on-secondary-container font-label font-medium text-label-sm hover:opacity-90">WhatsApp</a>`
+                    : `<span class="font-body text-label-sm text-on-surface-muted">Sin WhatsApp</span>`
+                }
+                <select
+                  data-record-id="${p.id}"
+                  class="censo-estado-select rounded border border-outline bg-surface px-2.5 py-1.5 font-label text-label-sm text-on-surface focus:border-accent focus:outline-none"
+                >
+                  <option value="nuevo" ${p.estado === 'nuevo' ? 'selected' : ''}>Nuevo</option>
+                  <option value="verificado" ${p.estado === 'verificado' ? 'selected' : ''}>Verificado</option>
+                  <option value="contactado" ${p.estado === 'contactado' ? 'selected' : ''}>Contactado</option>
+                </select>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+
+      censoContainer.querySelectorAll<HTMLSelectElement>('.censo-estado-select').forEach((sel) => {
+        sel.addEventListener('change', async () => {
+          const recordId = sel.getAttribute('data-record-id') || '';
+          const newEstado = sel.value as 'nuevo' | 'verificado' | 'contactado';
+          sel.disabled = true;
+          try {
+            const r = await postToApi({
+              action: 'panel_censo_estado',
+              entity_key: session!.entity_key,
+              password: session!.password,
+              record_id: recordId,
+              estado: newEstado,
+            });
+            if (r.ok) {
+              const target = allParticipants.find((x) => x.id === recordId);
+              if (target) target.estado = newEstado;
+            }
+          } finally {
+            sel.disabled = false;
+          }
+        });
+      });
+    }
+
+    async function loadCensoList() {
+      if (!censoLoading || !censoContainer || !censoEmpty) return;
+      censoLoading.classList.remove('hidden');
+      censoContainer.classList.add('hidden');
+      censoEmpty.classList.add('hidden');
+      try {
+        const res = await postToApi({
+          action: 'panel_censo_list',
+          entity_key: session!.entity_key,
+          password: session!.password,
+        });
+        if (res.ok && Array.isArray(res.participantes)) {
+          allParticipants = res.participantes;
+        }
+      } catch {
+        allParticipants = [];
+      } finally {
+        censoLoading.classList.add('hidden');
+        renderParticipants();
+      }
+    }
+
+    censoSearch?.addEventListener('input', renderParticipants);
+    censoStatusFilter?.addEventListener('change', renderParticipants);
+    refreshCensoBtn?.addEventListener('click', loadCensoList);
+    loadCensoList();
+
+    // ==================== Cambio de contraseña del grupo ====================
+    const pwdForm = document.getElementById('change-password-form') as HTMLFormElement | null;
+    const pwdAlert = document.getElementById('pwd-alert');
+    const pwdBtn = document.getElementById('pwd-submit-btn') as HTMLButtonElement | null;
+    const pwdSpinner = document.getElementById('pwd-spinner');
+    const pwdLabel = document.getElementById('pwd-submit-label');
+
+    pwdForm?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!pwdBtn || pwdBtn.disabled) return;
+
+      const cur = (document.getElementById('pwd-current') as HTMLInputElement).value.trim();
+      const next = (document.getElementById('pwd-new') as HTMLInputElement).value.trim();
+      const conf = (document.getElementById('pwd-confirm') as HTMLInputElement).value.trim();
+
+      const showPwdMsg = (msg: string, ok: boolean) => {
+        if (!pwdAlert) return;
+        pwdAlert.textContent = msg;
+        pwdAlert.className = ok
+          ? 'rounded p-3 font-body text-body-sm bg-secondary-container text-on-secondary-container border border-secondary'
+          : 'rounded p-3 font-body text-body-sm bg-error/5 text-error border border-error/30';
+      };
+
+      if (next !== conf) {
+        showPwdMsg('Las contraseñas nuevas no coinciden.', false);
+        return;
+      }
+
+      pwdBtn.disabled = true;
+      pwdSpinner?.classList.remove('hidden');
+      if (pwdLabel) pwdLabel.textContent = 'Actualizando...';
+
+      try {
+        const res = await postToApi({
+          action: 'panel_change_password',
+          entity_key: session!.entity_key,
+          current_password: cur,
+          new_password: next,
+        });
+        if (!res.ok) throw new Error(res.error || 'No se pudo cambiar la contraseña.');
+
+        session!.password = next;
+        try {
+          sessionStorage.setItem('pjp_coord_session', JSON.stringify(session));
+        } catch {}
+
+        pwdForm.reset();
+        showPwdMsg('Contraseña actualizada en Google Sheets.', true);
+      } catch (err) {
+        showPwdMsg(err instanceof Error ? err.message : 'Error al actualizar.', false);
+      } finally {
+        pwdBtn.disabled = false;
+        pwdSpinner?.classList.add('hidden');
+        if (pwdLabel) pwdLabel.textContent = 'Actualizar contraseña';
+      }
+    });
   });
 </script>
