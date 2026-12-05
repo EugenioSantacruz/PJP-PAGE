@@ -3,6 +3,8 @@ import { SEED_CONFIG } from '../data/seed';
 
 const igHandle = SEED_CONFIG.pjp_instagram.replace(/^@/, '');
 const igUrl = `https://www.instagram.com/${igHandle}/`;
+const MAPS_URL =
+  'https://www.google.com/maps/place/Parroquia+San+Jos%C3%A9+Obrero/@-25.5324946,-54.7596035,12z/data=!4m10!1m2!2m1!1sparroquia+san+jos%C3%A9+obrero+direcci%C3%B3n!3m6!1s0x94f68fe0a92640e5:0x74bedb9c2f2c2ef5!8m2!3d-25.5324946!4d-54.6145506!15sCiVwYXJyb3F1aWEgc2FuIGpvc8OpIG9icmVybyBkaXJlY2Npw7NuIgJIAZIBBmNodXJjaOABAA!16s%2Fg%2F11cffj4pn?entry=ttu';
 ---
 
 <footer id="contacto" class="bg-primary text-on-primary py-14 border-t border-outline">
@@ -21,9 +23,18 @@ const igUrl = `https://www.instagram.com/${igHandle}/`;
       <p class="font-body text-body-md text-primary-container max-w-sm">
         Pastoral Juvenil Parroquial — Parroquia San José Obrero, Ciudad del Este, Alto Paraná, Paraguay.
       </p>
-      <p class="font-body text-body-sm text-primary-container/90">
-        Av. San José c/ Los Lapachos, Área 1 · Ciudad del Este
-      </p>
+      <a
+        href={MAPS_URL}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="inline-flex items-center gap-2 font-body text-body-sm text-primary-container/90 hover:text-on-primary underline underline-offset-4 transition-colors"
+      >
+        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path>
+          <circle cx="12" cy="10" r="3"></circle>
+        </svg>
+        <span>Parroquia San José Obrero · Ver en Google Maps</span>
+      </a>
     </div>
 
     <!-- Menú rápido -->

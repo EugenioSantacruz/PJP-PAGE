@@ -77,6 +77,16 @@ const isProject = comunidad.estado_pastoral === 'en_proyecto';
             <div class="bg-surface-subtle border border-outline rounded p-4 flex flex-col gap-1">
               <span class="font-label font-medium text-label-sm text-on-surface-muted">Punto de encuentro</span>
               <span class="font-body text-body-sm text-on-surface">{comunidad.lugar_reunion || comunidad.capilla_zona}</span>
+              {comunidad.id === 'COM-CENTRO' && (
+                <a
+                  href="https://www.google.com/maps/place/Parroquia+San+Jos%C3%A9+Obrero/@-25.5324946,-54.7596035,12z/data=!4m10!1m2!2m1!1sparroquia+san+jos%C3%A9+obrero+direcci%C3%B3n!3m6!1s0x94f68fe0a92640e5:0x74bedb9c2f2c2ef5!8m2!3d-25.5324946!4d-54.6145506!15sCiVwYXJyb3F1aWEgc2FuIGpvc8OpIG9icmVybyBkaXJlY2Npw7NuIgJIAZIBBmNodXJjaOABAA!16s%2Fg%2F11cffj4pn?entry=ttu"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="mt-1 inline-flex items-center gap-1 font-label font-medium text-label-sm text-accent hover:text-primary"
+                >
+                  <span>Cómo llegar (Google Maps)</span>
+                </a>
+              )}
             </div>
           </div>
 
