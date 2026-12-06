@@ -1,0 +1,213 @@
+import { v2 as cloudinary } from 'cloudinary';
+
+export interface GalleryPhoto {
+  id: string;
+  publicId: string;
+  album: string;
+  thumbUrl: string;
+  fullUrl: string;
+  downloadUrl: string;
+  width: number;
+  height: number;
+  alt: string;
+  caption?: string;
+  createdAt: string;
+}
+
+export interface GalleryData {
+  configured: boolean;
+  cloudName: string;
+  rootFolder: string;
+  albums: string[];
+  photos: GalleryPhoto[];
+  error?: string;
+}
+
+interface CloudinarySearchResource {
+  asset_id?: string;
+  public_id: string;
+  asset_folder?: string;
+  folder?: string;
+  width?: number;
+  height?: number;
+  created_at?: string;
+  context?: {
+    alt?: string;
+    caption?: string;
+    custom?: {
+      alt?: string;
+      caption?: string;
+    };
+  };
+}
+
+function getEnv(key: string): string {
+  const metaEnv = (import.meta.env ?? {}) as Record<string, string | undefined>;
+  const procEnv = typeof process !== 'undefined' ? process.env : {};
+  return (metaEnv[key] ?? procEnv[key] ?? '').trim();
+}
+
+const EVENT_LABELS: Record<string, string> = {
+  pascuaj: 'Pascua Joven',
+};
+
+function formatSegment(segment: string): string {
+  const key = segment.toLowerCase();
+  if (EVENT_LABELS[key]) return EVENT_LABELS[key];
+  return segment;
+}
+
+function extractAlbumName(resource: CloudinarySearchResource, rootFolder: string): string {
+  const normalizedRoot = rootFolder.replace(/^\/+|\/+$/g, '');
+  const folderPath = (resource.asset_folder || resource.folder || '').replace(/^\/+|\/+$/g, '');
+
+  let relativeParts: string[] = [];
+  if (folderPath.startsWith(`${normalizedRoot}/`)) {
+    relativeParts = folderPath.slice(normalizedRoot.length + 1).split('/').filter(Boolean);
+  } else if (resource.public_id.startsWith(`${normalizedRoot}/`)) {
+    const parts = resource.public_id.slice(normalizedRoot.length + 1).split('/').filter(Boolean);
+    relativeParts = parts.slice(0, -1);
+  }
+
+  if (relativeParts.length === 0) return 'General';
+  if (relativeParts.length === 1) return formatSegment(relativeParts[0]);
+  return `${formatSegment(relativeParts[0])} · ${formatSegment(relativeParts[1])}`;
+}
+
+function formatFallbackAlt(publicId: string, album: string): string {
+  const filename = publicId.split('/').pop() || 'Foto';
+  const cleanName = filename.replace(/[_-]+/g, ' ').trim();
+  return album !== 'General'
+    ? `Pascua Joven ${album} — ${cleanName}`
+    : `Galería PJP — ${cleanName}`;
+}
+
+/**
+ * Obtiene las fotos de la galería desde Cloudinary filtradas por la carpeta configurada.
+ * Se ejecuta en build/servidor para mantener API_KEY y API_SECRET fuera del navegador.
+ */
+export async function getGalleryData(): Promise<GalleryData> {
+  const cloudName = getEnv('CLOUDINARY_CLOUD_NAME') || 'dun9vcccn';
+  const apiKey = getEnv('CLOUDINARY_API_KEY');
+  const apiSecret = getEnv('CLOUDINARY_API_SECRET');
+  const rootFolder = (getEnv('CLOUDINARY_FOLDER') || 'PJP').replace(/^\/+|\/+$/g, '');
+
+  if (!apiKey || !apiSecret) {
+    return {
+      configured: false,
+      cloudName,
+      rootFolder,
+      albums: [],
+      photos: [],
+    };
+  }
+
+  cloudinary.config({
+    cloud_name: cloudName,
+    api_key: apiKey,
+    api_secret: apiSecret,
+    secure: true,
+  });
+
+  try {
+    const expression = `resource_type:image AND (asset_folder:"${rootFolder}/*" OR asset_folder:"${rootFolder}" OR folder:"${rootFolder}/*" OR folder:"${rootFolder}")`;
+
+    const resources: CloudinarySearchResource[] = [];
+    let nextCursor: string | undefined;
+
+    do {
+      const searchQuery = cloudinary.search
+        .expression(expression)
+        .with_field('context')
+        .sort_by('created_at', 'desc')
+        .max_results(500);
+
+      if (nextCursor) {
+        searchQuery.next_cursor(nextCursor);
+      }
+
+      const result = await searchQuery.execute();
+      if (Array.isArray(result?.resources)) {
+        resources.push(...(result.resources as CloudinarySearchResource[]));
+      }
+      nextCursor = result?.next_cursor;
+    } while (nextCursor);
+
+    const photos: GalleryPhoto[] = resources.map((item) => {
+      const album = extractAlbumName(item, rootFolder);
+      const customContext = item.context?.custom ?? item.context;
+
+      const thumbUrl = cloudinary.url(item.public_id, {
+        secure: true,
+        fetch_format: 'auto',
+        quality: 'auto',
+        width: 800,
+        crop: 'limit',
+      });
+
+      const fullUrl = cloudinary.url(item.public_id, {
+        secure: true,
+        fetch_format: 'auto',
+        quality: 'auto',
+        width: 1600,
+        crop: 'limit',
+      });
+
+      const downloadUrl = cloudinary.url(item.public_id, {
+        secure: true,
+        flags: 'attachment',
+      });
+
+      return {
+        id: item.asset_id || item.public_id,
+        publicId: item.public_id,
+        album,
+        thumbUrl,
+        fullUrl,
+        downloadUrl,
+        width: item.width || 1200,
+        height: item.height || 800,
+        alt: customContext?.alt || formatFallbackAlt(item.public_id, album),
+        caption: customContext?.caption,
+        createdAt: item.created_at || '',
+      };
+    });
+
+    const albumOrder = [
+      'Pascua Joven · Jueves',
+      'Pascua Joven · Viernes',
+      'Pascua Joven · Sábado',
+      'Pascua Joven · Domingo',
+      'Jueves',
+      'Viernes',
+      'Sábado',
+      'Domingo',
+    ];
+    const albums = Array.from(new Set(photos.map((p) => p.album))).sort((a, b) => {
+      const idxA = albumOrder.indexOf(a);
+      const idxB = albumOrder.indexOf(b);
+      if (idxA !== -1 && idxB !== -1) return idxA - idxB;
+      if (idxA !== -1) return -1;
+      if (idxB !== -1) return 1;
+      return a.localeCompare(b, 'es');
+    });
+
+    return {
+      configured: true,
+      cloudName,
+      rootFolder,
+      albums,
+      photos,
+    };
+  } catch (err) {
+    const message = err instanceof Error ? err.message : 'Error consultando Cloudinary';
+    return {
+      configured: true,
+      cloudName,
+      rootFolder,
+      albums: [],
+      photos: [],
+      error: message,
+    };
+  }
+}
