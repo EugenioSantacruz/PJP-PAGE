@@ -1,0 +1,512 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getGalleryData, type GalleryAlbum } from '../../lib/cloudinary';
+
+export async function getStaticPaths() {
+  const gallery = await getGalleryData();
+  const albums = gallery.albumCards;
+
+  return albums.map((album, idx) => {
+    const prevAlbum = albums.length > 1 ? albums[(idx - 1 + albums.length) % albums.length] : null;
+    const nextAlbum = albums.length > 1 ? albums[(idx + 1) % albums.length] : null;
+
+    return {
+      params: { slug: album.slug },
+      props: {
+        album,
+        allAlbums: albums,
+        prevAlbum,
+        nextAlbum,
+      },
+    };
+  });
+}
+
+interface Props {
+  album: GalleryAlbum;
+  allAlbums: GalleryAlbum[];
+  prevAlbum: GalleryAlbum | null;
+  nextAlbum: GalleryAlbum | null;
+}
+
+const { album, allAlbums, prevAlbum, nextAlbum } = Astro.props;
+const INITIAL_BATCH = 24;
+const initialPhotos = album.photos.slice(0, INITIAL_BATCH);
+
+const serializedPhotos = album.photos.map((p) => ({
+  id: p.id,
+  album: p.album,
+  thumbUrl: p.thumbUrl,
+  fullUrl: p.fullUrl,
+  downloadUrl: p.downloadUrl,
+  width: p.width,
+  height: p.height,
+  alt: p.alt,
+  caption: p.caption || '',
+}));
+---
+
+<BaseLayout
+  title={`${album.title} — Galería PJP`}
+  description={album.description}
+  activePath="/galeria"
+>
+  <!-- Selector rápido para cambiar de carpeta en cualquier momento -->
+  <section class="bg-surface-subtle border-b border-outline py-6">
+    <div class="max-w-6xl mx-auto px-6 lg:px-8 flex flex-col gap-3">
+      <div class="flex items-center justify-between gap-4">
+        <span class="font-label font-medium text-label-sm uppercase tracking-wider text-on-surface-muted">
+          Cambiar de carpeta
+        </span>
+        <a
+          href="/galeria"
+          class="inline-flex items-center gap-1.5 font-label font-medium text-label-sm text-accent hover:text-primary transition-colors"
+        >
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m12 19-7-7 7-7"></path>
+            <path d="M19 12H5"></path>
+          </svg>
+          <span>Todas las carpetas</span>
+        </a>
+      </div>
+
+      <div id="folder-switcher-bar" role="tablist" aria-label="Cambiar de carpeta de fotos" class="flex flex-wrap gap-2">
+        {allAlbums.map((item) => {
+          const isCurrent = item.slug === album.slug;
+          return (
+            <a
+              href={`/galeria/${item.slug}`}
+              role="tab"
+              aria-selected={isCurrent ? 'true' : 'false'}
+              class:list={[
+                'inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full font-label text-label-sm transition-colors duration-150',
+                isCurrent
+                  ? 'bg-primary text-on-primary font-semibold'
+                  : 'bg-surface border border-outline text-on-surface-muted hover:border-primary hover:text-primary font-medium',
+              ]}
+            >
+              <span>{item.title}</span>
+              <span class="opacity-80 tabular-nums">({item.photoCount})</span>
+            </a>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+
+  <!-- Cabecera de la carpeta activa + Grilla de fotos -->
+  <section class="bg-surface py-12 md:py-16">
+    <div class="max-w-6xl mx-auto px-6 lg:px-8 flex flex-col gap-10">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-8 border-b border-outline">
+        <div class="flex flex-col gap-3 max-w-2xl">
+          <div class="flex items-center gap-2.5">
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label font-medium text-label-sm">
+              {album.categoryLabel}
+            </span>
+            <span class="font-body text-label-sm text-on-surface-muted tabular-nums">
+              {album.meta}
+            </span>
+          </div>
+
+          <h1 class="font-headline font-bold text-headline-lg-mobile md:text-headline-lg text-primary text-balance">
+            {album.title}
+          </h1>
+
+          <p class="font-body text-body-md text-on-surface-muted text-pretty">
+            {album.description}
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3 self-start md:self-auto shrink-0">
+          <span class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-primary-container text-on-primary-container font-label font-medium text-label-sm tabular-nums">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"></path>
+            </svg>
+            <span>{album.photoCount} {album.photoCount === 1 ? 'foto' : 'fotos'}</span>
+          </span>
+
+          <a
+            href={`/galeria?folder=${encodeURIComponent(album.folderPath)}#subir-fotos`}
+            class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded bg-primary text-on-primary font-label font-medium text-label-sm hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent transition-colors duration-150 ease-out"
+          >
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="17 8 12 3 7 8"></polyline>
+              <line x1="12" x2="12" y1="3" y2="15"></line>
+            </svg>
+            <span>Subir fotos</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Grilla de fotografías dentro de la carpeta -->
+      <div id="album-photos-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
+        {initialPhotos.map((photo, index) => (
+          <div class="gallery-card group relative aspect-[4/3] overflow-hidden rounded-lg bg-surface-subtle border border-outline">
+            <button
+              type="button"
+              data-photo-index={index}
+              aria-label={`Ver foto: ${photo.alt}`}
+              class="gallery-open-btn w-full h-full block cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent"
+            >
+              <img
+                src={photo.thumbUrl}
+                alt={photo.alt}
+                width={photo.width}
+                height={photo.height}
+                loading={index < 8 ? 'eager' : 'lazy'}
+                decoding="async"
+                class="w-full h-full object-cover transition-transform duration-300 ease-out group-hover:scale-105"
+              />
+            </button>
+            <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/60 via-black/0 to-black/0 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity duration-200 flex items-end justify-between p-3">
+              <span class="font-label text-label-sm text-white/90 tabular-nums">
+                #{index + 1}
+              </span>
+              <a
+                href={photo.downloadUrl}
+                download
+                aria-label={`Descargar foto: ${photo.alt}`}
+                title="Descargar foto"
+                class="pointer-events-auto inline-flex items-center justify-center w-8 h-8 rounded-full bg-surface/90 hover:bg-surface text-primary shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              >
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="7 10 12 15 17 10"></polyline>
+                  <line x1="12" x2="12" y1="15" y2="3"></line>
+                </svg>
+              </a>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <!-- Botón cargar más -->
+      <div id="album-load-more-wrap" class:list={['flex justify-center pt-2', album.photos.length <= INITIAL_BATCH && 'hidden']}>
+        <button
+          id="album-load-more"
+          type="button"
+          class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-md bg-surface border border-outline-strong text-primary font-label font-semibold text-label-lg hover:bg-primary-container hover:border-primary transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
+        >
+          <span>Mostrar más fotos</span>
+          <span id="album-remaining" class="text-label-sm font-medium text-on-surface-muted tabular-nums">
+            (+{Math.max(0, album.photos.length - INITIAL_BATCH)})
+          </span>
+        </button>
+      </div>
+
+      <!-- Navegación inferior entre carpetas -->
+      {(prevAlbum || nextAlbum) && (
+        <div class="pt-8 border-t border-outline flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
+          {prevAlbum ? (
+            <a
+              href={`/galeria/${prevAlbum.slug}`}
+              class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded border border-outline bg-surface text-on-surface hover:border-accent hover:text-primary font-label font-medium text-label-lg transition-colors duration-150"
+            >
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m12 19-7-7 7-7"></path>
+                <path d="M19 12H5"></path>
+              </svg>
+              <span>{prevAlbum.title}</span>
+            </a>
+          ) : <div></div>}
+
+          {nextAlbum && (
+            <a
+              href={`/galeria/${nextAlbum.slug}`}
+              class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded border border-outline bg-surface text-on-surface hover:border-accent hover:text-primary font-label font-medium text-label-lg transition-colors duration-150"
+            >
+              <span>{nextAlbum.title}</span>
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 12h14"></path>
+                <path d="m12 5 7 7-7 7"></path>
+              </svg>
+            </a>
+          )}
+        </div>
+      )}
+    </div>
+  </section>
+
+  <!-- Lightbox Modal -->
+  <div
+    id="gallery-lightbox"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Visor de fotografía"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-black/90 backdrop-blur-sm p-4 sm:p-6"
+  >
+    <div class="relative w-full max-w-5xl max-h-full flex flex-col items-center gap-3">
+      <div class="w-full flex items-center justify-between text-white/90 px-1">
+        <div class="flex items-center gap-2.5">
+          <span id="lightbox-album" class="inline-flex items-center px-3 py-1 rounded-full bg-white/15 text-white font-label font-semibold text-label-sm">
+            {album.title}
+          </span>
+          <span id="lightbox-counter" class="font-label text-label-lg text-white/80 tabular-nums">
+            1 / {album.photos.length}
+          </span>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <a
+            id="lightbox-download"
+            href="#"
+            download
+            aria-label="Descargar fotografía"
+            class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-white/15 hover:bg-white/25 text-white font-label font-medium text-label-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+          >
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" x2="12" y1="15" y2="3"></line>
+            </svg>
+            <span class="hidden sm:inline">Descargar</span>
+          </a>
+
+          <button
+            id="lightbox-close"
+            type="button"
+            aria-label="Cerrar visor"
+            class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+          >
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M18 6 6 18"></path>
+              <path d="m6 6 12 12"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="relative w-full flex items-center justify-center min-h-[45vh] max-h-[76vh]">
+        <button
+          id="lightbox-prev"
+          type="button"
+          aria-label="Foto anterior"
+          class="absolute left-1 sm:left-3 z-10 inline-flex items-center justify-center w-11 h-11 rounded-full bg-black/50 hover:bg-black/75 text-white border border-white/15 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+        >
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m15 18-6-6 6-6"></path>
+          </svg>
+        </button>
+
+        <div id="lightbox-spinner" class="absolute inset-0 flex items-center justify-center pointer-events-none hidden">
+          <div class="w-8 h-8 rounded-full border-2 border-white/30 border-t-white animate-spin"></div>
+        </div>
+
+        <img
+          id="lightbox-img"
+          src=""
+          alt=""
+          class="max-h-[75vh] max-w-full w-auto h-auto object-contain rounded-lg shadow-2xl select-none transition-opacity duration-200"
+        />
+
+        <button
+          id="lightbox-next"
+          type="button"
+          aria-label="Foto siguiente"
+          class="absolute right-1 sm:right-3 z-10 inline-flex items-center justify-center w-11 h-11 rounded-full bg-black/50 hover:bg-black/75 text-white border border-white/15 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+        >
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m9 18 6-6-6-6"></path>
+          </svg>
+        </button>
+      </div>
+
+      <p id="lightbox-caption" class="font-body text-body-sm text-white/80 text-center max-w-2xl px-2 min-h-[1.25rem]"></p>
+    </div>
+  </div>
+
+  <script id="album-photos-data" type="application/json" set:html={JSON.stringify(serializedPhotos)}></script>
+</BaseLayout>
+
+<script>
+  interface AlbumPhoto {
+    id: string;
+    album: string;
+    thumbUrl: string;
+    fullUrl: string;
+    downloadUrl: string;
+    width: number;
+    height: number;
+    alt: string;
+    caption: string;
+  }
+
+  document.addEventListener('astro:page-load', () => {
+    const dataEl = document.getElementById('album-photos-data');
+    const gridEl = document.getElementById('album-photos-grid');
+    if (!dataEl || !gridEl) return;
+
+    let photos: AlbumPhoto[] = [];
+    try {
+      photos = JSON.parse(dataEl.textContent || '[]');
+    } catch {
+      return;
+    }
+
+    const BATCH_SIZE = 24;
+    let visibleCount = Math.min(BATCH_SIZE, photos.length);
+    let currentLightboxIndex = 0;
+
+    const loadMoreWrap = document.getElementById('album-load-more-wrap');
+    const loadMoreBtn = document.getElementById('album-load-more');
+    const remainingEl = document.getElementById('album-remaining');
+
+    const lightbox = document.getElementById('gallery-lightbox');
+    const lightboxImg = document.getElementById('lightbox-img') as HTMLImageElement | null;
+    const lightboxSpinner = document.getElementById('lightbox-spinner');
+    const lightboxCounter = document.getElementById('lightbox-counter');
+    const lightboxCaption = document.getElementById('lightbox-caption');
+    const lightboxDownload = document.getElementById('lightbox-download') as HTMLAnchorElement | null;
+    const lightboxClose = document.getElementById('lightbox-close');
+    const lightboxPrev = document.getElementById('lightbox-prev');
+    const lightboxNext = document.getElementById('lightbox-next');
+
+    function createPhotoCard(photo: AlbumPhoto, index: number): HTMLDivElement {
+      const card = document.createElement('div');
+      card.className =
+        'gallery-card group relative aspect-[4/3] overflow-hidden rounded-lg bg-surface-subtle border border-outline';
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.dataset.photoIndex = String(index);
+      btn.setAttribute('aria-label', `Ver foto: ${photo.alt}`);
+      btn.className =
+        'gallery-open-btn w-full h-full block cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent';
+
+      const img = document.createElement('img');
+      img.src = photo.thumbUrl;
+      img.alt = photo.alt;
+      img.width = photo.width;
+      img.height = photo.height;
+      img.loading = 'lazy';
+      img.decoding = 'async';
+      img.className =
+        'w-full h-full object-cover transition-transform duration-300 ease-out group-hover:scale-105';
+
+      btn.appendChild(img);
+
+      const overlay = document.createElement('div');
+      overlay.className =
+        'pointer-events-none absolute inset-0 bg-gradient-to-t from-black/60 via-black/0 to-black/0 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity duration-200 flex items-end justify-between p-3';
+
+      const num = document.createElement('span');
+      num.className = 'font-label text-label-sm text-white/90 tabular-nums';
+      num.textContent = `#${index + 1}`;
+
+      const dlLink = document.createElement('a');
+      dlLink.href = photo.downloadUrl;
+      dlLink.setAttribute('download', '');
+      dlLink.setAttribute('aria-label', `Descargar foto: ${photo.alt}`);
+      dlLink.title = 'Descargar foto';
+      dlLink.className =
+        'pointer-events-auto inline-flex items-center justify-center w-8 h-8 rounded-full bg-surface/90 hover:bg-surface text-primary shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent';
+      dlLink.innerHTML =
+        '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" x2="12" y1="15" y2="3"></line></svg>';
+
+      overlay.append(num, dlLink);
+      card.append(btn, overlay);
+      return card;
+    }
+
+    loadMoreBtn?.addEventListener('click', () => {
+      const prevCount = visibleCount;
+      visibleCount = Math.min(visibleCount + BATCH_SIZE, photos.length);
+      const frag = document.createDocumentFragment();
+      for (let i = prevCount; i < visibleCount; i++) {
+        frag.appendChild(createPhotoCard(photos[i], i));
+      }
+      gridEl.appendChild(frag);
+
+      const remaining = photos.length - visibleCount;
+      if (loadMoreWrap && remainingEl) {
+        if (remaining > 0) {
+          remainingEl.textContent = `(+${remaining})`;
+        } else {
+          loadMoreWrap.classList.add('hidden');
+        }
+      }
+    });
+
+    function showLightboxPhoto(index: number) {
+      if (!lightboxImg || photos.length === 0) return;
+      const total = photos.length;
+      currentLightboxIndex = ((index % total) + total) % total;
+      const photo = photos[currentLightboxIndex];
+
+      if (lightboxCounter) lightboxCounter.textContent = `${currentLightboxIndex + 1} / ${total}`;
+      if (lightboxCaption) lightboxCaption.textContent = photo.caption || '';
+      if (lightboxDownload) lightboxDownload.href = photo.downloadUrl;
+
+      lightboxSpinner?.classList.remove('hidden');
+      lightboxImg.classList.add('opacity-40');
+
+      const loader = new Image();
+      loader.onload = () => {
+        if (!lightboxImg) return;
+        lightboxImg.src = photo.fullUrl;
+        lightboxImg.alt = photo.alt;
+        lightboxImg.classList.remove('opacity-40');
+        lightboxSpinner?.classList.add('hidden');
+      };
+      loader.onerror = () => {
+        if (!lightboxImg) return;
+        lightboxImg.src = photo.thumbUrl;
+        lightboxImg.alt = photo.alt;
+        lightboxImg.classList.remove('opacity-40');
+        lightboxSpinner?.classList.add('hidden');
+      };
+      loader.src = photo.fullUrl;
+    }
+
+    function openLightbox(index: number) {
+      if (!lightbox) return;
+      lightbox.classList.remove('hidden');
+      lightbox.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+      showLightboxPhoto(index);
+      lightboxClose?.focus();
+    }
+
+    function closeLightbox() {
+      if (!lightbox) return;
+      lightbox.classList.add('hidden');
+      lightbox.classList.remove('flex');
+      document.body.style.overflow = '';
+    }
+
+    gridEl.addEventListener('click', (e) => {
+      const openBtn = (e.target as HTMLElement).closest<HTMLButtonElement>('.gallery-open-btn');
+      if (!openBtn) return;
+      const idx = Number(openBtn.dataset.photoIndex ?? 0);
+      openLightbox(idx);
+    });
+
+    lightboxClose?.addEventListener('click', closeLightbox);
+    lightboxPrev?.addEventListener('click', () => showLightboxPhoto(currentLightboxIndex - 1));
+    lightboxNext?.addEventListener('click', () => showLightboxPhoto(currentLightboxIndex + 1));
+
+    lightbox?.addEventListener('click', (e) => {
+      if (e.target === lightbox) closeLightbox();
+    });
+
+    let touchStartX = 0;
+    lightbox?.addEventListener('touchstart', (e) => {
+      touchStartX = e.changedTouches[0]?.screenX ?? 0;
+    }, { passive: true });
+    lightbox?.addEventListener('touchend', (e) => {
+      const touchEndX = e.changedTouches[0]?.screenX ?? 0;
+      const diff = touchStartX - touchEndX;
+      if (Math.abs(diff) > 45) {
+        showLightboxPhoto(currentLightboxIndex + (diff > 0 ? 1 : -1));
+      }
+    }, { passive: true });
+
+    document.addEventListener('keydown', (e: KeyboardEvent) => {
+      if (!lightbox || lightbox.classList.contains('hidden')) return;
+      if (e.key === 'Escape') closeLightbox();
+      if (e.key === 'ArrowLeft') showLightboxPhoto(currentLightboxIndex - 1);
+      if (e.key === 'ArrowRight') showLightboxPhoto(currentLightboxIndex + 1);
+    });
+  });
+</script>

@@ -4,6 +4,8 @@ export interface GalleryPhoto {
   id: string;
   publicId: string;
   album: string;
+  albumSlug: string;
+  folderPath: string;
   thumbUrl: string;
   fullUrl: string;
   downloadUrl: string;
@@ -14,11 +16,26 @@ export interface GalleryPhoto {
   createdAt: string;
 }
 
+export interface GalleryAlbum {
+  slug: string;
+  title: string;
+  categoryLabel: string;
+  meta: string;
+  description: string;
+  folderPath: string;
+  coverUrl: string;
+  coverAlt: string;
+  photoCount: number;
+  photos: GalleryPhoto[];
+}
+
 export interface GalleryData {
   configured: boolean;
   cloudName: string;
   rootFolder: string;
+  uploadPreset: string;
   albums: string[];
+  albumCards: GalleryAlbum[];
   photos: GalleryPhoto[];
   error?: string;
 }
@@ -74,6 +91,32 @@ function extractAlbumName(resource: CloudinarySearchResource, rootFolder: string
   return `${formatSegment(relativeParts[0])} · ${formatSegment(relativeParts[1])}`;
 }
 
+function slugifyAlbum(name: string): string {
+  return name
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
+function getAlbumMeta(albumTitle: string, rootFolder: string, sampleFolderPath: string) {
+  const parts = albumTitle.split(' · ').map((s) => s.trim());
+  const categoryLabel = parts.length > 1 ? parts[0] : 'Eventos PJP';
+  const meta = parts.length > 1 ? parts.slice(1).join(' · ') : 'Archivo PJP';
+  const description =
+    parts.length > 1
+      ? `Postales y recuerdos de ${parts[0]} (${parts.slice(1).join(' · ')}) en la Parroquia San José Obrero.`
+      : `Recuerdos y momentos compartidos en ${albumTitle} de la PJP San José Obrero.`;
+
+  return {
+    categoryLabel,
+    meta,
+    description,
+    folderPath: sampleFolderPath || rootFolder,
+  };
+}
+
 function formatFallbackAlt(publicId: string, album: string): string {
   const filename = publicId.split('/').pop() || 'Foto';
   const cleanName = filename.replace(/[_-]+/g, ' ').trim();
@@ -91,13 +134,16 @@ export async function getGalleryData(): Promise<GalleryData> {
   const apiKey = getEnv('CLOUDINARY_API_KEY');
   const apiSecret = getEnv('CLOUDINARY_API_SECRET');
   const rootFolder = (getEnv('CLOUDINARY_FOLDER') || 'PJP').replace(/^\/+|\/+$/g, '');
+  const uploadPreset = getEnv('PUBLIC_CLOUDINARY_UPLOAD_PRESET') || getEnv('CLOUDINARY_UPLOAD_PRESET');
 
   if (!apiKey || !apiSecret) {
     return {
       configured: false,
       cloudName,
       rootFolder,
+      uploadPreset,
       albums: [],
+      albumCards: [],
       photos: [],
     };
   }
@@ -135,6 +181,8 @@ export async function getGalleryData(): Promise<GalleryData> {
 
     const photos: GalleryPhoto[] = resources.map((item) => {
       const album = extractAlbumName(item, rootFolder);
+      const albumSlug = slugifyAlbum(album) || 'general';
+      const folderPath = (item.asset_folder || item.folder || rootFolder).replace(/^\/+|\/+$/g, '');
       const customContext = item.context?.custom ?? item.context;
 
       const thumbUrl = cloudinary.url(item.public_id, {
@@ -162,6 +210,8 @@ export async function getGalleryData(): Promise<GalleryData> {
         id: item.asset_id || item.public_id,
         publicId: item.public_id,
         album,
+        albumSlug,
+        folderPath,
         thumbUrl,
         fullUrl,
         downloadUrl,
@@ -192,11 +242,36 @@ export async function getGalleryData(): Promise<GalleryData> {
       return a.localeCompare(b, 'es');
     });
 
+    const albumCards: GalleryAlbum[] = albums.map((albumTitle) => {
+      const albumPhotos = photos.filter((p) => p.album === albumTitle);
+      const firstPhoto = albumPhotos[0];
+      const { categoryLabel, meta, description, folderPath } = getAlbumMeta(
+        albumTitle,
+        rootFolder,
+        firstPhoto?.folderPath || rootFolder
+      );
+
+      return {
+        slug: firstPhoto?.albumSlug || slugifyAlbum(albumTitle),
+        title: albumTitle,
+        categoryLabel,
+        meta,
+        description,
+        folderPath,
+        coverUrl: firstPhoto?.thumbUrl || '',
+        coverAlt: firstPhoto?.alt || albumTitle,
+        photoCount: albumPhotos.length,
+        photos: albumPhotos,
+      };
+    });
+
     return {
       configured: true,
       cloudName,
       rootFolder,
+      uploadPreset,
       albums,
+      albumCards,
       photos,
     };
   } catch (err) {
@@ -205,7 +280,9 @@ export async function getGalleryData(): Promise<GalleryData> {
       configured: true,
       cloudName,
       rootFolder,
+      uploadPreset,
       albums: [],
+      albumCards: [],
       photos: [],
       error: message,
     };

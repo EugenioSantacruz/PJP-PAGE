@@ -3,559 +3,425 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import { getGalleryData } from '../lib/cloudinary';
 
 const gallery = await getGalleryData();
-const { configured, albums, photos, error } = gallery;
-
-const albumCounts = albums.reduce<Record<string, number>>((acc, album) => {
-  acc[album] = photos.filter((p) => p.album === album).length;
-  return acc;
-}, {});
-
-const INITIAL_BATCH = 24;
-const initialPhotos = photos.slice(0, INITIAL_BATCH);
-
-const serializedPhotos = photos.map((p) => ({
-  id: p.id,
-  album: p.album,
-  thumbUrl: p.thumbUrl,
-  fullUrl: p.fullUrl,
-  downloadUrl: p.downloadUrl,
-  width: p.width,
-  height: p.height,
-  alt: p.alt,
-  caption: p.caption || '',
-}));
+const { configured, cloudName, rootFolder, uploadPreset, albumCards, photos, error } = gallery;
 ---
 
 <BaseLayout
-  title="Galería — PJP San José Obrero"
-  description="Galería fotográfica de la Pastoral Juvenil Parroquial San José Obrero: Pascua Joven, encuentros, retiros y vida comunitaria."
+  title="Galería PJP — San José Obrero"
+  description="Explorá las carpetas de fotos de nuestros eventos, Pascua Joven, retiros y jornadas solidarias en cada comunidad."
   activePath="/galeria"
 >
-  <!-- Cabecera editorial -->
-  <section class="bg-surface-subtle border-b border-outline py-14 md:py-16">
+  <!-- Cabecera editorial: Galería PJP -->
+  <section class="bg-surface-subtle border-b border-outline py-14 md:py-20">
     <div class="max-w-4xl mx-auto px-6 lg:px-8 flex flex-col items-center text-center gap-4">
       <span class="inline-flex items-center px-3 py-1 rounded-full bg-secondary-container text-on-secondary-container font-label font-medium text-label-sm uppercase tracking-wider">
-        Archivo fotográfico · PJP San José Obrero
+        Archivo fotográfico · Ciudad del Este
       </span>
 
       <h1 class="font-display text-display-lg-mobile md:text-display-lg text-primary text-balance">
-        Galería de Encuentros
+        Galería PJP
       </h1>
 
       <p class="font-body text-body-lg text-on-surface-muted max-w-prose text-pretty">
-        Momentos de fe, música, servicio y alegría compartida en nuestra parroquia. Recorré las postales de la Pascua Joven y nuestras jornadas comunitarias.
+        Explorá las carpetas de fotos de nuestros eventos, Pascua Joven, retiros, misas jóvenes y jornadas solidarias en cada comunidad.
       </p>
 
-      {photos.length > 0 && (
-        <div class="pt-1 flex flex-wrap items-center justify-center gap-2 text-label-sm font-label text-on-surface-muted">
-          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface border border-outline">
+      <div class="pt-2 flex flex-wrap items-center justify-center gap-3">
+        {photos.length > 0 && (
+          <span class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-surface border border-outline font-label text-label-sm text-on-surface-muted tabular-nums">
             <span class="w-2 h-2 rounded-full bg-secondary" aria-hidden="true"></span>
-            <span>{photos.length} fotografías disponibles</span>
+            <span>{albumCards.length} carpetas · {photos.length} fotos</span>
           </span>
-          {albums.length > 0 && (
-            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface border border-outline">
-              <span>{albums.length} álbumes</span>
-            </span>
-          )}
-        </div>
-      )}
+        )}
+        <a
+          href="#subir-fotos"
+          class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded bg-primary text-on-primary font-label font-medium text-label-lg hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 transition-colors duration-150 ease-out"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="17 8 12 3 7 8"></polyline>
+            <line x1="12" x2="12" y1="3" y2="15"></line>
+          </svg>
+          <span>Subir fotos</span>
+        </a>
+      </div>
     </div>
   </section>
 
-  <!-- Contenido principal de la galería -->
-  <section class="bg-surface py-12 md:py-16 min-h-[55vh]">
-    <div class="max-w-6xl mx-auto px-6 lg:px-8 flex flex-col gap-8">
+  <!-- Sección 1: Carpetas de fotos por evento -->
+  <section class="bg-surface py-16 md:py-20 border-b border-outline">
+    <div class="max-w-6xl mx-auto px-6 lg:px-8 flex flex-col gap-10">
+      <div class="flex flex-col gap-2 max-w-xl">
+        <span class="font-label font-medium text-label-sm uppercase tracking-wider text-accent">
+          Eventos y álbumes
+        </span>
+        <h2 class="font-headline font-bold text-headline-lg-mobile md:text-headline-lg text-primary text-balance">
+          Carpetas de fotos
+        </h2>
+        <p class="font-body text-body-md text-on-surface-muted text-pretty">
+          Seleccioná una carpeta para recorrer todas sus fotografías, verlas en pantalla completa o descargarlas.
+        </p>
+      </div>
+
       {!configured ? (
         <div class="max-w-xl mx-auto text-center bg-surface-subtle border border-outline rounded-xl p-8 flex flex-col items-center gap-3">
-          <h2 class="font-headline font-bold text-headline-sm text-primary">
+          <h3 class="font-headline font-bold text-headline-sm text-primary">
             Galería en preparación
-          </h2>
+          </h3>
           <p class="font-body text-body-md text-on-surface-muted">
             Las credenciales de Cloudinary todavía no están configuradas en este entorno.
           </p>
         </div>
       ) : error ? (
         <div class="max-w-xl mx-auto text-center bg-surface-subtle border border-outline rounded-xl p-8 flex flex-col items-center gap-3">
-          <h2 class="font-headline font-bold text-headline-sm text-primary">
-            No pudimos cargar las fotos
-          </h2>
+          <h3 class="font-headline font-bold text-headline-sm text-primary">
+            No pudimos cargar las carpetas
+          </h3>
           <p class="font-body text-body-md text-on-surface-muted">
-            Ocurrió un inconveniente al consultar el archivo fotográfico. Intentá nuevamente en unos minutos.
+            Ocurrió un inconveniente al consultar Cloudinary. Intentá nuevamente en unos minutos.
           </p>
         </div>
-      ) : photos.length === 0 ? (
+      ) : albumCards.length === 0 ? (
         <div class="max-w-xl mx-auto text-center bg-surface-subtle border border-outline rounded-xl p-8 flex flex-col items-center gap-3">
-          <h2 class="font-headline font-bold text-headline-sm text-primary">
-            Aún no hay fotos en este álbum
-          </h2>
+          <h3 class="font-headline font-bold text-headline-sm text-primary">
+            Aún no hay carpetas con fotos
+          </h3>
           <p class="font-body text-body-md text-on-surface-muted">
-            Pronto vamos a estar subiendo los recuerdos de nuestros próximos encuentros.
+            Usá el formulario de abajo para crear la primera carpeta y subir recuerdos.
           </p>
         </div>
       ) : (
-        <>
-          <!-- Barra de filtros por álbum -->
-          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-outline">
-            <div
-              id="gallery-filters"
-              role="tablist"
-              aria-label="Filtrar fotos por álbum"
-              class="flex flex-wrap items-center gap-2"
+        <div id="gallery-folders-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
+          {albumCards.map((folder) => (
+            <a
+              href={`/galeria/${folder.slug}`}
+              class="group bg-surface border border-outline rounded-lg overflow-hidden flex flex-col hover:border-accent hover:shadow-md transition-[border-color,box-shadow] duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
             >
-              <button
-                type="button"
-                role="tab"
-                aria-selected="true"
-                data-album="all"
-                class="gallery-filter-btn inline-flex items-center gap-2 px-4 py-2 rounded-full font-label font-semibold text-label-lg bg-primary text-on-primary transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
-              >
-                <span>Todas</span>
-                <span class="text-label-sm opacity-85">({photos.length})</span>
-              </button>
-
-              {albums.map((album) => (
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected="false"
-                  data-album={album}
-                  class="gallery-filter-btn inline-flex items-center gap-2 px-4 py-2 rounded-full font-label font-medium text-label-lg bg-surface text-on-surface-muted border border-outline hover:border-primary hover:text-primary transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
-                >
-                  <span>{album}</span>
-                  <span class="text-label-sm opacity-75">({albumCounts[album] || 0})</span>
-                </button>
-              ))}
-            </div>
-
-            <p id="gallery-status" class="font-body text-body-sm text-on-surface-muted shrink-0">
-              Mostrando {Math.min(INITIAL_BATCH, photos.length)} de {photos.length} fotos
-            </p>
-          </div>
-
-          <!-- Grilla de fotografías -->
-          <div
-            id="gallery-grid"
-            class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4"
-          >
-            {initialPhotos.map((photo, index) => (
-              <div
-                class="gallery-card group relative aspect-[4/3] overflow-hidden rounded-lg bg-surface-subtle border border-outline"
-              >
-                <button
-                  type="button"
-                  data-photo-index={index}
-                  data-album={photo.album}
-                  aria-label={`Ver foto: ${photo.alt}`}
-                  class="gallery-open-btn w-full h-full block cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent"
-                >
+              <div class="relative aspect-[4/3] bg-surface-subtle overflow-hidden border-b border-outline">
+                {folder.coverUrl && (
                   <img
-                    src={photo.thumbUrl}
-                    alt={photo.alt}
-                    width={photo.width}
-                    height={photo.height}
-                    loading={index < 8 ? 'eager' : 'lazy'}
+                    src={folder.coverUrl}
+                    alt={folder.coverAlt}
+                    loading="lazy"
                     decoding="async"
                     class="w-full h-full object-cover transition-transform duration-300 ease-out group-hover:scale-105"
                   />
-                </button>
-                <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/60 via-black/0 to-black/0 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity duration-200 flex items-end justify-between p-3">
-                  <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-surface/90 text-primary font-label font-semibold text-label-sm">
-                    {photo.album}
-                  </span>
-                  <a
-                    href={photo.downloadUrl}
-                    download
-                    aria-label={`Descargar foto: ${photo.alt}`}
-                    title="Descargar foto"
-                    class="pointer-events-auto inline-flex items-center justify-center w-8 h-8 rounded-full bg-surface/90 hover:bg-surface text-primary shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-                  >
-                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                      <polyline points="7 10 12 15 17 10"></polyline>
-                      <line x1="12" x2="12" y1="15" y2="3"></line>
-                    </svg>
-                  </a>
-                </div>
+                )}
+                <span class="absolute top-3 right-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface/95 text-on-surface border border-outline font-label font-medium text-label-sm tabular-nums shadow-sm">
+                  <svg class="w-3.5 h-3.5 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"></path>
+                  </svg>
+                  <span>{folder.photoCount} {folder.photoCount === 1 ? 'foto' : 'fotos'}</span>
+                </span>
               </div>
-            ))}
-          </div>
 
-          <!-- Botón cargar más -->
-          <div id="gallery-load-more-wrap" class:list={['flex justify-center pt-4', photos.length <= INITIAL_BATCH && 'hidden']}>
-            <button
-              id="gallery-load-more"
-              type="button"
-              class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-md bg-surface border border-outline-strong text-primary font-label font-semibold text-label-lg hover:bg-primary-container hover:border-primary transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
-            >
-              <span>Mostrar más fotos</span>
-              <span id="gallery-remaining" class="text-label-sm font-medium text-on-surface-muted">
-                (+{Math.max(0, photos.length - INITIAL_BATCH)})
-              </span>
-            </button>
-          </div>
-        </>
+              <div class="p-5 flex-1 flex flex-col justify-between gap-4">
+                <div class="flex flex-col gap-2">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="inline-flex shrink-0 items-center px-2.5 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label font-medium text-label-sm">
+                      {folder.categoryLabel}
+                    </span>
+                    <span class="font-body text-label-sm text-on-surface-muted tabular-nums truncate">
+                      {folder.meta}
+                    </span>
+                  </div>
+                  <h3 class="font-headline font-semibold text-title-md text-primary group-hover:text-accent transition-colors">
+                    {folder.title}
+                  </h3>
+                  <p class="font-body text-body-sm text-on-surface-muted text-pretty">
+                    {folder.description}
+                  </p>
+                </div>
+
+                <span class="inline-flex items-center gap-1.5 font-label font-medium text-label-sm text-accent pt-2 border-t border-outline">
+                  <span>Abrir carpeta</span>
+                  <svg class="w-3.5 h-3.5 transition-transform duration-150 group-hover:translate-x-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M5 12h14"></path>
+                    <path d="m12 5 7 7-7 7"></path>
+                  </svg>
+                </span>
+              </div>
+            </a>
+          ))}
+        </div>
       )}
     </div>
   </section>
 
-  <!-- Lightbox Modal -->
-  <div
-    id="gallery-lightbox"
-    role="dialog"
-    aria-modal="true"
-    aria-label="Visor de fotografía"
-    class="fixed inset-0 z-50 hidden items-center justify-center bg-black/90 backdrop-blur-sm p-4 sm:p-6"
-  >
-    <div class="relative w-full max-w-5xl max-h-full flex flex-col items-center gap-3">
-      <!-- Barra superior del lightbox -->
-      <div class="w-full flex items-center justify-between text-white/90 px-1">
-        <div class="flex items-center gap-2.5">
-          <span id="lightbox-album" class="inline-flex items-center px-3 py-1 rounded-full bg-white/15 text-white font-label font-semibold text-label-sm">
-            Álbum
-          </span>
-          <span id="lightbox-counter" class="font-label text-label-lg text-white/80">
-            1 / 1
-          </span>
+  <!-- Sección 2: Subir fotos a una carpeta -->
+  <section id="subir-fotos" class="bg-surface-subtle py-16 md:py-20">
+    <div class="max-w-3xl mx-auto px-6 lg:px-8 flex flex-col gap-8">
+      <div class="flex flex-col gap-2 text-center items-center">
+        <span class="inline-flex items-center px-3 py-1 rounded-full bg-secondary-container text-on-secondary-container font-label font-medium text-label-sm uppercase tracking-wider">
+          Colaboración parroquial
+        </span>
+        <h2 class="font-headline font-bold text-headline-lg-mobile md:text-headline-lg text-primary text-balance">
+          Subir fotos a la galería
+        </h2>
+        <p class="font-body text-body-md text-on-surface-muted max-w-prose text-pretty">
+          Elegí una carpeta de evento existente o creá una nueva para compartir los recuerdos de tu comunidad directamente en Cloudinary.
+        </p>
+      </div>
+
+      <form
+        id="upload-photos-form"
+        data-cloud-name={cloudName}
+        data-root-folder={rootFolder}
+        data-upload-preset={uploadPreset}
+        class="bg-surface border border-outline rounded-lg p-6 md:p-8 flex flex-col gap-6 shadow-xs"
+      >
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+          <label class="flex flex-col gap-1.5">
+            <span class="font-label font-medium text-label-lg text-on-surface">Carpeta del evento</span>
+            <select
+              id="upload-folder-select"
+              class="w-full rounded border border-outline bg-surface px-3.5 py-2.5 font-body text-body-md text-on-surface focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent"
+            >
+              {albumCards.map((folder) => (
+                <option value={folder.folderPath}>{folder.title}</option>
+              ))}
+              <option value="__new__">+ Crear nueva carpeta de evento</option>
+            </select>
+          </label>
+
+          <label class="flex flex-col gap-1.5">
+            <span class="font-label font-medium text-label-lg text-on-surface">Comunidad o fecha</span>
+            <input
+              id="upload-meta"
+              type="text"
+              placeholder="Ej. Octubre 2026 · San Miguel"
+              class="w-full rounded border border-outline bg-surface px-3.5 py-2.5 font-body text-body-md text-on-surface placeholder:text-on-surface-muted focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent"
+            />
+          </label>
         </div>
 
-        <div class="flex items-center gap-2">
-          <a
-            id="lightbox-download"
-            href="#"
-            download
-            aria-label="Descargar fotografía"
-            class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-white/15 hover:bg-white/25 text-white font-label font-medium text-label-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
-          >
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-              <polyline points="7 10 12 15 17 10"></polyline>
-              <line x1="12" x2="12" y1="15" y2="3"></line>
-            </svg>
-            <span class="hidden sm:inline">Descargar</span>
-          </a>
+        <div id="new-folder-name-wrap" class:list={['flex-col gap-1.5', albumCards.length > 0 ? 'hidden' : 'flex']}>
+          <label class="flex flex-col gap-1.5">
+            <span class="font-label font-medium text-label-lg text-on-surface">Nombre de la nueva carpeta</span>
+            <input
+              id="new-folder-name"
+              type="text"
+              placeholder="Ej. Campamento 2026"
+              class="w-full rounded border border-outline bg-surface px-3.5 py-2.5 font-body text-body-md text-on-surface placeholder:text-on-surface-muted focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent"
+            />
+          </label>
+        </div>
 
-          <button
-            id="lightbox-close"
-            type="button"
-            aria-label="Cerrar visor"
-            class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+        <!-- Selector de archivos de fotos -->
+        <div class="flex flex-col gap-1.5">
+          <span class="font-label font-medium text-label-lg text-on-surface">Seleccionar fotografías</span>
+          <label
+            for="upload-files"
+            class="border border-dashed border-outline-strong bg-surface-subtle hover:border-accent rounded-md p-6 flex flex-col items-center justify-center text-center gap-2 cursor-pointer transition-colors duration-150 ease-out"
           >
-            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M18 6 6 18"></path>
-              <path d="m6 6 12 12"></path>
+            <div class="w-10 h-10 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="17 8 12 3 7 8"></polyline>
+                <line x1="12" x2="12" y1="3" y2="15"></line>
+              </svg>
+            </div>
+            <span id="upload-file-label" class="font-label font-medium text-label-lg text-primary">
+              Elegí una o varias fotos desde tu dispositivo
+            </span>
+            <span class="font-body text-body-sm text-on-surface-muted">
+              Formatos JPG, PNG o WebP
+            </span>
+            <input id="upload-files" type="file" accept="image/*" multiple class="sr-only" />
+          </label>
+        </div>
+
+        <label class="flex flex-col gap-1.5">
+          <span class="font-label font-medium text-label-lg text-on-surface">Descripción breve de la foto</span>
+          <input
+            id="upload-caption"
+            type="text"
+            placeholder="Ej. Momento de cierre con todos los jóvenes de la capilla"
+            class="w-full rounded border border-outline bg-surface px-3.5 py-2.5 font-body text-body-md text-on-surface placeholder:text-on-surface-muted focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent"
+          />
+        </label>
+
+        {!uploadPreset && (
+          <p class="font-body text-body-sm text-on-surface-muted bg-surface-subtle border border-outline rounded px-3.5 py-2.5">
+            Para habilitar la subida directa desde la web, creá un <strong>Upload Preset (Unsigned)</strong> en Cloudinary y agregalo como <code class="font-mono text-primary">PUBLIC_CLOUDINARY_UPLOAD_PRESET</code> en tus variables de entorno.
+          </p>
+        )}
+
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-2">
+          <p id="upload-feedback" class="hidden font-body text-body-sm px-3.5 py-2 rounded"></p>
+          <button
+            id="upload-submit-btn"
+            type="submit"
+            class="sm:ml-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded bg-primary text-on-primary font-label font-medium text-label-lg hover:bg-accent disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 transition-colors duration-150 ease-out cursor-pointer"
+          >
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="17 8 12 3 7 8"></polyline>
+              <line x1="12" x2="12" y1="3" y2="15"></line>
             </svg>
+            <span id="upload-submit-label">Subir fotos</span>
           </button>
         </div>
-      </div>
 
-      <!-- Contenedor de imagen + flechas -->
-      <div class="relative w-full flex items-center justify-center min-h-[45vh] max-h-[76vh]">
-        <button
-          id="lightbox-prev"
-          type="button"
-          aria-label="Foto anterior"
-          class="absolute left-1 sm:left-3 z-10 inline-flex items-center justify-center w-11 h-11 rounded-full bg-black/50 hover:bg-black/75 text-white border border-white/15 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
-        >
-          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="m15 18-6-6 6-6"></path>
-          </svg>
-        </button>
-
-        <div id="lightbox-spinner" class="absolute inset-0 flex items-center justify-center pointer-events-none hidden">
-          <div class="w-8 h-8 rounded-full border-2 border-white/30 border-t-white animate-spin"></div>
-        </div>
-
-        <img
-          id="lightbox-img"
-          src=""
-          alt=""
-          class="max-h-[75vh] max-w-full w-auto h-auto object-contain rounded-lg shadow-2xl select-none transition-opacity duration-200"
-        />
-
-        <button
-          id="lightbox-next"
-          type="button"
-          aria-label="Foto siguiente"
-          class="absolute right-1 sm:right-3 z-10 inline-flex items-center justify-center w-11 h-11 rounded-full bg-black/50 hover:bg-black/75 text-white border border-white/15 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
-        >
-          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="m9 18 6-6-6-6"></path>
-          </svg>
-        </button>
-      </div>
-
-      <!-- Pie de foto -->
-      <p id="lightbox-caption" class="font-body text-body-sm text-white/80 text-center max-w-2xl px-2 min-h-[1.25rem]"></p>
+        <div id="upload-preview-grid" class="hidden grid-cols-3 sm:grid-cols-5 gap-2.5 pt-2 border-t border-outline"></div>
+      </form>
     </div>
-  </div>
-
-  <script id="gallery-photos-data" type="application/json" set:html={JSON.stringify(serializedPhotos)}></script>
+  </section>
 </BaseLayout>
 
 <script>
-  interface ClientPhoto {
-    id: string;
-    album: string;
-    thumbUrl: string;
-    fullUrl: string;
-    downloadUrl: string;
-    width: number;
-    height: number;
-    alt: string;
-    caption: string;
-  }
-
   document.addEventListener('astro:page-load', () => {
-    const dataEl = document.getElementById('gallery-photos-data');
-    const gridEl = document.getElementById('gallery-grid');
-    if (!dataEl || !gridEl) return;
+    const form = document.getElementById('upload-photos-form') as HTMLFormElement | null;
+    if (!form) return;
 
-    let allPhotos: ClientPhoto[] = [];
-    try {
-      allPhotos = JSON.parse(dataEl.textContent || '[]');
-    } catch {
-      return;
-    }
+    const select = document.getElementById('upload-folder-select') as HTMLSelectElement | null;
+    const newFolderWrap = document.getElementById('new-folder-name-wrap');
+    const newFolderInput = document.getElementById('new-folder-name') as HTMLInputElement | null;
+    const metaInput = document.getElementById('upload-meta') as HTMLInputElement | null;
+    const captionInput = document.getElementById('upload-caption') as HTMLInputElement | null;
+    const filesInput = document.getElementById('upload-files') as HTMLInputElement | null;
+    const fileLabel = document.getElementById('upload-file-label');
+    const feedback = document.getElementById('upload-feedback');
+    const submitBtn = document.getElementById('upload-submit-btn') as HTMLButtonElement | null;
+    const submitLabel = document.getElementById('upload-submit-label');
+    const previewGrid = document.getElementById('upload-preview-grid');
 
-    const BATCH_SIZE = 24;
-    let activeAlbum = 'all';
-    let filteredPhotos: ClientPhoto[] = allPhotos;
-    let visibleCount = Math.min(BATCH_SIZE, filteredPhotos.length);
-    let currentLightboxIndex = 0;
+    const cloudName = form.dataset.cloudName || '';
+    const rootFolder = form.dataset.rootFolder || 'PJP';
+    const uploadPreset = form.dataset.uploadPreset || '';
 
-    const filterBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('.gallery-filter-btn'));
-    const statusEl = document.getElementById('gallery-status');
-    const loadMoreWrap = document.getElementById('gallery-load-more-wrap');
-    const loadMoreBtn = document.getElementById('gallery-load-more');
-    const remainingEl = document.getElementById('gallery-remaining');
-
-    const lightbox = document.getElementById('gallery-lightbox');
-    const lightboxImg = document.getElementById('lightbox-img') as HTMLImageElement | null;
-    const lightboxSpinner = document.getElementById('lightbox-spinner');
-    const lightboxAlbum = document.getElementById('lightbox-album');
-    const lightboxCounter = document.getElementById('lightbox-counter');
-    const lightboxCaption = document.getElementById('lightbox-caption');
-    const lightboxDownload = document.getElementById('lightbox-download') as HTMLAnchorElement | null;
-    const lightboxClose = document.getElementById('lightbox-close');
-    const lightboxPrev = document.getElementById('lightbox-prev');
-    const lightboxNext = document.getElementById('lightbox-next');
-
-    function createPhotoCard(photo: ClientPhoto, index: number): HTMLDivElement {
-      const card = document.createElement('div');
-      card.className =
-        'gallery-card group relative aspect-[4/3] overflow-hidden rounded-lg bg-surface-subtle border border-outline';
-
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.dataset.photoIndex = String(index);
-      btn.dataset.album = photo.album;
-      btn.setAttribute('aria-label', `Ver foto: ${photo.alt}`);
-      btn.className =
-        'gallery-open-btn w-full h-full block cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent';
-
-      const img = document.createElement('img');
-      img.src = photo.thumbUrl;
-      img.alt = photo.alt;
-      img.width = photo.width;
-      img.height = photo.height;
-      img.loading = 'lazy';
-      img.decoding = 'async';
-      img.className =
-        'w-full h-full object-cover transition-transform duration-300 ease-out group-hover:scale-105';
-
-      btn.appendChild(img);
-
-      const overlay = document.createElement('div');
-      overlay.className =
-        'pointer-events-none absolute inset-0 bg-gradient-to-t from-black/60 via-black/0 to-black/0 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity duration-200 flex items-end justify-between p-3';
-
-      const badge = document.createElement('span');
-      badge.className =
-        'inline-flex items-center px-2.5 py-0.5 rounded-full bg-surface/90 text-primary font-label font-semibold text-label-sm';
-      badge.textContent = photo.album;
-
-      const dlLink = document.createElement('a');
-      dlLink.href = photo.downloadUrl;
-      dlLink.setAttribute('download', '');
-      dlLink.setAttribute('aria-label', `Descargar foto: ${photo.alt}`);
-      dlLink.title = 'Descargar foto';
-      dlLink.className =
-        'pointer-events-auto inline-flex items-center justify-center w-8 h-8 rounded-full bg-surface/90 hover:bg-surface text-primary shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent';
-      dlLink.innerHTML =
-        '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" x2="12" y1="15" y2="3"></line></svg>';
-
-      overlay.append(badge, dlLink);
-      card.append(btn, overlay);
-      return card;
-    }
-
-    function updateStatusAndLoadMore() {
-      const shown = Math.min(visibleCount, filteredPhotos.length);
-      if (statusEl) {
-        statusEl.textContent = `Mostrando ${shown} de ${filteredPhotos.length} fotos`;
-      }
-      const remaining = filteredPhotos.length - shown;
-      if (loadMoreWrap && remainingEl) {
-        if (remaining > 0) {
-          loadMoreWrap.classList.remove('hidden');
-          remainingEl.textContent = `(+${remaining})`;
-        } else {
-          loadMoreWrap.classList.add('hidden');
-        }
-      }
-    }
-
-    function renderGrid(replace = true) {
-      if (!gridEl) return;
-      if (replace) {
-        gridEl.innerHTML = '';
-        const slice = filteredPhotos.slice(0, visibleCount);
-        const frag = document.createDocumentFragment();
-        slice.forEach((photo, idx) => frag.appendChild(createPhotoCard(photo, idx)));
-        gridEl.appendChild(frag);
+    const toggleNewFolder = () => {
+      if (!select || !newFolderWrap) return;
+      if (select.value === '__new__') {
+        newFolderWrap.classList.remove('hidden');
+        newFolderWrap.classList.add('flex');
       } else {
-        const currentLen = gridEl.children.length;
-        const slice = filteredPhotos.slice(currentLen, visibleCount);
-        const frag = document.createDocumentFragment();
-        slice.forEach((photo, offset) => frag.appendChild(createPhotoCard(photo, currentLen + offset)));
-        gridEl.appendChild(frag);
+        newFolderWrap.classList.add('hidden');
+        newFolderWrap.classList.remove('flex');
       }
-      updateStatusAndLoadMore();
-    }
-
-    function setActiveAlbum(album: string, updateUrl = true) {
-      activeAlbum = album;
-      filteredPhotos =
-        album === 'all' ? allPhotos : allPhotos.filter((p) => p.album === album);
-      visibleCount = Math.min(BATCH_SIZE, filteredPhotos.length);
-
-      filterBtns.forEach((btn) => {
-        const isSelected = btn.dataset.album === album;
-        btn.setAttribute('aria-selected', String(isSelected));
-        if (isSelected) {
-          btn.classList.remove('bg-surface', 'text-on-surface-muted', 'border', 'border-outline', 'hover:border-primary', 'hover:text-primary', 'font-medium');
-          btn.classList.add('bg-primary', 'text-on-primary', 'font-semibold');
-        } else {
-          btn.classList.remove('bg-primary', 'text-on-primary', 'font-semibold');
-          btn.classList.add('bg-surface', 'text-on-surface-muted', 'border', 'border-outline', 'hover:border-primary', 'hover:text-primary', 'font-medium');
-        }
-      });
-
-      if (updateUrl) {
-        const url = new URL(window.location.href);
-        if (album === 'all') {
-          url.searchParams.delete('album');
-        } else {
-          url.searchParams.set('album', album);
-        }
-        window.history.replaceState({}, '', url.toString());
-      }
-
-      renderGrid(true);
-    }
-
-    filterBtns.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const album = btn.dataset.album || 'all';
-        if (album !== activeAlbum) {
-          setActiveAlbum(album, true);
-        }
-      });
-    });
-
-    loadMoreBtn?.addEventListener('click', () => {
-      visibleCount = Math.min(visibleCount + BATCH_SIZE, filteredPhotos.length);
-      renderGrid(false);
-    });
-
-    function showLightboxPhoto(index: number) {
-      if (!lightboxImg || filteredPhotos.length === 0) return;
-      const total = filteredPhotos.length;
-      currentLightboxIndex = ((index % total) + total) % total;
-      const photo = filteredPhotos[currentLightboxIndex];
-
-      if (lightboxAlbum) lightboxAlbum.textContent = photo.album;
-      if (lightboxCounter) lightboxCounter.textContent = `${currentLightboxIndex + 1} / ${total}`;
-      if (lightboxCaption) lightboxCaption.textContent = photo.caption || '';
-      if (lightboxDownload) lightboxDownload.href = photo.downloadUrl;
-
-      lightboxSpinner?.classList.remove('hidden');
-      lightboxImg.classList.add('opacity-40');
-
-      const loader = new Image();
-      loader.onload = () => {
-        if (!lightboxImg) return;
-        lightboxImg.src = photo.fullUrl;
-        lightboxImg.alt = photo.alt;
-        lightboxImg.classList.remove('opacity-40');
-        lightboxSpinner?.classList.add('hidden');
-      };
-      loader.onerror = () => {
-        if (!lightboxImg) return;
-        lightboxImg.src = photo.thumbUrl;
-        lightboxImg.alt = photo.alt;
-        lightboxImg.classList.remove('opacity-40');
-        lightboxSpinner?.classList.add('hidden');
-      };
-      loader.src = photo.fullUrl;
-    }
-
-    function openLightbox(index: number) {
-      if (!lightbox) return;
-      lightbox.classList.remove('hidden');
-      lightbox.classList.add('flex');
-      document.body.style.overflow = 'hidden';
-      showLightboxPhoto(index);
-      lightboxClose?.focus();
-    }
-
-    function closeLightbox() {
-      if (!lightbox) return;
-      lightbox.classList.add('hidden');
-      lightbox.classList.remove('flex');
-      document.body.style.overflow = '';
-    }
-
-    gridEl.addEventListener('click', (e) => {
-      const openBtn = (e.target as HTMLElement).closest<HTMLButtonElement>('.gallery-open-btn');
-      if (!openBtn) return;
-      const idx = Number(openBtn.dataset.photoIndex ?? 0);
-      openLightbox(idx);
-    });
-
-    lightboxClose?.addEventListener('click', closeLightbox);
-    lightboxPrev?.addEventListener('click', () => showLightboxPhoto(currentLightboxIndex - 1));
-    lightboxNext?.addEventListener('click', () => showLightboxPhoto(currentLightboxIndex + 1));
-
-    lightbox?.addEventListener('click', (e) => {
-      if (e.target === lightbox) closeLightbox();
-    });
-
-    let touchStartX = 0;
-    lightbox?.addEventListener('touchstart', (e) => {
-      touchStartX = e.changedTouches[0]?.screenX ?? 0;
-    }, { passive: true });
-    lightbox?.addEventListener('touchend', (e) => {
-      const touchEndX = e.changedTouches[0]?.screenX ?? 0;
-      const diff = touchStartX - touchEndX;
-      if (Math.abs(diff) > 45) {
-        showLightboxPhoto(currentLightboxIndex + (diff > 0 ? 1 : -1));
-      }
-    }, { passive: true });
-
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (!lightbox || lightbox.classList.contains('hidden')) return;
-      if (e.key === 'Escape') closeLightbox();
-      if (e.key === 'ArrowLeft') showLightboxPhoto(currentLightboxIndex - 1);
-      if (e.key === 'ArrowRight') showLightboxPhoto(currentLightboxIndex + 1);
     };
-    document.addEventListener('keydown', onKeyDown);
 
-    // Aplicar filtro inicial si viene por ?album=...
     const params = new URLSearchParams(window.location.search);
-    const initialAlbum = params.get('album');
-    if (initialAlbum && filterBtns.some((b) => b.dataset.album === initialAlbum)) {
-      setActiveAlbum(initialAlbum, false);
+    const preselectedFolder = params.get('folder');
+    if (preselectedFolder && select) {
+      const hasOption = Array.from(select.options).some((o) => o.value === preselectedFolder);
+      if (hasOption) select.value = preselectedFolder;
     }
+    toggleNewFolder();
+
+    select?.addEventListener('change', toggleNewFolder);
+
+    filesInput?.addEventListener('change', () => {
+      if (!filesInput || !fileLabel) return;
+      const count = filesInput.files?.length || 0;
+      if (count > 0) {
+        fileLabel.textContent =
+          count === 1
+            ? `1 foto seleccionada: ${filesInput.files![0].name}`
+            : `${count} fotos seleccionadas`;
+      } else {
+        fileLabel.textContent = 'Elegí una o varias fotos desde tu dispositivo';
+      }
+    });
+
+    function showFeedback(message: string, isError = false) {
+      if (!feedback) return;
+      feedback.textContent = message;
+      feedback.classList.remove('hidden', 'bg-secondary-container', 'text-on-secondary-container', 'bg-red-50', 'text-error');
+      if (isError) {
+        feedback.classList.add('bg-red-50', 'text-error');
+      } else {
+        feedback.classList.add('bg-secondary-container', 'text-on-secondary-container');
+      }
+    }
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!filesInput || !select) return;
+
+      const files = filesInput.files ? Array.from(filesInput.files) : [];
+      if (files.length === 0) {
+        showFeedback('Seleccioná al menos una fotografía antes de subir.', true);
+        return;
+      }
+
+      if (!uploadPreset) {
+        showFeedback('Falta configurar PUBLIC_CLOUDINARY_UPLOAD_PRESET para habilitar la subida.', true);
+        return;
+      }
+
+      let targetFolder = select.value;
+      if (targetFolder === '__new__') {
+        const cleanNew = (newFolderInput?.value || '')
+          .trim()
+          .replace(/^\/+|\/+$/g, '')
+          .replace(/\s+/g, ' ');
+        if (!cleanNew) {
+          showFeedback('Escribí un nombre para la nueva carpeta.', true);
+          newFolderInput?.focus();
+          return;
+        }
+        targetFolder = `${rootFolder}/${cleanNew}`;
+      }
+
+      const captionParts = [captionInput?.value.trim(), metaInput?.value.trim()].filter(Boolean);
+      const fullCaption = captionParts.join(' · ');
+
+      if (submitBtn) submitBtn.disabled = true;
+      if (previewGrid) {
+        previewGrid.innerHTML = '';
+        previewGrid.classList.remove('hidden');
+        previewGrid.classList.add('grid');
+      }
+
+      let uploadedCount = 0;
+      for (let i = 0; i < files.length; i++) {
+        const file = files[i];
+        if (submitLabel) submitLabel.textContent = `Subiendo ${i + 1} de ${files.length}...`;
+
+        const fd = new FormData();
+        fd.append('file', file);
+        fd.append('upload_preset', uploadPreset);
+        fd.append('folder', targetFolder);
+        fd.append('asset_folder', targetFolder);
+        if (fullCaption) {
+          fd.append('context', `caption=${fullCaption}|alt=${fullCaption}`);
+        }
+
+        try {
+          const res = await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/image/upload`, {
+            method: 'POST',
+            body: fd,
+          });
+          if (!res.ok) throw new Error('Upload failed');
+          const data = await res.json();
+          uploadedCount++;
+
+          if (previewGrid && data.secure_url) {
+            const thumb = document.createElement('img');
+            thumb.src = data.secure_url;
+            thumb.alt = fullCaption || file.name;
+            thumb.className = 'w-full aspect-square object-cover rounded border border-outline';
+            previewGrid.appendChild(thumb);
+          }
+        } catch {
+          // Continuar con las demás fotos si una falla
+        }
+      }
+
+      if (submitBtn) submitBtn.disabled = false;
+      if (submitLabel) submitLabel.textContent = 'Subir fotos';
+
+      if (uploadedCount === files.length) {
+        showFeedback(`¡Listo! Se subieron ${uploadedCount} ${uploadedCount === 1 ? 'foto' : 'fotos'} a "${targetFolder}".`);
+        form.reset();
+        if (fileLabel) fileLabel.textContent = 'Elegí una o varias fotos desde tu dispositivo';
+        toggleNewFolder();
+      } else if (uploadedCount > 0) {
+        showFeedback(`Se subieron ${uploadedCount} de ${files.length} fotos. Revisá las restantes.`, true);
+      } else {
+        showFeedback('No se pudo subir ninguna foto. Verificá que el Upload Preset sea Unsigned en Cloudinary.', true);
+      }
+    });
   });
 </script>

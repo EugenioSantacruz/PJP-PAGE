@@ -475,12 +475,12 @@ const curatedPreview = previewPhotos.slice(0, 6);
           </div>
 
           <div class="flex flex-wrap items-center gap-2 shrink-0">
-            {gallery.albums.map((album) => (
+            {gallery.albumCards.map((album) => (
               <a
-                href={`/galeria?album=${encodeURIComponent(album)}`}
+                href={`/galeria/${album.slug}`}
                 class="inline-flex items-center px-3.5 py-1.5 rounded-full bg-surface-subtle border border-outline font-label font-medium text-label-sm text-on-surface-muted hover:border-primary hover:text-primary transition-colors duration-150"
               >
-                {album}
+                {album.title}
               </a>
             ))}
             <a
@@ -499,7 +499,7 @@ const curatedPreview = previewPhotos.slice(0, 6);
         <div class="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4 reveal-item">
           {curatedPreview.map((photo, index) => (
             <a
-              href={`/galeria?album=${encodeURIComponent(photo.album)}`}
+              href={`/galeria/${photo.albumSlug}`}
               class:list={[
                 'group relative overflow-hidden rounded-xl border border-outline bg-surface-subtle aspect-[4/3]',
                 index === 0 && 'md:col-span-2 md:row-span-2 md:aspect-auto md:min-h-[320px]',
