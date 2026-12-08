@@ -63,7 +63,10 @@ export interface PanelGrupo {
   dia_principal: string;
   horario_detalle: string;
   lugar: string;
+  actividades_principales?: string;
   actividades_extra: string;
+  dinamica_encuentro?: string;
+  logo_url?: string;
   color_primario: string;
   color_acento: string;
   color_fondo: string;
@@ -74,6 +77,7 @@ export interface PanelGrupo {
 
 export interface BootstrapResponse {
   ok: boolean;
+  fromFallback?: boolean;
   config: PublicConfig;
   comunidades: Comunidad[];
   grupos: Grupo[];

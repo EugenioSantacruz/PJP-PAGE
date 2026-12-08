@@ -34,25 +34,32 @@ export interface PanelLoginPayload {
   password: string;
 }
 
+export interface PanelSaveData {
+  lema_bienvenida: string;
+  aviso_semana: string;
+  cta_texto: string;
+  dia_principal: string;
+  horario_detalle: string;
+  lugar: string;
+  actividades_principales: string;
+  actividades_extra: Array<{ title: string; when: string }>;
+  dinamica_encuentro: Array<{ tag: string; title: string; desc: string }>;
+  logo_url?: string;
+  color_primario: string;
+  color_acento: string;
+  color_fondo: string;
+  whatsapp_contacto?: string;
+  instagram?: string;
+}
+
 export interface PanelSavePayload {
   action: 'panel_save';
   auth_key?: string;
   entity_key: string;
   password: string;
-  data: {
-    lema_bienvenida: string;
-    aviso_semana: string;
-    cta_texto: string;
-    dia_principal: string;
-    horario_detalle: string;
-    lugar: string;
-    actividades_extra: Array<{ title: string; when: string }>;
-    color_primario: string;
-    color_acento: string;
-    color_fondo: string;
-    whatsapp_contacto?: string;
-    instagram?: string;
-  };
+  base_ultima_actualizacion?: string;
+  force?: boolean;
+  data: Partial<PanelSaveData>;
 }
 
 export interface PanelChangePasswordPayload {
@@ -121,7 +128,8 @@ export async function fetchBootstrap(): Promise<BootstrapResponse> {
     return data;
   } catch {
     return {
-      ok: true,
+      ok: false,
+      fromFallback: true,
       config: SEED_CONFIG,
       comunidades: SEED_COMUNIDADES,
       grupos: SEED_GRUPOS,

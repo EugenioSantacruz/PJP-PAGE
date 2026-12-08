@@ -151,7 +151,9 @@ const theme = GROUP_THEMES[grupo.id] || {
         <div class="lg:col-span-5 flex justify-center">
           <div id="grupo-logo-frame" class={`w-full max-w-[260px] sm:max-w-sm aspect-square rounded-lg border p-6 sm:p-10 flex items-center justify-center ${theme.surfaceSubtle} ${theme.borderAccent}`}>
             <img
+              id="grupo-logo-img"
               src={grupo.logo_url}
+              data-fallback-logo={grupo.logo_url}
               alt={`Logo oficial de ${grupo.nombre}`}
               class="w-full h-full object-contain"
             />
@@ -282,9 +284,12 @@ const theme = GROUP_THEMES[grupo.id] || {
       day?: string;
       time?: string;
       location?: string;
+      mainActivities?: string;
+      logoUrl?: string;
       instagram?: string;
       whatsapp?: string;
       extraSchedules?: Array<{ title: string; when: string }>;
+      timelineMoments?: Array<{ tag: string; title: string; desc: string }>;
       colors?: { primary?: string; accent?: string; surface?: string };
     } | null = null;
 
@@ -295,6 +300,14 @@ const theme = GROUP_THEMES[grupo.id] || {
       } catch {
         extra = [];
       }
+      let momentsParsed: Array<{ tag: string; title: string; desc: string }> = [];
+      try {
+        momentsParsed = sheetPanel.dinamica_encuentro
+          ? JSON.parse(sheetPanel.dinamica_encuentro)
+          : [];
+      } catch {
+        momentsParsed = [];
+      }
       ov = {
         tagline: sheetPanel.lema_bienvenida,
         announcement: sheetPanel.aviso_semana,
@@ -302,22 +315,18 @@ const theme = GROUP_THEMES[grupo.id] || {
         day: sheetPanel.dia_principal,
         time: sheetPanel.horario_detalle,
         location: sheetPanel.lugar,
+        mainActivities: sheetPanel.actividades_principales,
+        logoUrl: sheetPanel.logo_url,
         instagram: sheetPanel.instagram,
         whatsapp: sheetPanel.whatsapp_contacto,
         extraSchedules: Array.isArray(extra) ? extra : [],
+        timelineMoments: Array.isArray(momentsParsed) ? momentsParsed : [],
         colors: {
           primary: sheetPanel.color_primario,
           accent: sheetPanel.color_acento,
           surface: sheetPanel.color_fondo,
         },
       };
-    } else {
-      try {
-        const overrides = JSON.parse(localStorage.getItem('pjp_group_overrides') || '{}');
-        ov = overrides[panelKey] || null;
-      } catch {
-        ov = null;
-      }
     }
 
     if (!ov) return;
@@ -346,6 +355,30 @@ const theme = GROUP_THEMES[grupo.id] || {
       horario.textContent = [ov.day, ov.time].filter(Boolean).join(' · ');
     }
     if (ctaLabel && ov.ctaMessage) ctaLabel.textContent = ov.ctaMessage;
+    if (actividades && ov.mainActivities) actividades.textContent = ov.mainActivities;
+
+    const logoImg = document.getElementById('grupo-logo-img') as HTMLImageElement | null;
+    if (logoImg && ov.logoUrl) {
+      const fallbackLogo = logoImg.dataset.fallbackLogo || logoImg.src;
+      logoImg.onerror = () => {
+        if (logoImg.src !== fallbackLogo) logoImg.src = fallbackLogo;
+      };
+      logoImg.src = ov.logoUrl;
+    }
+
+    if (Array.isArray(ov.timelineMoments) && ov.timelineMoments.length > 0) {
+      const cards = document.querySelectorAll<HTMLElement>('[data-timeline-card]');
+      cards.forEach((card, idx) => {
+        const m = ov!.timelineMoments![idx];
+        if (!m) return;
+        const tagEl = card.querySelector<HTMLElement>('[data-timeline-tag]');
+        const tEl = card.querySelector<HTMLElement>('[data-timeline-card-title]');
+        const dEl = card.querySelector<HTMLElement>('[data-timeline-card-desc]');
+        if (tagEl && m.tag) tagEl.textContent = m.tag;
+        if (tEl && m.title) tEl.textContent = m.title;
+        if (dEl && m.desc) dEl.textContent = m.desc;
+      });
+    }
 
     if (annBox && annText && ov.announcement) {
       annText.textContent = ov.announcement;
@@ -450,8 +483,13 @@ const theme = GROUP_THEMES[grupo.id] || {
       }
 
       const footerLogo = document.getElementById('footer-logo') as HTMLImageElement | null;
-      if (footerLogo && liveGroup?.logo_url) {
-        footerLogo.src = liveGroup.logo_url;
+      const effectiveLogo = ov.logoUrl || liveGroup?.logo_url || '';
+      if (footerLogo && effectiveLogo) {
+        const fallbackFooterLogo = logoImg?.dataset.fallbackLogo || liveGroup?.logo_url || '/logos/pjp.png';
+        footerLogo.onerror = () => {
+          if (footerLogo.src !== fallbackFooterLogo) footerLogo.src = fallbackFooterLogo;
+        };
+        footerLogo.src = effectiveLogo;
         if (groupName) footerLogo.alt = `Logo ${groupName}`;
       }
 

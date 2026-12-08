@@ -1,6 +1,11 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import FormLoader from '../../components/FormLoader.astro';
+
+const cloudName =
+  import.meta.env.PUBLIC_CLOUDINARY_CLOUD_NAME || import.meta.env.CLOUDINARY_CLOUD_NAME || '';
+const uploadPreset = import.meta.env.PUBLIC_CLOUDINARY_UPLOAD_PRESET || '';
+const rootFolder = (import.meta.env.CLOUDINARY_ROOT_FOLDER || 'PJP').replace(/^\/+|\/+$/g, '');
 ---
 
 <BaseLayout
@@ -277,6 +282,25 @@ import FormLoader from '../../components/FormLoader.astro';
             </label>
           </div>
 
+          <!-- Actividades principales (Vida del grupo) -->
+          <div class="flex flex-col gap-1.5 pt-2 border-t border-outline">
+            <label class="flex flex-col gap-1.5">
+              <span class="font-label font-medium text-label-lg text-on-surface">
+                Vida del grupo · Actividades principales
+              </span>
+              <textarea
+                id="input-main-activities"
+                rows="3"
+                maxlength="400"
+                placeholder="Describí las actividades principales del grupo (formación, oración, servicio, salidas...)"
+                class="w-full rounded border border-outline bg-surface px-3.5 py-2.5 font-body text-body-md text-on-surface placeholder:text-on-surface-muted focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent resize-y"
+              ></textarea>
+            </label>
+            <span class="font-body text-body-sm text-on-surface-muted">
+              Se muestra en la tarjeta «Actividades principales» al final de la página del grupo.
+            </span>
+          </div>
+
           <!-- Actividades extra -->
           <div class="flex flex-col gap-3 pt-2 border-t border-outline">
             <div class="flex items-center justify-between gap-4">
@@ -342,6 +366,57 @@ import FormLoader from '../../components/FormLoader.astro';
             </div>
           </header>
 
+          <!-- Logo del grupo (Cloudinary + fallback local) -->
+          <div
+            id="logo-upload-box"
+            data-cloud-name={cloudName}
+            data-upload-preset={uploadPreset}
+            data-root-folder={rootFolder}
+            class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded border border-outline bg-surface-subtle"
+          >
+            <div class="flex items-center gap-3.5">
+              <div class="w-14 h-14 rounded border border-outline bg-surface p-1.5 flex items-center justify-center shrink-0">
+                <img
+                  id="logo-preview-thumb"
+                  src="/logos/rej.png"
+                  alt="Logo actual del grupo"
+                  class="w-full h-full object-contain"
+                />
+              </div>
+              <div class="flex flex-col gap-0.5">
+                <span class="font-label font-medium text-label-lg text-on-surface">
+                  Logo del grupo
+                </span>
+                <span id="logo-status-hint" class="font-body text-body-sm text-on-surface-muted">
+                  Usando logo original del grupo.
+                </span>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+              <label
+                for="input-logo-file"
+                id="upload-logo-label"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded border border-outline-strong bg-surface text-primary font-label font-medium text-label-sm hover:border-accent hover:text-accent cursor-pointer transition-colors"
+              >
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="17 8 12 3 7 8"></polyline>
+                  <line x1="12" x2="12" y1="3" y2="15"></line>
+                </svg>
+                <span id="upload-logo-btn-text">Subir nuevo logo</span>
+              </label>
+              <input id="input-logo-file" type="file" accept="image/*" class="hidden" />
+              <button
+                id="reset-logo-btn"
+                type="button"
+                class="hidden px-3 py-1.5 rounded border border-outline bg-surface text-on-surface-muted font-label font-medium text-label-sm hover:text-error hover:border-error/40 transition-colors"
+              >
+                Usar original
+              </button>
+            </div>
+          </div>
+
           <!-- Paletas rápidas -->
           <div class="flex flex-col gap-2.5">
             <span class="font-label font-medium text-label-sm uppercase tracking-wider text-on-surface-muted">
@@ -380,6 +455,32 @@ import FormLoader from '../../components/FormLoader.astro';
             </label>
           </div>
         </article>
+
+        <!-- Tarjeta 4: Cómo vivimos cada encuentro (3 tarjetas del timeline) -->
+        <article class="bg-surface border border-outline rounded-md p-6 md:p-8 flex flex-col gap-6 reveal-item">
+          <header class="flex items-start justify-between gap-4 border-b border-outline pb-4">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect width="18" height="18" x="3" y="4" rx="2" ry="2"></rect>
+                  <line x1="16" x2="16" y1="2" y2="6"></line>
+                  <line x1="8" x2="8" y1="2" y2="6"></line>
+                  <line x1="3" x2="21" y1="10" y2="10"></line>
+                </svg>
+              </div>
+              <div class="flex flex-col gap-0.5">
+                <h2 class="font-headline font-semibold text-headline-sm text-on-surface">
+                  Cómo vivimos cada encuentro
+                </h2>
+                <p class="font-body text-body-sm text-on-surface-muted">
+                  Editá las 3 tarjetas de la dinámica semanal del grupo.
+                </p>
+              </div>
+            </div>
+          </header>
+
+          <div id="timeline-moments-editor" class="flex flex-col gap-4"></div>
+        </article>
       </div>
 
       <!-- Columna derecha: Vista previa en vivo -->
@@ -407,15 +508,22 @@ import FormLoader from '../../components/FormLoader.astro';
           </div>
 
           <div id="preview-hero" class="p-6 flex flex-col gap-3 border-b border-outline transition-colors duration-150">
-            <span
-              id="preview-community-pill"
-              class="inline-flex self-start items-center px-2.5 py-0.5 rounded-full font-label font-medium text-label-sm uppercase tracking-wider"
-            >
-              Centro Parroquial
-            </span>
-            <h3 id="preview-name" class="font-headline font-bold text-headline-md">
-              Grupo REJ
-            </h3>
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex flex-col gap-2">
+                <span
+                  id="preview-community-pill"
+                  class="inline-flex self-start items-center px-2.5 py-0.5 rounded-full font-label font-medium text-label-sm uppercase tracking-wider"
+                >
+                  Centro Parroquial
+                </span>
+                <h3 id="preview-name" class="font-headline font-bold text-headline-md">
+                  Grupo REJ
+                </h3>
+              </div>
+              <div class="w-12 h-12 rounded border border-outline bg-surface/80 p-1 flex items-center justify-center shrink-0">
+                <img id="preview-logo-img" src="/logos/rej.png" alt="Logo en vista previa" class="w-full h-full object-contain" />
+              </div>
+            </div>
             <p id="preview-tagline" class="font-body text-body-sm text-on-surface-muted text-pretty"></p>
           </div>
 
@@ -477,6 +585,32 @@ import FormLoader from '../../components/FormLoader.astro';
           </div>
 
           <FormLoader id="panel-walking-loader" message="Publicando cambios del grupo..." />
+
+          <div
+            id="outbox-conflict-box"
+            class="hidden flex-col gap-2.5 rounded border border-error/40 bg-error/5 p-3.5 text-body-sm"
+            role="alert"
+          >
+            <p id="outbox-conflict-text" class="font-body text-error font-medium">
+              Otro dispositivo guardó cambios más recientes en el servidor.
+            </p>
+            <div class="flex flex-wrap gap-2">
+              <button
+                id="conflict-use-server-btn"
+                type="button"
+                class="px-3 py-1.5 rounded border border-outline-strong bg-surface text-on-surface font-label font-medium text-label-sm hover:border-accent"
+              >
+                Cargar del servidor
+              </button>
+              <button
+                id="conflict-force-local-btn"
+                type="button"
+                class="px-3 py-1.5 rounded bg-error text-on-error font-label font-medium text-label-sm hover:opacity-90"
+              >
+                Sobreescribir con mis cambios
+              </button>
+            </div>
+          </div>
 
           <div
             id="save-feedback"
@@ -636,7 +770,18 @@ import FormLoader from '../../components/FormLoader.astro';
 </BaseLayout>
 
 <script>
-  import { fetchBootstrap, postToApi, type CensoParticipante } from '../../lib/api';
+  import {
+    fetchBootstrap,
+    postToApi,
+    type CensoParticipante,
+    type PanelSaveData,
+  } from '../../lib/api';
+  import {
+    ENCUENTRO_MOMENTOS,
+    SEED_GRUPOS,
+    type EncuentroMomento,
+    type PanelGrupo,
+  } from '../../data/seed';
 
   interface ExtraSchedule {
     title: string;
@@ -655,14 +800,61 @@ import FormLoader from '../../components/FormLoader.astro';
     day: string;
     time: string;
     location: string;
+    mainActivities: string;
+    logoUrl?: string;
     instagram?: string;
     whatsapp?: string;
     extraSchedules: ExtraSchedule[];
+    timelineMoments: EncuentroMomento[];
     colors: { primary: string; accent: string; surface: string };
+    updatedAt?: string;
   }
 
-  const STORAGE_KEY = 'pjp_group_overrides';
+  interface OutboxItem {
+    opId: string;
+    entity_key: string;
+    patch: Partial<PanelSaveData>;
+    baseUpdatedAt: string;
+    createdAt: number;
+    status: 'pending' | 'syncing' | 'conflict' | 'error';
+    lastError?: string;
+  }
+
+  const OUTBOX_KEY = 'pjp_coord_outbox';
+  const LEGACY_OVERRIDES_KEY = 'pjp_group_overrides';
   const AUTH_KEY = 'pjp_authenticated_group';
+
+  const PANEL_TO_SEED_GROUP_ID: Record<string, string> = {
+    rej: 'GRP-REJ',
+    mfcj: 'GRP-MFCJ',
+    kairos: 'GRP-KAIROS',
+    adc: 'GRP-ADC',
+  };
+
+  const DEFAULT_FALLBACK_LOGOS: Record<string, string> = {
+    rej: '/logos/rej.png',
+    mfcj: '/logos/mfcj.png',
+    kairos: '/logos/kairos.png',
+    adc: '/logos/adc.png',
+    sanmiguel: '/logos/pjp.png',
+    fatima: '/logos/pjp.png',
+  };
+
+  function getFallbackLogo(panelKey: string): string {
+    return DEFAULT_FALLBACK_LOGOS[panelKey] || '/logos/pjp.png';
+  }
+
+  function getDefaultTimelineMoments(panelKey: string): EncuentroMomento[] {
+    const seedId = PANEL_TO_SEED_GROUP_ID[panelKey];
+    const base = (seedId && ENCUENTRO_MOMENTOS[seedId]) || ENCUENTRO_MOMENTOS.DEFAULT;
+    return base.map((m) => ({ ...m }));
+  }
+
+  function getDefaultMainActivities(panelKey: string): string {
+    const seedId = PANEL_TO_SEED_GROUP_ID[panelKey];
+    const g = seedId ? SEED_GRUPOS.find((x) => x.id === seedId) : undefined;
+    return g?.actividades || g?.descripcion_corta || '';
+  }
 
   const DEFAULT_GROUPS: Record<string, GroupConfig> = {
     rej: {
@@ -788,11 +980,115 @@ import FormLoader from '../../components/FormLoader.astro';
     const isPjpAdmin = session.role === 'pjp_admin' || session.entity_key === 'pjp';
     const authedGroup = session.entity_key;
 
-    let overrides: Record<string, Partial<GroupConfig>> = {};
+    // Limpiar caché completa heredada para evitar sobreescrituras con copias viejas
     try {
-      overrides = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
-    } catch {
-      overrides = {};
+      localStorage.removeItem(LEGACY_OVERRIDES_KEY);
+    } catch {}
+
+    function readOutbox(): OutboxItem[] {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(OUTBOX_KEY) || '[]');
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function writeOutbox(items: OutboxItem[]) {
+      try {
+        localStorage.setItem(OUTBOX_KEY, JSON.stringify(items));
+      } catch {}
+    }
+
+    function getOutboxItem(key: string): OutboxItem | undefined {
+      return readOutbox().find((item) => item.entity_key === key);
+    }
+
+    function upsertOutboxItem(item: OutboxItem) {
+      const items = readOutbox().filter((x) => x.entity_key !== item.entity_key);
+      items.push(item);
+      writeOutbox(items);
+    }
+
+    function removeOutboxItem(key: string) {
+      const items = readOutbox().filter((x) => x.entity_key !== key);
+      writeOutbox(items);
+    }
+
+    const serverSnapshots: Record<string, GroupConfig> = {};
+    Object.keys(DEFAULT_GROUPS).forEach((k) => {
+      serverSnapshots[k] = {
+        ...structuredClone(DEFAULT_GROUPS[k]),
+        mainActivities: getDefaultMainActivities(k),
+        timelineMoments: getDefaultTimelineMoments(k),
+      };
+    });
+
+    function applyPatchToConfig(base: GroupConfig, patch: Partial<PanelSaveData>): GroupConfig {
+      const next = structuredClone(base);
+      if (patch.lema_bienvenida !== undefined) next.tagline = patch.lema_bienvenida;
+      if (patch.aviso_semana !== undefined) next.announcement = patch.aviso_semana;
+      if (patch.cta_texto !== undefined) next.ctaMessage = patch.cta_texto;
+      if (patch.dia_principal !== undefined) next.day = patch.dia_principal;
+      if (patch.horario_detalle !== undefined) next.time = patch.horario_detalle;
+      if (patch.lugar !== undefined) next.location = patch.lugar;
+      if (patch.actividades_principales !== undefined) {
+        next.mainActivities = patch.actividades_principales;
+      }
+      if (Array.isArray(patch.actividades_extra)) {
+        next.extraSchedules = structuredClone(patch.actividades_extra);
+      }
+      if (Array.isArray(patch.dinamica_encuentro)) {
+        next.timelineMoments = structuredClone(patch.dinamica_encuentro);
+      }
+      if (patch.logo_url !== undefined) next.logoUrl = patch.logo_url;
+      if (patch.color_primario !== undefined) next.colors.primary = patch.color_primario;
+      if (patch.color_acento !== undefined) next.colors.accent = patch.color_acento;
+      if (patch.color_fondo !== undefined) next.colors.surface = patch.color_fondo;
+      if (patch.instagram !== undefined) next.instagram = patch.instagram;
+      if (patch.whatsapp_contacto !== undefined) next.whatsapp = patch.whatsapp_contacto;
+      return next;
+    }
+
+    function updateSnapshotFromPanelGrupo(pg: PanelGrupo) {
+      const base = serverSnapshots[pg.id];
+      if (!base) return;
+      let parsedExtra: ExtraSchedule[] = [];
+      try {
+        parsedExtra = pg.actividades_extra ? JSON.parse(pg.actividades_extra) : [];
+      } catch {
+        parsedExtra = [];
+      }
+      let parsedMoments: EncuentroMomento[] = [];
+      try {
+        parsedMoments = pg.dinamica_encuentro ? JSON.parse(pg.dinamica_encuentro) : [];
+      } catch {
+        parsedMoments = [];
+      }
+      serverSnapshots[pg.id] = {
+        ...base,
+        tagline: pg.lema_bienvenida || base.tagline,
+        announcement: pg.aviso_semana || '',
+        ctaMessage: pg.cta_texto || base.ctaMessage,
+        day: pg.dia_principal || base.day,
+        time: pg.horario_detalle || base.time,
+        location: pg.lugar || base.location,
+        mainActivities: pg.actividades_principales || getDefaultMainActivities(pg.id),
+        logoUrl: pg.logo_url || '',
+        instagram: pg.instagram || '',
+        whatsapp: pg.whatsapp_contacto || '',
+        extraSchedules: Array.isArray(parsedExtra) ? parsedExtra : [],
+        timelineMoments:
+          Array.isArray(parsedMoments) && parsedMoments.length > 0
+            ? parsedMoments
+            : getDefaultTimelineMoments(pg.id),
+        colors: {
+          primary: pg.color_primario || base.colors.primary,
+          accent: pg.color_acento || base.colors.accent,
+          surface: pg.color_fondo || base.colors.surface,
+        },
+        updatedAt: pg.ultima_actualizacion || '',
+      };
     }
 
     const params = new URLSearchParams(window.location.search);
@@ -806,19 +1102,13 @@ import FormLoader from '../../components/FormLoader.astro';
         : 'rej';
 
     function getGroupState(key: string): GroupConfig {
-      const base = structuredClone(DEFAULT_GROUPS[key]);
-      const ov = overrides[key];
-      if (!ov) return base;
-      return {
-        ...base,
-        ...ov,
-        colors: { ...base.colors, ...(ov.colors || {}) },
-        extraSchedules: Array.isArray(ov.extraSchedules)
-          ? ov.extraSchedules
-          : base.extraSchedules,
-      };
+      const base = structuredClone(serverSnapshots[key]);
+      const pending = getOutboxItem(key);
+      if (!pending) return base;
+      return applyPatchToConfig(base, pending.patch);
     }
 
+    const dirtyFields = new Set<keyof PanelSaveData>();
     let current = getGroupState(activeKey);
 
     const inputTagline = document.getElementById('input-tagline') as HTMLInputElement;
@@ -827,6 +1117,7 @@ import FormLoader from '../../components/FormLoader.astro';
     const inputDay = document.getElementById('input-day') as HTMLSelectElement;
     const inputTime = document.getElementById('input-time') as HTMLInputElement;
     const inputLocation = document.getElementById('input-location') as HTMLInputElement;
+    const inputMainActivities = document.getElementById('input-main-activities') as HTMLTextAreaElement;
     const inputInstagram = document.getElementById('input-instagram') as HTMLInputElement;
     const inputWhatsapp = document.getElementById('input-whatsapp') as HTMLInputElement;
     const colorPrimary = document.getElementById('color-primary') as HTMLInputElement;
@@ -837,13 +1128,35 @@ import FormLoader from '../../components/FormLoader.astro';
     const hexSurface = document.getElementById('hex-surface')!;
     const saveStatusText = document.getElementById('save-status-text')!;
     const saveFeedback = document.getElementById('save-feedback')!;
+    const conflictBox = document.getElementById('outbox-conflict-box');
+    const conflictText = document.getElementById('outbox-conflict-text');
+    const conflictUseServerBtn = document.getElementById('conflict-use-server-btn');
+    const conflictForceLocalBtn = document.getElementById('conflict-force-local-btn');
     const walkingLoader = document.getElementById('panel-walking-loader');
     const saveBtn = document.getElementById('save-changes-btn') as HTMLButtonElement;
     const resetBtn = document.getElementById('reset-group-btn') as HTMLButtonElement;
     const logoutBtn = document.getElementById('logout-btn') as HTMLButtonElement;
     const viewPublicBtn = document.getElementById('view-public-page-btn') as HTMLAnchorElement;
 
-    function markUnsaved() {
+    function updateConflictUI() {
+      if (!conflictBox) return;
+      const pending = getOutboxItem(activeKey);
+      if (pending && pending.status === 'conflict') {
+        conflictBox.classList.remove('hidden');
+        conflictBox.classList.add('flex');
+        if (conflictText) {
+          conflictText.textContent =
+            pending.lastError ||
+            'Otro dispositivo guardó cambios más recientes en el servidor.';
+        }
+      } else {
+        conflictBox.classList.add('hidden');
+        conflictBox.classList.remove('flex');
+      }
+    }
+
+    function markUnsaved(field?: keyof PanelSaveData) {
+      if (field) dirtyFields.add(field);
       saveStatusText.textContent = 'Cambios sin guardar';
       saveFeedback.classList.add('hidden');
       saveFeedback.classList.remove('flex');
@@ -892,11 +1205,14 @@ import FormLoader from '../../components/FormLoader.astro';
           const key = btn.getAttribute('data-group-key');
           if (!key || !DEFAULT_GROUPS[key]) return;
           activeKey = key;
+          dirtyFields.clear();
           current = getGroupState(activeKey);
           loadIntoForm();
           renderGroupSelector();
           renderPreview();
+          updateConflictUI();
           loadCensoList();
+          syncFromServer();
         });
       });
     }
@@ -943,7 +1259,62 @@ import FormLoader from '../../components/FormLoader.astro';
           current.extraSchedules.splice(idx, 1);
           renderExtraSchedules();
           renderPreview();
-          markUnsaved();
+          markUnsaved('actividades_extra');
+        });
+      });
+    }
+
+    function renderTimelineMomentsEditor() {
+      const container = document.getElementById('timeline-moments-editor');
+      if (!container) return;
+      container.innerHTML = current.timelineMoments
+        .slice(0, 3)
+        .map(
+          (m, idx) => `
+          <div class="rounded border border-outline bg-surface-subtle p-4 flex flex-col gap-3">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-label font-semibold text-label-sm uppercase tracking-wider text-primary">
+                Tarjeta 0${idx + 1}
+              </span>
+              <input
+                type="text"
+                maxlength="30"
+                data-moment-idx="${idx}"
+                data-moment-field="tag"
+                value="${m.tag.replace(/"/g, '&quot;')}"
+                placeholder="Etiqueta (ej. Inicio)"
+                class="moment-input w-36 rounded border border-outline bg-surface px-2.5 py-1 font-label text-label-sm text-on-surface focus:border-accent focus:outline-none"
+              />
+            </div>
+            <input
+              type="text"
+              maxlength="60"
+              data-moment-idx="${idx}"
+              data-moment-field="title"
+              value="${m.title.replace(/"/g, '&quot;')}"
+              placeholder="Título de la etapa"
+              class="moment-input w-full rounded border border-outline bg-surface px-3 py-2 font-body text-body-sm font-medium text-on-surface focus:border-accent focus:outline-none"
+            />
+            <textarea
+              rows="2"
+              maxlength="220"
+              data-moment-idx="${idx}"
+              data-moment-field="desc"
+              placeholder="Descripción breve"
+              class="moment-input w-full rounded border border-outline bg-surface px-3 py-2 font-body text-body-sm text-on-surface focus:border-accent focus:outline-none resize-y"
+            >${m.desc}</textarea>
+          </div>
+        `
+        )
+        .join('');
+
+      container.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('.moment-input').forEach((el) => {
+        el.addEventListener('input', () => {
+          const idx = Number(el.getAttribute('data-moment-idx'));
+          const field = el.getAttribute('data-moment-field') as keyof EncuentroMomento;
+          if (!current.timelineMoments[idx] || !field) return;
+          current.timelineMoments[idx][field] = el.value;
+          markUnsaved('dinamica_encuentro');
         });
       });
     }
@@ -976,7 +1347,9 @@ import FormLoader from '../../components/FormLoader.astro';
           colorAccent.value = p.accent;
           colorSurface.value = p.surface;
           renderPreview();
-          markUnsaved();
+          markUnsaved('color_primario');
+          dirtyFields.add('color_acento');
+          dirtyFields.add('color_fondo');
         });
       });
     }
@@ -988,6 +1361,7 @@ import FormLoader from '../../components/FormLoader.astro';
       inputDay.value = current.day;
       inputTime.value = current.time;
       inputLocation.value = current.location;
+      inputMainActivities.value = current.mainActivities;
       inputInstagram.value = current.instagram || '';
       inputWhatsapp.value = current.whatsapp || '';
       colorPrimary.value = current.colors.primary;
@@ -995,6 +1369,35 @@ import FormLoader from '../../components/FormLoader.astro';
       colorSurface.value = current.colors.surface;
       viewPublicBtn.href = current.publicUrl;
       renderExtraSchedules();
+      renderTimelineMomentsEditor();
+      renderLogoControls();
+    }
+
+    function renderLogoControls() {
+      const thumb = document.getElementById('logo-preview-thumb') as HTMLImageElement | null;
+      const hint = document.getElementById('logo-status-hint');
+      const resetLogoBtn = document.getElementById('reset-logo-btn');
+      const fallback = getFallbackLogo(activeKey);
+      const effectiveLogo = (current.logoUrl || '').trim() || fallback;
+
+      if (thumb) {
+        thumb.onerror = () => {
+          if (thumb.src !== fallback) thumb.src = fallback;
+        };
+        thumb.src = effectiveLogo;
+      }
+      if (hint) {
+        hint.textContent = current.logoUrl
+          ? 'Logo personalizado guardado (con respaldo local).'
+          : 'Usando logo original del grupo.';
+      }
+      if (resetLogoBtn) {
+        if (current.logoUrl) {
+          resetLogoBtn.classList.remove('hidden');
+        } else {
+          resetLogoBtn.classList.add('hidden');
+        }
+      }
     }
 
     function renderPreview() {
@@ -1021,6 +1424,15 @@ import FormLoader from '../../components/FormLoader.astro';
 
       const pName = document.getElementById('preview-name')!;
       pName.style.color = current.colors.primary;
+
+      const previewLogo = document.getElementById('preview-logo-img') as HTMLImageElement | null;
+      if (previewLogo) {
+        const fallback = getFallbackLogo(activeKey);
+        previewLogo.onerror = () => {
+          if (previewLogo.src !== fallback) previewLogo.src = fallback;
+        };
+        previewLogo.src = (current.logoUrl || '').trim() || fallback;
+      }
 
       const annBox = document.getElementById('preview-announcement-box')!;
       annBox.style.backgroundColor = current.colors.surface;
@@ -1072,6 +1484,18 @@ import FormLoader from '../../components/FormLoader.astro';
     }
 
     // Listeners de edición en tiempo real
+    const FIELD_TO_API_KEY: Record<string, keyof PanelSaveData> = {
+      tagline: 'lema_bienvenida',
+      announcement: 'aviso_semana',
+      ctaMessage: 'cta_texto',
+      day: 'dia_principal',
+      time: 'horario_detalle',
+      location: 'lugar',
+      mainActivities: 'actividades_principales',
+      instagram: 'instagram',
+      whatsapp: 'whatsapp_contacto',
+    };
+
     [
       [inputTagline, 'tagline'],
       [inputAnnouncement, 'announcement'],
@@ -1079,6 +1503,7 @@ import FormLoader from '../../components/FormLoader.astro';
       [inputDay, 'day'],
       [inputTime, 'time'],
       [inputLocation, 'location'],
+      [inputMainActivities, 'mainActivities'],
       [inputInstagram, 'instagram'],
       [inputWhatsapp, 'whatsapp'],
     ].forEach(([el, field]) => {
@@ -1087,19 +1512,19 @@ import FormLoader from '../../components/FormLoader.astro';
           el as HTMLInputElement
         ).value;
         renderPreview();
-        markUnsaved();
+        markUnsaved(FIELD_TO_API_KEY[field as string]);
       });
     });
 
     [
-      [colorPrimary, 'primary'],
-      [colorAccent, 'accent'],
-      [colorSurface, 'surface'],
-    ].forEach(([el, key]) => {
+      [colorPrimary, 'primary', 'color_primario'],
+      [colorAccent, 'accent', 'color_acento'],
+      [colorSurface, 'surface', 'color_fondo'],
+    ].forEach(([el, key, apiKey]) => {
       (el as HTMLInputElement).addEventListener('input', () => {
         current.colors[key as keyof typeof current.colors] = (el as HTMLInputElement).value;
         renderPreview();
-        markUnsaved();
+        markUnsaved(apiKey as keyof PanelSaveData);
       });
     });
 
@@ -1114,8 +1539,151 @@ import FormLoader from '../../components/FormLoader.astro';
       whenEl.value = '';
       renderExtraSchedules();
       renderPreview();
-      markUnsaved();
+      markUnsaved('actividades_extra');
     });
+
+    const logoUploadBox = document.getElementById('logo-upload-box');
+    const logoFileInput = document.getElementById('input-logo-file') as HTMLInputElement | null;
+    const uploadLogoBtnText = document.getElementById('upload-logo-btn-text');
+    const resetLogoBtn = document.getElementById('reset-logo-btn');
+
+    logoFileInput?.addEventListener('change', async () => {
+      const file = logoFileInput.files?.[0];
+      if (!file) return;
+
+      const cName = logoUploadBox?.dataset.cloudName || '';
+      const uPreset = logoUploadBox?.dataset.uploadPreset || '';
+      const rFolder = logoUploadBox?.dataset.rootFolder || 'PJP';
+
+      if (!cName || !uPreset) {
+        alert('Falta configurar Cloudinary (PUBLIC_CLOUDINARY_CLOUD_NAME / PUBLIC_CLOUDINARY_UPLOAD_PRESET).');
+        logoFileInput.value = '';
+        return;
+      }
+
+      if (uploadLogoBtnText) uploadLogoBtnText.textContent = 'Subiendo logo...';
+      logoFileInput.disabled = true;
+
+      try {
+        const fd = new FormData();
+        fd.append('file', file);
+        fd.append('upload_preset', uPreset);
+        fd.append('folder', `${rFolder}/Logos`);
+        fd.append('asset_folder', `${rFolder}/Logos`);
+
+        const res = await fetch(`https://api.cloudinary.com/v1_1/${cName}/image/upload`, {
+          method: 'POST',
+          body: fd,
+        });
+        if (!res.ok) throw new Error('No se pudo subir el logo a Cloudinary.');
+        const data = await res.json();
+        if (!data?.secure_url) throw new Error('Cloudinary no devolvió la URL de la imagen.');
+
+        current.logoUrl = String(data.secure_url);
+        renderLogoControls();
+        renderPreview();
+        markUnsaved('logo_url');
+      } catch (err) {
+        alert(err instanceof Error ? err.message : 'Error al subir el logo.');
+      } finally {
+        if (uploadLogoBtnText) uploadLogoBtnText.textContent = 'Subir nuevo logo';
+        logoFileInput.disabled = false;
+        logoFileInput.value = '';
+      }
+    });
+
+    resetLogoBtn?.addEventListener('click', () => {
+      current.logoUrl = '';
+      renderLogoControls();
+      renderPreview();
+      markUnsaved('logo_url');
+    });
+
+    function buildPatchFromDirtyFields(cfg: GroupConfig): Partial<PanelSaveData> {
+      const patch: Partial<PanelSaveData> = {};
+      if (dirtyFields.has('lema_bienvenida')) patch.lema_bienvenida = cfg.tagline;
+      if (dirtyFields.has('aviso_semana')) patch.aviso_semana = cfg.announcement;
+      if (dirtyFields.has('cta_texto')) patch.cta_texto = cfg.ctaMessage;
+      if (dirtyFields.has('dia_principal')) patch.dia_principal = cfg.day;
+      if (dirtyFields.has('horario_detalle')) patch.horario_detalle = cfg.time;
+      if (dirtyFields.has('lugar')) patch.lugar = cfg.location;
+      if (dirtyFields.has('actividades_principales')) {
+        patch.actividades_principales = cfg.mainActivities;
+      }
+      if (dirtyFields.has('actividades_extra')) patch.actividades_extra = cfg.extraSchedules;
+      if (dirtyFields.has('dinamica_encuentro')) patch.dinamica_encuentro = cfg.timelineMoments;
+      if (dirtyFields.has('logo_url')) patch.logo_url = cfg.logoUrl || '';
+      if (dirtyFields.has('color_primario')) patch.color_primario = cfg.colors.primary;
+      if (dirtyFields.has('color_acento')) patch.color_acento = cfg.colors.accent;
+      if (dirtyFields.has('color_fondo')) patch.color_fondo = cfg.colors.surface;
+      if (dirtyFields.has('instagram')) patch.instagram = cfg.instagram || '';
+      if (dirtyFields.has('whatsapp_contacto')) patch.whatsapp_contacto = cfg.whatsapp || '';
+      return patch;
+    }
+
+    async function flushOutboxForGroup(groupKey: string, force = false): Promise<boolean> {
+      const item = getOutboxItem(groupKey);
+      if (!item || Object.keys(item.patch).length === 0) return true;
+
+      item.status = 'syncing';
+      upsertOutboxItem(item);
+
+      try {
+        const res = await postToApi({
+          action: 'panel_save',
+          auth_key: session!.entity_key,
+          entity_key: groupKey,
+          password: session!.password,
+          base_ultima_actualizacion: item.baseUpdatedAt || '',
+          force,
+          data: item.patch,
+        });
+
+        if (!res.ok) {
+          if (res.code === 'CONFLICT') {
+            item.status = 'conflict';
+            item.lastError =
+              res.error || 'Otro dispositivo guardó cambios más recientes en el servidor.';
+            upsertOutboxItem(item);
+            if (groupKey === activeKey) {
+              saveStatusText.textContent = 'Conflicto de edición';
+              updateConflictUI();
+            }
+            return false;
+          }
+          throw new Error(res.error || 'No se pudieron guardar los cambios en el Sheet.');
+        }
+
+        removeOutboxItem(groupKey);
+        if (res.group) {
+          updateSnapshotFromPanelGrupo(res.group);
+        } else {
+          serverSnapshots[groupKey] = applyPatchToConfig(serverSnapshots[groupKey], item.patch);
+        }
+
+        if (groupKey === activeKey) {
+          dirtyFields.clear();
+          current = getGroupState(activeKey);
+          loadIntoForm();
+          renderPreview();
+          updateConflictUI();
+          saveStatusText.textContent = 'Sincronizado en Sheet';
+          saveFeedback.classList.remove('hidden');
+          saveFeedback.classList.add('flex');
+          const span = saveFeedback.querySelector('span');
+          if (span) span.textContent = 'Cambios guardados en Google Sheets y publicados.';
+        }
+        return true;
+      } catch (err) {
+        item.status = 'pending';
+        item.lastError = err instanceof Error ? err.message : 'Error de conexión';
+        upsertOutboxItem(item);
+        if (groupKey === activeKey) {
+          saveStatusText.textContent = 'Pendiente en cola local';
+        }
+        return false;
+      }
+    }
 
     saveBtn.addEventListener('click', async () => {
       if (saveBtn.disabled) return;
@@ -1123,6 +1691,29 @@ import FormLoader from '../../components/FormLoader.astro';
         window.location.href = `/coordinacion/login?grupo=${encodeURIComponent(activeKey)}`;
         return;
       }
+
+      const newPatch = buildPatchFromDirtyFields(current);
+      const existingPending = getOutboxItem(activeKey);
+      const mergedPatch: Partial<PanelSaveData> = {
+        ...(existingPending?.patch || {}),
+        ...newPatch,
+      };
+
+      if (Object.keys(mergedPatch).length === 0) {
+        saveStatusText.textContent = 'Sin cambios pendientes';
+        return;
+      }
+
+      const outboxEntry: OutboxItem = {
+        opId: existingPending?.opId || `${activeKey}-${Date.now()}`,
+        entity_key: activeKey,
+        patch: mergedPatch,
+        baseUpdatedAt:
+          existingPending?.baseUpdatedAt ?? serverSnapshots[activeKey]?.updatedAt ?? '',
+        createdAt: existingPending?.createdAt || Date.now(),
+        status: 'pending',
+      };
+      upsertOutboxItem(outboxEntry);
 
       saveBtn.disabled = true;
       saveFeedback.classList.add('hidden');
@@ -1135,44 +1726,15 @@ import FormLoader from '../../components/FormLoader.astro';
       }
 
       try {
-        const res = await postToApi({
-          action: 'panel_save',
-          auth_key: session!.entity_key,
-          entity_key: activeKey,
-          password: session!.password,
-          data: {
-            lema_bienvenida: current.tagline,
-            aviso_semana: current.announcement,
-            cta_texto: current.ctaMessage,
-            dia_principal: current.day,
-            horario_detalle: current.time,
-            lugar: current.location,
-            actividades_extra: current.extraSchedules,
-            color_primario: current.colors.primary,
-            color_acento: current.colors.accent,
-            color_fondo: current.colors.surface,
-            instagram: current.instagram || '',
-            whatsapp_contacto: current.whatsapp || '',
-          },
-        });
-
-        if (!res.ok) {
-          throw new Error(res.error || 'No se pudieron guardar los cambios en el Sheet.');
+        const ok = await flushOutboxForGroup(activeKey, false);
+        if (!ok) {
+          const item = getOutboxItem(activeKey);
+          if (item?.status !== 'conflict') {
+            alert(
+              'Sin conexión: tus cambios quedaron guardados en la cola local y se enviarán al recuperar señal.'
+            );
+          }
         }
-
-        overrides[activeKey] = current;
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(overrides));
-        } catch {}
-
-        saveStatusText.textContent = 'Sincronizado en Sheet';
-        saveFeedback.classList.remove('hidden');
-        saveFeedback.classList.add('flex');
-        const span = saveFeedback.querySelector('span');
-        if (span) span.textContent = 'Cambios guardados en Google Sheets y publicados.';
-      } catch (err) {
-        saveStatusText.textContent = 'Error al guardar';
-        alert(err instanceof Error ? err.message : 'Error al guardar en Google Sheets.');
       } finally {
         if (walkingLoader) {
           walkingLoader.classList.add('hidden');
@@ -1182,15 +1744,43 @@ import FormLoader from '../../components/FormLoader.astro';
       }
     });
 
-    resetBtn.addEventListener('click', () => {
-      delete overrides[activeKey];
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(overrides));
-      } catch {}
+    resetBtn.addEventListener('click', async () => {
+      removeOutboxItem(activeKey);
+      dirtyFields.clear();
+      await syncFromServer();
       current = getGroupState(activeKey);
       loadIntoForm();
       renderPreview();
-      saveStatusText.textContent = 'Restablecido';
+      updateConflictUI();
+      saveStatusText.textContent = 'Sincronizado del servidor';
+    });
+
+    conflictUseServerBtn?.addEventListener('click', async () => {
+      removeOutboxItem(activeKey);
+      dirtyFields.clear();
+      await syncFromServer();
+      current = getGroupState(activeKey);
+      loadIntoForm();
+      renderPreview();
+      updateConflictUI();
+      saveStatusText.textContent = 'Versión del servidor cargada';
+    });
+
+    conflictForceLocalBtn?.addEventListener('click', async () => {
+      saveBtn.disabled = true;
+      if (walkingLoader) {
+        walkingLoader.classList.remove('hidden');
+        walkingLoader.classList.add('flex');
+      }
+      try {
+        await flushOutboxForGroup(activeKey, true);
+      } finally {
+        if (walkingLoader) {
+          walkingLoader.classList.add('hidden');
+          walkingLoader.classList.remove('flex');
+        }
+        saveBtn.disabled = false;
+      }
     });
 
     logoutBtn.addEventListener('click', () => {
@@ -1201,42 +1791,53 @@ import FormLoader from '../../components/FormLoader.astro';
       window.location.href = '/coordinacion/login';
     });
 
+    async function syncFromServer() {
+      const liveData = await fetchBootstrap();
+      if (liveData.fromFallback) {
+        const pending = getOutboxItem(activeKey);
+        saveStatusText.textContent = pending
+          ? 'Sin conexión · Cambios en cola'
+          : 'Sin conexión (datos base)';
+        return;
+      }
+      if (Array.isArray(liveData?.panel_grupos)) {
+        liveData.panel_grupos.forEach((pg) => {
+          if (!DEFAULT_GROUPS[pg.id]) return;
+          updateSnapshotFromPanelGrupo(pg);
+        });
+      }
+      if (dirtyFields.size === 0) {
+        current = getGroupState(activeKey);
+        loadIntoForm();
+        renderPreview();
+      }
+      const pending = getOutboxItem(activeKey);
+      if (pending) {
+        saveStatusText.textContent =
+          pending.status === 'conflict' ? 'Conflicto de edición' : 'Cambios pendientes en cola';
+      } else if (dirtyFields.size === 0) {
+        saveStatusText.textContent = 'Sincronizado';
+      }
+      updateConflictUI();
+    }
+
+    window.addEventListener('online', async () => {
+      const pendingItems = readOutbox().filter((x) => x.status === 'pending');
+      for (const item of pendingItems) {
+        await flushOutboxForGroup(item.entity_key, false);
+      }
+    });
+
     renderGroupSelector();
     renderPalettes();
     loadIntoForm();
     renderPreview();
+    updateConflictUI();
 
-    // Hidratar valores actuales desde Google Sheets (?action=bootstrap)
-    const liveData = await fetchBootstrap();
-    if (Array.isArray(liveData?.panel_grupos)) {
-      liveData.panel_grupos.forEach((pg) => {
-        if (!DEFAULT_GROUPS[pg.id]) return;
-        let parsedExtra: ExtraSchedule[] = [];
-        try {
-          parsedExtra = pg.actividades_extra ? JSON.parse(pg.actividades_extra) : [];
-        } catch {
-          parsedExtra = [];
-        }
-        overrides[pg.id] = {
-          tagline: pg.lema_bienvenida || DEFAULT_GROUPS[pg.id].tagline,
-          announcement: pg.aviso_semana || '',
-          ctaMessage: pg.cta_texto || DEFAULT_GROUPS[pg.id].ctaMessage,
-          day: pg.dia_principal || DEFAULT_GROUPS[pg.id].day,
-          time: pg.horario_detalle || DEFAULT_GROUPS[pg.id].time,
-          location: pg.lugar || DEFAULT_GROUPS[pg.id].location,
-          instagram: pg.instagram || '',
-          whatsapp: pg.whatsapp_contacto || '',
-          extraSchedules: Array.isArray(parsedExtra) ? parsedExtra : [],
-          colors: {
-            primary: pg.color_primario || DEFAULT_GROUPS[pg.id].colors.primary,
-            accent: pg.color_acento || DEFAULT_GROUPS[pg.id].colors.accent,
-            surface: pg.color_fondo || DEFAULT_GROUPS[pg.id].colors.surface,
-          },
-        };
-      });
-      current = getGroupState(activeKey);
-      loadIntoForm();
-      renderPreview();
+    await syncFromServer();
+    const initialPending = getOutboxItem(activeKey);
+    if (initialPending && initialPending.status === 'pending' && navigator.onLine) {
+      await flushOutboxForGroup(activeKey, false);
     }
 
     // ==================== Lista Privada de Participantes del Censo ====================

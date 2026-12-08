@@ -434,30 +434,84 @@ function handlePanelSavePost_(payload) {
       return { ok: false, code: 'NOT_FOUND', error: 'Grupo no encontrado en el Sheet.' };
     }
 
-    var rawIg = String(data.instagram || '').trim()
-      .replace(/^https?:\/\/(www\.)?instagram\.com\//i, '')
-      .replace(/\/.*$/, '')
-      .replace(/^@+/, '');
-    var normalizedIg = rawIg ? '@' + rawIg : '';
-    var normalizedWa = normalizeWhatsapp_(String(data.whatsapp_contacto || '').trim());
+    var baseUpdatedAt = String(payload.base_ultima_actualizacion || '').trim();
+    var forceSave = Boolean(payload.force);
+    var updatedAtColIdx = headers.indexOf('ultima_actualizacion');
+    if (baseUpdatedAt && !forceSave && updatedAtColIdx !== -1) {
+      var currentServerUpdatedAt = String(
+        sheet.getRange(targetRowNum, updatedAtColIdx + 1).getValue() || ''
+      ).trim();
+      if (currentServerUpdatedAt && currentServerUpdatedAt !== baseUpdatedAt) {
+        return {
+          ok: false,
+          code: 'CONFLICT',
+          error: 'Otro dispositivo guardó cambios más recientes (' + currentServerUpdatedAt + ').'
+        };
+      }
+    }
+
+    var hasProp = function (obj, key) {
+      return Object.prototype.hasOwnProperty.call(obj, key);
+    };
 
     var updates = {
-      lema_bienvenida: String(data.lema_bienvenida || '').trim().slice(0, 140),
-      aviso_semana: String(data.aviso_semana || '').trim().slice(0, 300),
-      cta_texto: String(data.cta_texto || '').trim().slice(0, 100),
-      dia_principal: String(data.dia_principal || '').trim(),
-      horario_detalle: String(data.horario_detalle || '').trim().slice(0, 80),
-      lugar: String(data.lugar || '').trim().slice(0, 120),
-      actividades_extra: typeof data.actividades_extra === 'string'
-        ? data.actividades_extra
-        : JSON.stringify(Array.isArray(data.actividades_extra) ? data.actividades_extra : []),
-      color_primario: String(data.color_primario || '').trim().slice(0, 20),
-      color_acento: String(data.color_acento || '').trim().slice(0, 20),
-      color_fondo: String(data.color_fondo || '').trim().slice(0, 20),
-      whatsapp_contacto: normalizedWa,
-      instagram: normalizedIg,
       ultima_actualizacion: Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd HH:mm')
     };
+
+    if (hasProp(data, 'lema_bienvenida')) {
+      updates.lema_bienvenida = String(data.lema_bienvenida || '').trim().slice(0, 140);
+    }
+    if (hasProp(data, 'aviso_semana')) {
+      updates.aviso_semana = String(data.aviso_semana || '').trim().slice(0, 300);
+    }
+    if (hasProp(data, 'cta_texto')) {
+      updates.cta_texto = String(data.cta_texto || '').trim().slice(0, 100);
+    }
+    if (hasProp(data, 'dia_principal')) {
+      updates.dia_principal = String(data.dia_principal || '').trim();
+    }
+    if (hasProp(data, 'horario_detalle')) {
+      updates.horario_detalle = String(data.horario_detalle || '').trim().slice(0, 80);
+    }
+    if (hasProp(data, 'lugar')) {
+      updates.lugar = String(data.lugar || '').trim().slice(0, 120);
+    }
+    if (hasProp(data, 'actividades_principales')) {
+      updates.actividades_principales = String(data.actividades_principales || '').trim().slice(0, 500);
+    }
+    if (hasProp(data, 'actividades_extra')) {
+      updates.actividades_extra = typeof data.actividades_extra === 'string'
+        ? data.actividades_extra
+        : JSON.stringify(Array.isArray(data.actividades_extra) ? data.actividades_extra : []);
+    }
+    if (hasProp(data, 'dinamica_encuentro')) {
+      updates.dinamica_encuentro = typeof data.dinamica_encuentro === 'string'
+        ? data.dinamica_encuentro
+        : JSON.stringify(Array.isArray(data.dinamica_encuentro) ? data.dinamica_encuentro : []);
+    }
+    if (hasProp(data, 'logo_url')) {
+      var rawLogo = String(data.logo_url || '').trim().slice(0, 500);
+      updates.logo_url = /^(https?:\/\/|\/logos\/)/i.test(rawLogo) ? rawLogo : '';
+    }
+    if (hasProp(data, 'color_primario')) {
+      updates.color_primario = String(data.color_primario || '').trim().slice(0, 20);
+    }
+    if (hasProp(data, 'color_acento')) {
+      updates.color_acento = String(data.color_acento || '').trim().slice(0, 20);
+    }
+    if (hasProp(data, 'color_fondo')) {
+      updates.color_fondo = String(data.color_fondo || '').trim().slice(0, 20);
+    }
+    if (hasProp(data, 'whatsapp_contacto')) {
+      updates.whatsapp_contacto = normalizeWhatsapp_(String(data.whatsapp_contacto || '').trim());
+    }
+    if (hasProp(data, 'instagram')) {
+      var rawIg = String(data.instagram || '').trim()
+        .replace(/^https?:\/\/(www\.)?instagram\.com\//i, '')
+        .replace(/\/.*$/, '')
+        .replace(/^@+/, '');
+      updates.instagram = rawIg ? '@' + rawIg : '';
+    }
 
     var colKeys = Object.keys(updates);
     for (var i = 0; i < colKeys.length; i++) {
@@ -883,30 +937,84 @@ function handlePanelSavePost_(payload) {
       return { ok: false, code: 'NOT_FOUND', error: 'Grupo no encontrado en el Sheet.' };
     }
 
-    var rawIg = String(data.instagram || '').trim()
-      .replace(/^https?:\/\/(www\.)?instagram\.com\//i, '')
-      .replace(/\/.*$/, '')
-      .replace(/^@+/, '');
-    var normalizedIg = rawIg ? '@' + rawIg : '';
-    var normalizedWa = normalizeWhatsapp_(String(data.whatsapp_contacto || '').trim());
+    var baseUpdatedAt = String(payload.base_ultima_actualizacion || '').trim();
+    var forceSave = Boolean(payload.force);
+    var updatedAtColIdx = headers.indexOf('ultima_actualizacion');
+    if (baseUpdatedAt && !forceSave && updatedAtColIdx !== -1) {
+      var currentServerUpdatedAt = String(
+        sheet.getRange(targetRowNum, updatedAtColIdx + 1).getValue() || ''
+      ).trim();
+      if (currentServerUpdatedAt && currentServerUpdatedAt !== baseUpdatedAt) {
+        return {
+          ok: false,
+          code: 'CONFLICT',
+          error: 'Otro dispositivo guardó cambios más recientes (' + currentServerUpdatedAt + ').'
+        };
+      }
+    }
+
+    var hasProp = function (obj, key) {
+      return Object.prototype.hasOwnProperty.call(obj, key);
+    };
 
     var updates = {
-      lema_bienvenida: String(data.lema_bienvenida || '').trim().slice(0, 140),
-      aviso_semana: String(data.aviso_semana || '').trim().slice(0, 300),
-      cta_texto: String(data.cta_texto || '').trim().slice(0, 100),
-      dia_principal: String(data.dia_principal || '').trim(),
-      horario_detalle: String(data.horario_detalle || '').trim().slice(0, 80),
-      lugar: String(data.lugar || '').trim().slice(0, 120),
-      actividades_extra: typeof data.actividades_extra === 'string'
-        ? data.actividades_extra
-        : JSON.stringify(Array.isArray(data.actividades_extra) ? data.actividades_extra : []),
-      color_primario: String(data.color_primario || '').trim().slice(0, 20),
-      color_acento: String(data.color_acento || '').trim().slice(0, 20),
-      color_fondo: String(data.color_fondo || '').trim().slice(0, 20),
-      whatsapp_contacto: normalizedWa,
-      instagram: normalizedIg,
       ultima_actualizacion: Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd HH:mm')
     };
+
+    if (hasProp(data, 'lema_bienvenida')) {
+      updates.lema_bienvenida = String(data.lema_bienvenida || '').trim().slice(0, 140);
+    }
+    if (hasProp(data, 'aviso_semana')) {
+      updates.aviso_semana = String(data.aviso_semana || '').trim().slice(0, 300);
+    }
+    if (hasProp(data, 'cta_texto')) {
+      updates.cta_texto = String(data.cta_texto || '').trim().slice(0, 100);
+    }
+    if (hasProp(data, 'dia_principal')) {
+      updates.dia_principal = String(data.dia_principal || '').trim();
+    }
+    if (hasProp(data, 'horario_detalle')) {
+      updates.horario_detalle = String(data.horario_detalle || '').trim().slice(0, 80);
+    }
+    if (hasProp(data, 'lugar')) {
+      updates.lugar = String(data.lugar || '').trim().slice(0, 120);
+    }
+    if (hasProp(data, 'actividades_principales')) {
+      updates.actividades_principales = String(data.actividades_principales || '').trim().slice(0, 500);
+    }
+    if (hasProp(data, 'actividades_extra')) {
+      updates.actividades_extra = typeof data.actividades_extra === 'string'
+        ? data.actividades_extra
+        : JSON.stringify(Array.isArray(data.actividades_extra) ? data.actividades_extra : []);
+    }
+    if (hasProp(data, 'dinamica_encuentro')) {
+      updates.dinamica_encuentro = typeof data.dinamica_encuentro === 'string'
+        ? data.dinamica_encuentro
+        : JSON.stringify(Array.isArray(data.dinamica_encuentro) ? data.dinamica_encuentro : []);
+    }
+    if (hasProp(data, 'logo_url')) {
+      var rawLogo = String(data.logo_url || '').trim().slice(0, 500);
+      updates.logo_url = /^(https?:\/\/|\/logos\/)/i.test(rawLogo) ? rawLogo : '';
+    }
+    if (hasProp(data, 'color_primario')) {
+      updates.color_primario = String(data.color_primario || '').trim().slice(0, 20);
+    }
+    if (hasProp(data, 'color_acento')) {
+      updates.color_acento = String(data.color_acento || '').trim().slice(0, 20);
+    }
+    if (hasProp(data, 'color_fondo')) {
+      updates.color_fondo = String(data.color_fondo || '').trim().slice(0, 20);
+    }
+    if (hasProp(data, 'whatsapp_contacto')) {
+      updates.whatsapp_contacto = normalizeWhatsapp_(String(data.whatsapp_contacto || '').trim());
+    }
+    if (hasProp(data, 'instagram')) {
+      var rawIg = String(data.instagram || '').trim()
+        .replace(/^https?:\/\/(www\.)?instagram\.com\//i, '')
+        .replace(/\/.*$/, '')
+        .replace(/^@+/, '');
+      updates.instagram = rawIg ? '@' + rawIg : '';
+    }
 
     var colKeys = Object.keys(updates);
     for (var i = 0; i < colKeys.length; i++) {

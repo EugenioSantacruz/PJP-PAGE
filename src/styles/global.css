@@ -135,8 +135,20 @@
 
 /* Forzar modo claro en navegadores móviles (evita Auto Dark Mode) */
 :root,
-html {
+html,
+body,
+input,
+select,
+textarea,
+button {
   color-scheme: light only;
+  forced-color-adjust: none;
+}
+
+html,
+body {
+  background-color: #FFFFFF;
+  color: #1A2421;
 }
 
 /* Navegación moderna: View Transitions + Barra de progreso superior */
