@@ -271,76 +271,156 @@ const moments = ENCUENTRO_MOMENTOS[comunidad.id] || ENCUENTRO_MOMENTOS.DEFAULT;
     const panelKey = COM_TO_PANEL_KEY[comId];
     if (!panelKey) return;
 
+    type ComunidadOverridePayload = {
+      tagline?: string;
+      announcement?: string;
+      ctaMessage?: string;
+      day?: string;
+      time?: string;
+      location?: string;
+      instagram?: string;
+      whatsapp?: string;
+      timelineMoments?: Array<{ tag: string; title: string; desc: string }>;
+      colors?: { primary?: string; accent?: string; surface?: string };
+    };
+
+    const applyComunidadOverrides = (ov: ComunidadOverridePayload) => {
+      const historia = document.getElementById('comunidad-historia');
+      const horario = document.getElementById('comunidad-dia-horario');
+      const lugar = document.getElementById('comunidad-lugar');
+      const annBox = document.getElementById('comunidad-weekly-announcement');
+      const annLabel = document.getElementById('comunidad-announcement-label');
+      const annText = document.getElementById('comunidad-announcement-text');
+      const ctaBtn = document.getElementById('comunidad-cta-btn');
+      const ctaLabel = document.getElementById('comunidad-cta-label');
+      const heroEl = document.getElementById('comunidad-hero-section');
+      const igBtn = document.getElementById('comunidad-ig-btn') as HTMLAnchorElement | null;
+      const waBtn = document.getElementById('comunidad-wa-btn') as HTMLAnchorElement | null;
+
+      if (historia && ov.tagline) historia.textContent = ov.tagline;
+      if (lugar && ov.location) lugar.textContent = ov.location;
+      if (horario && (ov.day || ov.time)) {
+        horario.textContent = [ov.day, ov.time].filter(Boolean).join(' · ');
+      }
+      if (ctaLabel && ov.ctaMessage) ctaLabel.textContent = ov.ctaMessage;
+
+      if (annBox && annText) {
+        if (ov.announcement && ov.announcement.trim()) {
+          annText.textContent = ov.announcement;
+          annBox.classList.remove('hidden');
+          annBox.classList.add('flex');
+        } else {
+          annText.textContent = '';
+          annBox.classList.add('hidden');
+          annBox.classList.remove('flex');
+        }
+      }
+
+      if (Array.isArray(ov.timelineMoments) && ov.timelineMoments.length > 0) {
+        const cards = document.querySelectorAll<HTMLElement>('[data-timeline-card]');
+        cards.forEach((card, idx) => {
+          const m = ov.timelineMoments![idx];
+          if (!m) return;
+          const tagEl = card.querySelector<HTMLElement>('[data-timeline-tag]');
+          const tEl = card.querySelector<HTMLElement>('[data-timeline-card-title]');
+          const dEl = card.querySelector<HTMLElement>('[data-timeline-card-desc]');
+          if (tagEl && m.tag) tagEl.textContent = m.tag;
+          if (tEl && m.title) tEl.textContent = m.title;
+          if (dEl && m.desc) dEl.textContent = m.desc;
+        });
+      }
+
+      if (heroEl && ov.colors?.surface) heroEl.style.backgroundColor = ov.colors.surface;
+      if (ctaBtn && ov.colors?.primary) ctaBtn.style.backgroundColor = ov.colors.primary;
+      if (annLabel && ov.colors?.accent) annLabel.style.color = ov.colors.accent;
+      if (annBox && ov.colors?.accent) annBox.style.borderColor = `${ov.colors.accent}44`;
+
+      const timelineTitle = document.querySelector<HTMLElement>('[data-timeline-title]');
+      const timelineSubtitle = document.querySelector<HTMLElement>('[data-timeline-subtitle]');
+      if (timelineTitle && ov.colors?.primary) timelineTitle.style.color = ov.colors.primary;
+      if (timelineSubtitle && ov.colors?.accent) timelineSubtitle.style.color = ov.colors.accent;
+      document.querySelectorAll<HTMLElement>('[data-timeline-badge]').forEach((badge) => {
+        if (ov.colors?.primary) {
+          badge.style.backgroundColor = `${ov.colors.primary}1A`;
+          badge.style.color = ov.colors.primary;
+        }
+      });
+      document.querySelectorAll<HTMLElement>('[data-timeline-tag]').forEach((tag) => {
+        if (ov.colors?.accent) tag.style.color = ov.colors.accent;
+      });
+      document.querySelectorAll<HTMLElement>('[data-timeline-card]').forEach((card) => {
+        if (ov.colors?.accent) card.style.borderColor = `${ov.colors.accent}33`;
+      });
+
+      if (igBtn) {
+        const handle = (ov.instagram || '').trim().replace(/^https?:\/\/(www\.)?instagram\.com\//i, '').replace(/\/.*$/, '').replace(/^@+/, '');
+        if (handle) {
+          igBtn.href = `https://www.instagram.com/${handle}/`;
+          const span = igBtn.querySelector('span');
+          if (span) span.textContent = `@${handle}`;
+          igBtn.classList.remove('hidden');
+        } else {
+          igBtn.classList.add('hidden');
+        }
+      }
+
+      if (waBtn) {
+        let digits = (ov.whatsapp || '').replace(/\D/g, '');
+        if (digits.startsWith('0')) digits = '595' + digits.slice(1);
+        if (digits.length >= 9) {
+          waBtn.href = `https://wa.me/${digits}`;
+          const span = waBtn.querySelector('span');
+          if (span) span.textContent = 'Contacto';
+          waBtn.classList.remove('hidden');
+        } else {
+          waBtn.classList.add('hidden');
+        }
+      }
+    };
+
     const data = await fetchBootstrap();
     const pg = data?.panel_grupos?.find((p) => p.id === panelKey);
-    if (!pg) return;
-
-    const historia = document.getElementById('comunidad-historia');
-    const horario = document.getElementById('comunidad-dia-horario');
-    const lugar = document.getElementById('comunidad-lugar');
-    const annBox = document.getElementById('comunidad-weekly-announcement');
-    const annLabel = document.getElementById('comunidad-announcement-label');
-    const annText = document.getElementById('comunidad-announcement-text');
-    const ctaBtn = document.getElementById('comunidad-cta-btn');
-    const ctaLabel = document.getElementById('comunidad-cta-label');
-    const heroEl = document.getElementById('comunidad-hero-section');
-    const igBtn = document.getElementById('comunidad-ig-btn') as HTMLAnchorElement | null;
-    const waBtn = document.getElementById('comunidad-wa-btn') as HTMLAnchorElement | null;
-
-    if (historia && pg.lema_bienvenida) historia.textContent = pg.lema_bienvenida;
-    if (lugar && pg.lugar) lugar.textContent = pg.lugar;
-    if (horario && (pg.dia_principal || pg.horario_detalle)) {
-      horario.textContent = [pg.dia_principal, pg.horario_detalle].filter(Boolean).join(' · ');
-    }
-    if (ctaLabel && pg.cta_texto) ctaLabel.textContent = pg.cta_texto;
-
-    if (annBox && annText && pg.aviso_semana) {
-      annText.textContent = pg.aviso_semana;
-      annBox.classList.remove('hidden');
-      annBox.classList.add('flex');
+    if (pg) {
+      let momentsParsed: Array<{ tag: string; title: string; desc: string }> = [];
+      try {
+        momentsParsed = pg.dinamica_encuentro ? JSON.parse(pg.dinamica_encuentro) : [];
+      } catch {
+        momentsParsed = [];
+      }
+      applyComunidadOverrides({
+        tagline: pg.lema_bienvenida,
+        announcement: pg.aviso_semana,
+        ctaMessage: pg.cta_texto,
+        day: pg.dia_principal,
+        time: pg.horario_detalle,
+        location: pg.lugar,
+        instagram: pg.instagram,
+        whatsapp: pg.whatsapp_contacto,
+        timelineMoments: Array.isArray(momentsParsed) ? momentsParsed : [],
+        colors: {
+          primary: pg.color_primario,
+          accent: pg.color_acento,
+          surface: pg.color_fondo,
+        },
+      });
     }
 
-    if (heroEl && pg.color_fondo) heroEl.style.backgroundColor = pg.color_fondo;
-    if (ctaBtn && pg.color_primario) ctaBtn.style.backgroundColor = pg.color_primario;
-    if (annLabel && pg.color_acento) annLabel.style.color = pg.color_acento;
-    if (annBox && pg.color_acento) annBox.style.borderColor = `${pg.color_acento}44`;
+    const isPreviewMode = new URLSearchParams(window.location.search).get('preview') === '1';
+    if (isPreviewMode) {
+      document.addEventListener('click', (e) => {
+        const anchor = (e.target as HTMLElement | null)?.closest('a');
+        if (anchor) e.preventDefault();
+      });
 
-    const timelineTitle = document.querySelector<HTMLElement>('[data-timeline-title]');
-    const timelineSubtitle = document.querySelector<HTMLElement>('[data-timeline-subtitle]');
-    if (timelineTitle && pg.color_primario) timelineTitle.style.color = pg.color_primario;
-    if (timelineSubtitle && pg.color_acento) timelineSubtitle.style.color = pg.color_acento;
-    document.querySelectorAll<HTMLElement>('[data-timeline-badge]').forEach((badge) => {
-      if (pg.color_primario) {
-        badge.style.backgroundColor = `${pg.color_primario}1A`;
-        badge.style.color = pg.color_primario;
-      }
-    });
-    document.querySelectorAll<HTMLElement>('[data-timeline-tag]').forEach((tag) => {
-      if (pg.color_acento) tag.style.color = pg.color_acento;
-    });
-    document.querySelectorAll<HTMLElement>('[data-timeline-card]').forEach((card) => {
-      if (pg.color_acento) card.style.borderColor = `${pg.color_acento}33`;
-    });
+      window.addEventListener('message', (event) => {
+        if (event.origin !== window.location.origin) return;
+        const msg = event.data as { type?: string; payload?: ComunidadOverridePayload } | null;
+        if (msg?.type === 'PJP_PREVIEW_UPDATE' && msg.payload) {
+          applyComunidadOverrides(msg.payload);
+        }
+      });
 
-    if (igBtn && pg.instagram) {
-      const handle = pg.instagram.trim().replace(/^https?:\/\/(www\.)?instagram\.com\//i, '').replace(/\/.*$/, '').replace(/^@+/, '');
-      if (handle) {
-        igBtn.href = `https://www.instagram.com/${handle}/`;
-        const span = igBtn.querySelector('span');
-        if (span) span.textContent = `@${handle}`;
-        igBtn.classList.remove('hidden');
-      }
-    }
-
-    if (waBtn && pg.whatsapp_contacto) {
-      let digits = pg.whatsapp_contacto.replace(/\D/g, '');
-      if (digits.startsWith('0')) digits = '595' + digits.slice(1);
-      if (digits.length >= 9) {
-        waBtn.href = `https://wa.me/${digits}`;
-        const span = waBtn.querySelector('span');
-        if (span) span.textContent = 'WhatsApp de la comunidad';
-        waBtn.classList.remove('hidden');
-      }
+      window.parent?.postMessage({ type: 'PJP_PREVIEW_READY', panelKey }, window.location.origin);
     }
   });
 </script>

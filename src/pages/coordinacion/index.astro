@@ -120,7 +120,7 @@ const rootFolder = (import.meta.env.CLOUDINARY_ROOT_FOLDER || 'PJP').replace(/^\
   </section>
 
   <!-- Tab 1: Editor + Vista previa en vivo -->
-  <section id="panel-view-editor" class="bg-surface-subtle py-10 md:py-12">
+  <section id="panel-view-editor" class="bg-surface-subtle pt-8 pb-28 lg:py-12">
     <div class="max-w-6xl mx-auto px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
       <!-- Columna izquierda: Controles de edición -->
       <div class="lg:col-span-7 flex flex-col gap-6">
@@ -208,7 +208,7 @@ const rootFolder = (import.meta.env.CLOUDINARY_ROOT_FOLDER || 'PJP').replace(/^\
 
               <label class="flex flex-col gap-1.5">
                 <span class="font-label font-medium text-label-lg text-on-surface">
-                  WhatsApp del grupo <span class="font-body text-body-sm text-on-surface-muted">(opcional)</span>
+                  Contacto <span class="font-body text-body-sm text-on-surface-muted">(WhatsApp, opcional)</span>
                 </span>
                 <input
                   id="input-whatsapp"
@@ -219,7 +219,7 @@ const rootFolder = (import.meta.env.CLOUDINARY_ROOT_FOLDER || 'PJP').replace(/^\
                   class="w-full rounded border border-outline bg-surface px-3.5 py-2.5 font-body text-body-md text-on-surface placeholder:text-on-surface-muted/70 focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent tabular-nums"
                 />
                 <span class="font-body text-body-sm text-on-surface-muted">
-                  Generamos el botón directo a WhatsApp para consultas.
+                  Generamos el botón de contacto directo por WhatsApp para consultas.
                 </span>
               </label>
             </div>
@@ -483,78 +483,60 @@ const rootFolder = (import.meta.env.CLOUDINARY_ROOT_FOLDER || 'PJP').replace(/^\
         </article>
       </div>
 
-      <!-- Columna derecha: Vista previa en vivo -->
-      <aside class="lg:col-span-5 lg:sticky lg:top-28 flex flex-col gap-4">
-        <div class="flex items-center justify-between gap-2 px-1">
-          <span class="font-label font-medium text-label-sm uppercase tracking-wider text-on-surface-muted">
-            Vista previa en vivo
-          </span>
-          <span id="preview-group-badge" class="font-body text-body-sm text-on-surface-muted">
-            REJ · Centro Parroquial
-          </span>
-        </div>
-
-        <div id="live-preview-frame" class="bg-surface border border-outline-strong rounded-lg overflow-hidden flex flex-col">
-          <div class="px-4 py-2.5 bg-surface-subtle border-b border-outline flex items-center justify-between gap-3">
-            <div class="flex items-center gap-1.5" aria-hidden="true">
-              <span class="w-2.5 h-2.5 rounded-full bg-outline-strong"></span>
-              <span class="w-2.5 h-2.5 rounded-full bg-outline-strong"></span>
-              <span class="w-2.5 h-2.5 rounded-full bg-outline-strong"></span>
+      <!-- Columna derecha: Vista previa en vivo (en escritorio) + Acciones de guardado -->
+      <aside class="lg:col-span-5 lg:sticky lg:top-24 flex flex-col gap-4">
+        <div class="hidden lg:flex flex-col gap-3">
+          <div class="flex items-center justify-between gap-2 px-1">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="font-label font-medium text-label-sm uppercase tracking-wider text-on-surface-muted shrink-0">
+                Vista previa en vivo
+              </span>
+              <span id="preview-group-badge" class="font-body text-body-sm text-on-surface-muted truncate">
+                REJ · Centro Parroquial
+              </span>
             </div>
-            <span id="preview-url" class="font-body text-label-sm text-on-surface-muted truncate">
-              pjp-san-jose-obrero/grupos/rej
-            </span>
-            <span class="w-6"></span>
+            <button
+              id="open-preview-modal-desktop"
+              type="button"
+              class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded border border-outline bg-surface text-on-surface font-label font-medium text-label-sm hover:border-accent hover:text-accent transition-colors shrink-0"
+              title="Abrir vista previa en pantalla completa"
+            >
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="15 3 21 3 21 9"></polyline>
+                <polyline points="9 21 3 21 3 15"></polyline>
+                <line x1="21" y1="3" x2="14" y2="10"></line>
+                <line x1="3" y1="21" x2="10" y2="14"></line>
+              </svg>
+              <span>Ampliar</span>
+            </button>
           </div>
 
-          <div id="preview-hero" class="p-6 flex flex-col gap-3 border-b border-outline transition-colors duration-150">
-            <div class="flex items-start justify-between gap-3">
-              <div class="flex flex-col gap-2">
-                <span
-                  id="preview-community-pill"
-                  class="inline-flex self-start items-center px-2.5 py-0.5 rounded-full font-label font-medium text-label-sm uppercase tracking-wider"
-                >
-                  Centro Parroquial
-                </span>
-                <h3 id="preview-name" class="font-headline font-bold text-headline-md">
-                  Grupo REJ
-                </h3>
+          <div id="live-preview-frame" class="bg-surface border border-outline-strong rounded-lg overflow-hidden flex flex-col">
+            <div class="px-4 py-2 bg-surface-subtle border-b border-outline flex items-center justify-between gap-3">
+              <div class="flex items-center gap-1.5" aria-hidden="true">
+                <span class="w-2.5 h-2.5 rounded-full bg-outline-strong"></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-outline-strong"></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-outline-strong"></span>
               </div>
-              <div class="w-12 h-12 rounded border border-outline bg-surface/80 p-1 flex items-center justify-center shrink-0">
-                <img id="preview-logo-img" src="/logos/rej.png" alt="Logo en vista previa" class="w-full h-full object-contain" />
-              </div>
-            </div>
-            <p id="preview-tagline" class="font-body text-body-sm text-on-surface-muted text-pretty"></p>
-          </div>
-
-          <div class="p-6 bg-surface flex flex-col gap-5">
-            <div id="preview-announcement-box" class="p-4 rounded border border-outline flex flex-col gap-1.5">
-              <span id="preview-announcement-label" class="font-label font-medium text-label-sm uppercase tracking-wider">
-                Aviso de la semana
+              <span id="preview-url" class="font-body text-label-sm text-on-surface-muted truncate">
+                pjp-san-jose-obrero/grupos/rej
               </span>
-              <p id="preview-announcement-text" class="font-body text-body-sm text-on-surface text-pretty"></p>
+              <span class="w-6"></span>
             </div>
 
-            <div class="flex flex-col gap-2.5">
-              <span class="font-label font-medium text-label-sm uppercase tracking-wider text-on-surface-muted">
-                Horarios y lugar
-              </span>
-              <div class="p-3.5 rounded border border-outline bg-surface-subtle flex flex-col gap-1">
-                <span id="preview-schedule-main" class="font-title font-semibold text-title-md text-on-surface tabular-nums"></span>
-                <span id="preview-location" class="font-body text-body-sm text-on-surface-muted"></span>
+            <div class="relative w-full h-[540px] bg-surface">
+              <div
+                id="preview-iframe-loader"
+                class="absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 bg-surface/90 text-on-surface-muted font-body text-body-sm"
+              >
+                <span class="w-5 h-5 rounded-full border-2 border-primary border-t-transparent animate-spin" aria-hidden="true"></span>
+                <span>Cargando vista previa real...</span>
               </div>
-              <ul id="preview-extra-list" class="flex flex-col gap-1.5"></ul>
-            </div>
-
-            <div class="pt-2 flex flex-col gap-2">
-              <span
-                id="preview-cta-btn"
-                class="w-full inline-flex items-center justify-center px-4 py-2.5 rounded font-label font-medium text-label-lg text-center transition-colors duration-150"
-              ></span>
-              <div id="preview-social-row" class="hidden flex-wrap items-center gap-2 pt-1">
-                <span id="preview-ig-pill" class="hidden px-2.5 py-1 rounded border border-outline bg-surface-subtle font-label text-label-sm text-on-surface"></span>
-                <span id="preview-wa-pill" class="hidden px-2.5 py-1 rounded border border-outline bg-surface-subtle font-label text-label-sm text-on-surface"></span>
-              </div>
+              <iframe
+                id="live-preview-iframe"
+                title="Vista previa en vivo de la página del grupo"
+                class="w-full h-full border-0 bg-surface"
+              ></iframe>
             </div>
           </div>
         </div>
@@ -627,6 +609,104 @@ const rootFolder = (import.meta.env.CLOUDINARY_ROOT_FOLDER || 'PJP').replace(/^\
       </aside>
     </div>
   </section>
+
+  <!-- Barra inferior fija en móvil para vista previa y guardado rápido -->
+  <div
+    id="mobile-editor-bar"
+    class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-surface/95 backdrop-blur border-t border-outline px-4 py-3 flex items-center gap-3 shadow-lg"
+  >
+    <button
+      id="open-preview-modal-mobile"
+      type="button"
+      class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded bg-surface text-primary border border-outline-strong font-label font-medium text-label-lg hover:border-accent transition-colors"
+    >
+      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+        <circle cx="12" cy="12" r="3"></circle>
+      </svg>
+      <span>Vista previa</span>
+    </button>
+    <button
+      id="mobile-save-btn"
+      type="button"
+      class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded bg-primary text-on-primary font-label font-medium text-label-lg hover:bg-accent disabled:opacity-75 transition-colors"
+    >
+      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+        <polyline points="17 21 17 13 7 13 7 21"></polyline>
+        <polyline points="7 3 7 8 15 8"></polyline>
+      </svg>
+      <span>Guardar</span>
+    </button>
+  </div>
+
+  <!-- Modal de vista previa a pantalla completa (móvil y escritorio) -->
+  <div
+    id="preview-modal"
+    class="fixed inset-0 z-50 hidden flex-col bg-surface"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Vista previa completa de la página"
+  >
+    <header class="px-4 py-3 bg-surface border-b border-outline flex items-center justify-between gap-3 shrink-0">
+      <button
+        id="close-preview-modal"
+        type="button"
+        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded border border-outline bg-surface-subtle text-on-surface font-label font-medium text-label-md hover:border-accent transition-colors"
+      >
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="m12 19-7-7 7-7"></path>
+          <path d="M19 12H5"></path>
+        </svg>
+        <span>Volver a editar</span>
+      </button>
+
+      <div class="hidden sm:flex items-center gap-1 p-1 rounded-md bg-surface-subtle border border-outline">
+        <button
+          id="modal-mode-mobile"
+          type="button"
+          class="px-3 py-1 rounded font-label font-medium text-label-sm bg-primary text-on-primary transition-colors"
+        >
+          Celular
+        </button>
+        <button
+          id="modal-mode-desktop"
+          type="button"
+          class="px-3 py-1 rounded font-label font-medium text-label-sm text-on-surface-muted hover:text-on-surface transition-colors"
+        >
+          Computadora
+        </button>
+      </div>
+
+      <button
+        id="modal-save-btn"
+        type="button"
+        class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded bg-primary text-on-primary font-label font-medium text-label-md hover:bg-accent disabled:opacity-75 transition-colors"
+      >
+        <span>Guardar cambios</span>
+      </button>
+    </header>
+
+    <div class="flex-1 bg-surface-subtle overflow-hidden flex justify-center sm:p-4">
+      <div
+        id="modal-iframe-wrapper"
+        class="relative w-full h-full sm:max-w-[390px] bg-surface sm:border sm:border-outline-strong sm:rounded-xl sm:shadow-lg overflow-hidden transition-all duration-200"
+      >
+        <div
+          id="modal-iframe-loader"
+          class="absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 bg-surface/90 text-on-surface-muted font-body text-body-sm"
+        >
+          <span class="w-5 h-5 rounded-full border-2 border-primary border-t-transparent animate-spin" aria-hidden="true"></span>
+          <span>Cargando vista previa...</span>
+        </div>
+        <iframe
+          id="modal-preview-iframe"
+          title="Vista previa en pantalla completa"
+          class="w-full h-full border-0 bg-surface"
+        ></iframe>
+      </div>
+    </div>
+  </div>
 
   <!-- Tab 2: Lista privada de participantes del Censo -->
   <section id="panel-view-censo" class="hidden bg-surface-subtle py-10 md:py-12">
@@ -1400,87 +1480,151 @@ const rootFolder = (import.meta.env.CLOUDINARY_ROOT_FOLDER || 'PJP').replace(/^\
       }
     }
 
+    const livePreviewIframe = document.getElementById('live-preview-iframe') as HTMLIFrameElement | null;
+    const previewIframeLoader = document.getElementById('preview-iframe-loader');
+    const previewModal = document.getElementById('preview-modal');
+    const modalPreviewIframe = document.getElementById('modal-preview-iframe') as HTMLIFrameElement | null;
+    const modalIframeLoader = document.getElementById('modal-iframe-loader');
+    const modalIframeWrapper = document.getElementById('modal-iframe-wrapper');
+    const modalModeMobileBtn = document.getElementById('modal-mode-mobile');
+    const modalModeDesktopBtn = document.getElementById('modal-mode-desktop');
+    const openModalDesktopBtn = document.getElementById('open-preview-modal-desktop');
+    const openModalMobileBtn = document.getElementById('open-preview-modal-mobile');
+    const closeModalBtn = document.getElementById('close-preview-modal');
+    const mobileSaveBtn = document.getElementById('mobile-save-btn') as HTMLButtonElement | null;
+    const modalSaveBtn = document.getElementById('modal-save-btn') as HTMLButtonElement | null;
+    const mobileEditorBar = document.getElementById('mobile-editor-bar');
+
+    let loadedInlineKey = '';
+    let loadedModalKey = '';
+
+    function buildPreviewPayload() {
+      return {
+        tagline: current.tagline,
+        announcement: current.announcement,
+        ctaMessage: current.ctaMessage,
+        day: current.day,
+        time: current.time,
+        location: current.location,
+        mainActivities: current.mainActivities,
+        logoUrl: current.logoUrl,
+        instagram: current.instagram,
+        whatsapp: current.whatsapp,
+        extraSchedules: current.extraSchedules,
+        timelineMoments: current.timelineMoments,
+        colors: current.colors,
+      };
+    }
+
+    function postPreviewToIframe(iframe: HTMLIFrameElement | null) {
+      if (!iframe?.contentWindow) return;
+      iframe.contentWindow.postMessage(
+        { type: 'PJP_PREVIEW_UPDATE', payload: buildPreviewPayload() },
+        window.location.origin
+      );
+    }
+
+    window.addEventListener('message', (event) => {
+      if (event.origin !== window.location.origin) return;
+      const msg = event.data as { type?: string } | null;
+      if (msg?.type === 'PJP_PREVIEW_READY') {
+        if (event.source === livePreviewIframe?.contentWindow) {
+          previewIframeLoader?.classList.add('hidden');
+          postPreviewToIframe(livePreviewIframe);
+        }
+        if (event.source === modalPreviewIframe?.contentWindow) {
+          modalIframeLoader?.classList.add('hidden');
+          postPreviewToIframe(modalPreviewIframe);
+        }
+      }
+    });
+
+    function setModalViewportMode(mode: 'mobile' | 'desktop') {
+      if (!modalIframeWrapper || !modalModeMobileBtn || !modalModeDesktopBtn) return;
+      if (mode === 'mobile') {
+        modalIframeWrapper.classList.remove('sm:max-w-full');
+        modalIframeWrapper.classList.add('sm:max-w-[390px]');
+        modalModeMobileBtn.className = 'px-3 py-1 rounded font-label font-medium text-label-sm bg-primary text-on-primary transition-colors';
+        modalModeDesktopBtn.className = 'px-3 py-1 rounded font-label font-medium text-label-sm text-on-surface-muted hover:text-on-surface transition-colors';
+      } else {
+        modalIframeWrapper.classList.remove('sm:max-w-[390px]');
+        modalIframeWrapper.classList.add('sm:max-w-full');
+        modalModeDesktopBtn.className = 'px-3 py-1 rounded font-label font-medium text-label-sm bg-primary text-on-primary transition-colors';
+        modalModeMobileBtn.className = 'px-3 py-1 rounded font-label font-medium text-label-sm text-on-surface-muted hover:text-on-surface transition-colors';
+      }
+    }
+
+    function openPreviewModal(defaultMode: 'mobile' | 'desktop') {
+      if (!previewModal) return;
+      setModalViewportMode(defaultMode);
+      previewModal.classList.remove('hidden');
+      previewModal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+
+      const targetUrl = `${current.publicUrl}?preview=1`;
+      if (modalPreviewIframe && loadedModalKey !== activeKey) {
+        loadedModalKey = activeKey;
+        modalIframeLoader?.classList.remove('hidden');
+        modalPreviewIframe.src = targetUrl;
+      } else {
+        postPreviewToIframe(modalPreviewIframe);
+      }
+    }
+
+    function closePreviewModal() {
+      if (!previewModal) return;
+      previewModal.classList.add('hidden');
+      previewModal.classList.remove('flex');
+      document.body.style.overflow = '';
+    }
+
+    openModalDesktopBtn?.addEventListener('click', () => openPreviewModal('desktop'));
+    openModalMobileBtn?.addEventListener('click', () => openPreviewModal('mobile'));
+    closeModalBtn?.addEventListener('click', closePreviewModal);
+    modalModeMobileBtn?.addEventListener('click', () => setModalViewportMode('mobile'));
+    modalModeDesktopBtn?.addEventListener('click', () => setModalViewportMode('desktop'));
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && previewModal && !previewModal.classList.contains('hidden')) {
+        closePreviewModal();
+      }
+    });
+
+    mobileSaveBtn?.addEventListener('click', () => saveBtn.click());
+    modalSaveBtn?.addEventListener('click', () => {
+      closePreviewModal();
+      saveBtn.click();
+    });
+
     function renderPreview() {
       hexPrimary.textContent = current.colors.primary.toUpperCase();
       hexAccent.textContent = current.colors.accent.toUpperCase();
       hexSurface.textContent = current.colors.surface.toUpperCase();
 
-      document.getElementById('preview-group-badge')!.textContent = `${current.shortName} · ${current.community}`;
-      document.getElementById('preview-url')!.textContent = `pjp-san-jose-obrero${current.publicUrl}`;
-      document.getElementById('preview-community-pill')!.textContent = current.community;
-      document.getElementById('preview-name')!.textContent = current.name;
-      document.getElementById('preview-tagline')!.textContent = current.tagline;
-      document.getElementById('preview-announcement-text')!.textContent = current.announcement;
-      document.getElementById('preview-schedule-main')!.textContent = `${current.day} · ${current.time}`;
-      document.getElementById('preview-location')!.textContent = current.location;
-      document.getElementById('preview-cta-btn')!.textContent = current.ctaMessage;
+      const badgeEl = document.getElementById('preview-group-badge');
+      if (badgeEl) badgeEl.textContent = `${current.shortName} · ${current.community}`;
+      const urlEl = document.getElementById('preview-url');
+      if (urlEl) urlEl.textContent = `pjp-san-jose-obrero${current.publicUrl}`;
 
-      const hero = document.getElementById('preview-hero')!;
-      hero.style.backgroundColor = current.colors.surface;
-
-      const pill = document.getElementById('preview-community-pill')!;
-      pill.style.backgroundColor = `${current.colors.primary}1A`;
-      pill.style.color = current.colors.primary;
-
-      const pName = document.getElementById('preview-name')!;
-      pName.style.color = current.colors.primary;
-
-      const previewLogo = document.getElementById('preview-logo-img') as HTMLImageElement | null;
-      if (previewLogo) {
-        const fallback = getFallbackLogo(activeKey);
-        previewLogo.onerror = () => {
-          if (previewLogo.src !== fallback) previewLogo.src = fallback;
-        };
-        previewLogo.src = (current.logoUrl || '').trim() || fallback;
+      const targetUrl = `${current.publicUrl}?preview=1`;
+      if (livePreviewIframe && window.innerWidth >= 1024) {
+        if (loadedInlineKey !== activeKey) {
+          loadedInlineKey = activeKey;
+          previewIframeLoader?.classList.remove('hidden');
+          livePreviewIframe.src = targetUrl;
+        } else {
+          postPreviewToIframe(livePreviewIframe);
+        }
       }
 
-      const annBox = document.getElementById('preview-announcement-box')!;
-      annBox.style.backgroundColor = current.colors.surface;
-      annBox.style.borderColor = `${current.colors.accent}44`;
-
-      const annLabel = document.getElementById('preview-announcement-label')!;
-      annLabel.style.color = current.colors.accent;
-
-      const ctaBtn = document.getElementById('preview-cta-btn')!;
-      ctaBtn.style.backgroundColor = current.colors.primary;
-      ctaBtn.style.color = '#FFFFFF';
-
-      const socialRow = document.getElementById('preview-social-row')!;
-      const igPill = document.getElementById('preview-ig-pill')!;
-      const waPill = document.getElementById('preview-wa-pill')!;
-      const cleanIg = (current.instagram || '').trim().replace(/^@+/, '');
-      const cleanWa = (current.whatsapp || '').trim();
-      if (cleanIg || cleanWa) {
-        socialRow.classList.remove('hidden');
-        socialRow.classList.add('flex');
-      } else {
-        socialRow.classList.add('hidden');
-        socialRow.classList.remove('flex');
+      if (previewModal && !previewModal.classList.contains('hidden') && modalPreviewIframe) {
+        if (loadedModalKey !== activeKey) {
+          loadedModalKey = activeKey;
+          modalIframeLoader?.classList.remove('hidden');
+          modalPreviewIframe.src = targetUrl;
+        } else {
+          postPreviewToIframe(modalPreviewIframe);
+        }
       }
-      if (cleanIg) {
-        igPill.textContent = `IG @${cleanIg}`;
-        igPill.classList.remove('hidden');
-      } else {
-        igPill.classList.add('hidden');
-      }
-      if (cleanWa) {
-        waPill.textContent = `WA ${cleanWa}`;
-        waPill.classList.remove('hidden');
-      } else {
-        waPill.classList.add('hidden');
-      }
-
-      const extraList = document.getElementById('preview-extra-list')!;
-      extraList.innerHTML = current.extraSchedules
-        .map(
-          (item) => `
-          <li class="px-3 py-2 rounded border border-outline bg-surface flex items-center justify-between gap-2 text-body-sm">
-            <span class="text-on-surface">${item.title}</span>
-            <span class="text-on-surface-muted tabular-nums shrink-0">${item.when}</span>
-          </li>
-        `
-        )
-        .join('');
     }
 
     // Listeners de edición en tiempo real
@@ -1997,6 +2141,15 @@ const rootFolder = (import.meta.env.CLOUDINARY_ROOT_FOLDER || 'PJP').replace(/^\
             el.classList.add('hidden');
           }
         });
+        if (mobileEditorBar) {
+          if (target === 'editor') {
+            mobileEditorBar.classList.remove('hidden');
+            mobileEditorBar.classList.add('flex');
+          } else {
+            mobileEditorBar.classList.add('hidden');
+            mobileEditorBar.classList.remove('flex');
+          }
+        }
       });
     });
 

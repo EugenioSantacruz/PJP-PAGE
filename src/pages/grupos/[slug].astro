@@ -143,7 +143,7 @@ const theme = GROUP_THEMES[grupo.id] || {
                 !grupo.link_grupo_wa && 'hidden',
               ]}
             >
-              <span>Grupo WhatsApp</span>
+              <span>Contacto</span>
             </a>
           </div>
         </div>
@@ -272,12 +272,7 @@ const theme = GROUP_THEMES[grupo.id] || {
       }
     }
 
-    // 2. Aplicar configuración guardada en Google Sheets (Panel_Grupos) o fallback local
-    const panelKey = SLUG_TO_PANEL_KEY[grupoSlug];
-    if (!panelKey) return;
-
-    const sheetPanel = data?.panel_grupos?.find((p) => p.id === panelKey);
-    let ov: {
+    type GroupOverridePayload = {
       tagline?: string;
       announcement?: string;
       ctaMessage?: string;
@@ -291,7 +286,259 @@ const theme = GROUP_THEMES[grupo.id] || {
       extraSchedules?: Array<{ title: string; when: string }>;
       timelineMoments?: Array<{ tag: string; title: string; desc: string }>;
       colors?: { primary?: string; accent?: string; surface?: string };
-    } | null = null;
+    };
+
+    const escapeHtml = (str: string) =>
+      str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+
+    const applyGroupOverrides = (ov: GroupOverridePayload) => {
+      const historia = document.getElementById('grupo-historia');
+      const annBox = document.getElementById('grupo-weekly-announcement');
+      const annLabel = document.getElementById('grupo-announcement-label');
+      const annText = document.getElementById('grupo-announcement-text');
+      const ctaLabel = document.getElementById('grupo-cta-label');
+      const ctaBtn = document.getElementById('grupo-cta-btn');
+      const heroEl = document.getElementById('grupo-hero-section');
+      const communityPill = document.getElementById('grupo-community-pill');
+      const cardPunto = document.getElementById('grupo-card-punto');
+      const cardHorario = document.getElementById('grupo-card-horario');
+      const logoFrame = document.getElementById('grupo-logo-frame');
+      const bottomSection = document.getElementById('grupo-bottom-section');
+      const vidaLabel = document.getElementById('grupo-vida-label');
+      const censoLabel = document.getElementById('grupo-censo-label');
+      const censoTitle = document.getElementById('grupo-censo-title');
+      const censoLink = document.getElementById('grupo-censo-link');
+      const extraUl = document.getElementById('grupo-extra-schedules');
+
+      if (historia && ov.tagline !== undefined && ov.tagline) historia.textContent = ov.tagline;
+      if (punto && ov.location !== undefined && ov.location) punto.textContent = ov.location;
+      if (horario && (ov.day || ov.time)) {
+        horario.textContent = [ov.day, ov.time].filter(Boolean).join(' · ');
+      }
+      if (ctaLabel && ov.ctaMessage !== undefined && ov.ctaMessage) ctaLabel.textContent = ov.ctaMessage;
+      if (actividades && ov.mainActivities !== undefined && ov.mainActivities) actividades.textContent = ov.mainActivities;
+
+      const logoImg = document.getElementById('grupo-logo-img') as HTMLImageElement | null;
+      if (logoImg && ov.logoUrl) {
+        const fallbackLogo = logoImg.dataset.fallbackLogo || logoImg.src;
+        logoImg.onerror = () => {
+          if (logoImg.src !== fallbackLogo) logoImg.src = fallbackLogo;
+        };
+        logoImg.src = ov.logoUrl;
+      }
+
+      if (Array.isArray(ov.timelineMoments) && ov.timelineMoments.length > 0) {
+        const cards = document.querySelectorAll<HTMLElement>('[data-timeline-card]');
+        cards.forEach((card, idx) => {
+          const m = ov.timelineMoments![idx];
+          if (!m) return;
+          const tagEl = card.querySelector<HTMLElement>('[data-timeline-tag]');
+          const tEl = card.querySelector<HTMLElement>('[data-timeline-card-title]');
+          const dEl = card.querySelector<HTMLElement>('[data-timeline-card-desc]');
+          if (tagEl && m.tag) tagEl.textContent = m.tag;
+          if (tEl && m.title) tEl.textContent = m.title;
+          if (dEl && m.desc) dEl.textContent = m.desc;
+        });
+      }
+
+      if (annBox && annText) {
+        if (ov.announcement && ov.announcement.trim()) {
+          annText.textContent = ov.announcement;
+          annBox.classList.remove('hidden');
+          annBox.classList.add('flex');
+        } else {
+          annText.textContent = '';
+          annBox.classList.add('hidden');
+          annBox.classList.remove('flex');
+        }
+      }
+
+      if (extraUl) {
+        if (Array.isArray(ov.extraSchedules) && ov.extraSchedules.length > 0) {
+          extraUl.innerHTML = ov.extraSchedules
+            .map(
+              (item) =>
+                `<li class="flex items-center justify-between gap-2 text-body-sm"><span class="text-on-surface font-medium">${escapeHtml(item.title)}</span><span class="text-on-surface-muted tabular-nums">${escapeHtml(item.when)}</span></li>`
+            )
+            .join('');
+          extraUl.classList.remove('hidden');
+          extraUl.classList.add('flex');
+        } else {
+          extraUl.innerHTML = '';
+          extraUl.classList.add('hidden');
+          extraUl.classList.remove('flex');
+        }
+      }
+
+      if (ov.colors) {
+        const { primary, accent, surface } = ov.colors;
+        if (heroEl && surface) heroEl.style.backgroundColor = surface;
+        if (titleEl && primary) titleEl.style.color = primary;
+        if (ctaBtn && primary) ctaBtn.style.backgroundColor = primary;
+        if (communityPill && primary) {
+          communityPill.style.backgroundColor = `${primary}1A`;
+          communityPill.style.color = primary;
+        }
+        if (cardPunto && surface) cardPunto.style.backgroundColor = surface;
+        if (cardHorario && surface) cardHorario.style.backgroundColor = surface;
+        if (logoFrame && surface) logoFrame.style.backgroundColor = surface;
+        if (cardPunto && accent) cardPunto.style.borderColor = `${accent}44`;
+        if (cardHorario && accent) cardHorario.style.borderColor = `${accent}44`;
+        if (logoFrame && accent) logoFrame.style.borderColor = `${accent}44`;
+        if (annLabel && accent) annLabel.style.color = accent;
+        if (annBox && accent) annBox.style.borderColor = `${accent}44`;
+
+        // Sección intermedia: Cómo vivimos cada encuentro
+        const timelineTitle = document.querySelector<HTMLElement>('[data-timeline-title]');
+        if (timelineTitle && primary) timelineTitle.style.color = primary;
+        if (timelineSubtitle && accent) timelineSubtitle.style.color = accent;
+        document.querySelectorAll<HTMLElement>('[data-timeline-badge]').forEach((badge) => {
+          if (primary) {
+            badge.style.backgroundColor = `${primary}1A`;
+            badge.style.color = primary;
+          }
+        });
+        document.querySelectorAll<HTMLElement>('[data-timeline-tag]').forEach((tag) => {
+          if (accent) tag.style.color = accent;
+        });
+        document.querySelectorAll<HTMLElement>('[data-timeline-card]').forEach((card) => {
+          if (accent) card.style.borderColor = `${accent}33`;
+        });
+
+        // Sección inferior: Vida del grupo y Censo 2026
+        if (bottomSection && surface) bottomSection.style.backgroundColor = surface;
+        if (vidaLabel && accent) vidaLabel.style.color = accent;
+        if (censoLabel && accent) censoLabel.style.color = accent;
+        if (censoTitle && primary) censoTitle.style.color = primary;
+        if (censoLink && primary) censoLink.style.color = primary;
+      }
+
+      if (igBtn) {
+        const handle = (ov.instagram || '').trim().replace(/^https?:\/\/(www\.)?instagram\.com\//i, '').replace(/\/.*$/, '').replace(/^@+/, '');
+        if (handle) {
+          igBtn.href = `https://www.instagram.com/${handle}/`;
+          const span = igBtn.querySelector('span');
+          if (span) span.textContent = `@${handle}`;
+          igBtn.classList.remove('hidden');
+        } else {
+          igBtn.classList.add('hidden');
+        }
+      }
+
+      if (waBtn) {
+        let digits = (ov.whatsapp || '').replace(/\D/g, '');
+        if (digits.startsWith('0')) digits = '595' + digits.slice(1);
+        if (digits.length >= 9) {
+          waBtn.href = `https://wa.me/${digits}`;
+          const span = waBtn.querySelector('span');
+          if (span) span.textContent = 'Contacto';
+          waBtn.classList.remove('hidden');
+        } else {
+          waBtn.classList.add('hidden');
+        }
+      }
+
+      // 3. Adaptar también el Footer al color e información del grupo
+      const footerEl = document.getElementById('contacto');
+      if (footerEl) {
+        const groupName = sheetPanel?.nombre || liveGroup?.nombre || '';
+        const groupSigla = sheetPanel?.nombre_corto || liveGroup?.sigla || groupName;
+        const groupDesc = ov.tagline || liveGroup?.descripcion_corta || '';
+        const groupPlace = ov.location || liveGroup?.punto_encuentro || '';
+        const groupSchedule = [ov.day, ov.time].filter(Boolean).join(' · ') || liveGroup?.dia_horario || '';
+
+        if (ov.colors?.primary) {
+          footerEl.style.backgroundColor = ov.colors.primary;
+        }
+        const footerDivider = document.getElementById('footer-divider');
+        if (footerDivider && ov.colors?.accent) {
+          footerDivider.style.borderTopColor = `${ov.colors.accent}66`;
+        }
+        const footerCensoLink = document.getElementById('footer-censo-link');
+        if (footerCensoLink && ov.colors?.accent) {
+          footerCensoLink.style.color = '#FFFFFF';
+        }
+
+        const footerLogo = document.getElementById('footer-logo') as HTMLImageElement | null;
+        const effectiveLogo = ov.logoUrl || liveGroup?.logo_url || '';
+        if (footerLogo && effectiveLogo) {
+          const fallbackFooterLogo = logoImg?.dataset.fallbackLogo || liveGroup?.logo_url || '/logos/pjp.png';
+          footerLogo.onerror = () => {
+            if (footerLogo.src !== fallbackFooterLogo) footerLogo.src = fallbackFooterLogo;
+          };
+          footerLogo.src = effectiveLogo;
+          if (groupName) footerLogo.alt = `Logo ${groupName}`;
+        }
+
+        const footerDescEl = document.getElementById('footer-desc');
+        if (footerDescEl && groupName && groupDesc) {
+          footerDescEl.textContent = `${groupName} — ${groupDesc}`;
+        }
+
+        const footerLocationEl = document.getElementById('footer-location-label');
+        if (footerLocationEl && groupPlace) {
+          footerLocationEl.textContent = `${groupPlace} · Ver en Google Maps`;
+        }
+
+        const footerConnectEl = document.getElementById('footer-connect-desc');
+        if (footerConnectEl && groupSigla) {
+          footerConnectEl.textContent = `Escribinos ante cualquier duda sobre encuentros${groupSchedule ? ` (${groupSchedule})` : ''} o cómo sumarte a ${groupSigla}.`;
+        }
+
+        const footerBrandLine = document.getElementById('footer-brand-line');
+        if (footerBrandLine && groupName) {
+          footerBrandLine.textContent = `${groupName} · Pastoral Juvenil Parroquial San José Obrero`;
+        }
+
+        const effectiveIg = ov.instagram || liveGroup?.instagram || '';
+        if (effectiveIg) {
+          const handle = effectiveIg.trim().replace(/^https?:\/\/(www\.)?instagram\.com\//i, '').replace(/\/.*$/, '').replace(/^@+/, '');
+          const fIgLink = document.getElementById('footer-ig-link') as HTMLAnchorElement | null;
+          const fIgLabel = document.getElementById('footer-ig-label');
+          if (handle && fIgLink && fIgLabel) {
+            fIgLink.href = `https://www.instagram.com/${handle}/`;
+            fIgLabel.textContent = `@${handle}`;
+            footerEl.dataset.groupIg = '1';
+          }
+        }
+
+        const effectiveWa = ov.whatsapp || liveGroup?.link_grupo_wa || '';
+        if (effectiveWa) {
+          const fWaLink = document.getElementById('footer-wa-link') as HTMLAnchorElement | null;
+          const fWaLabel = document.getElementById('footer-wa-label');
+          if (fWaLink && fWaLabel) {
+            if (effectiveWa.startsWith('http')) {
+              fWaLink.href = effectiveWa;
+              fWaLink.target = '_blank';
+              fWaLink.rel = 'noopener noreferrer';
+              fWaLabel.textContent = `WhatsApp ${groupSigla || 'del grupo'}`;
+              footerEl.dataset.groupWa = '1';
+            } else {
+              let digits = effectiveWa.replace(/\D/g, '');
+              if (digits.startsWith('0')) digits = '595' + digits.slice(1);
+              if (digits.length >= 9) {
+                fWaLink.href = `https://wa.me/${digits}`;
+                fWaLink.target = '_blank';
+                fWaLink.rel = 'noopener noreferrer';
+                fWaLabel.textContent = `WhatsApp ${groupSigla || 'del grupo'}`;
+                footerEl.dataset.groupWa = '1';
+              }
+            }
+          }
+        }
+      }
+    };
+
+    // 2. Aplicar configuración guardada en Google Sheets (Panel_Grupos) o fallback local
+    const panelKey = SLUG_TO_PANEL_KEY[grupoSlug];
+    if (!panelKey) return;
+
+    const sheetPanel = data?.panel_grupos?.find((p) => p.id === panelKey);
+    let ov: GroupOverridePayload | null = null;
 
     if (sheetPanel) {
       let extra: Array<{ title: string; when: string }> = [];
@@ -329,226 +576,25 @@ const theme = GROUP_THEMES[grupo.id] || {
       };
     }
 
-    if (!ov) return;
+    if (ov) applyGroupOverrides(ov);
 
-    const historia = document.getElementById('grupo-historia');
-    const annBox = document.getElementById('grupo-weekly-announcement');
-    const annLabel = document.getElementById('grupo-announcement-label');
-    const annText = document.getElementById('grupo-announcement-text');
-    const ctaLabel = document.getElementById('grupo-cta-label');
-    const ctaBtn = document.getElementById('grupo-cta-btn');
-    const heroEl = document.getElementById('grupo-hero-section');
-    const communityPill = document.getElementById('grupo-community-pill');
-    const cardPunto = document.getElementById('grupo-card-punto');
-    const cardHorario = document.getElementById('grupo-card-horario');
-    const logoFrame = document.getElementById('grupo-logo-frame');
-    const bottomSection = document.getElementById('grupo-bottom-section');
-    const vidaLabel = document.getElementById('grupo-vida-label');
-    const censoLabel = document.getElementById('grupo-censo-label');
-    const censoTitle = document.getElementById('grupo-censo-title');
-    const censoLink = document.getElementById('grupo-censo-link');
-    const extraUl = document.getElementById('grupo-extra-schedules');
-
-    if (historia && ov.tagline) historia.textContent = ov.tagline;
-    if (punto && ov.location) punto.textContent = ov.location;
-    if (horario && (ov.day || ov.time)) {
-      horario.textContent = [ov.day, ov.time].filter(Boolean).join(' · ');
-    }
-    if (ctaLabel && ov.ctaMessage) ctaLabel.textContent = ov.ctaMessage;
-    if (actividades && ov.mainActivities) actividades.textContent = ov.mainActivities;
-
-    const logoImg = document.getElementById('grupo-logo-img') as HTMLImageElement | null;
-    if (logoImg && ov.logoUrl) {
-      const fallbackLogo = logoImg.dataset.fallbackLogo || logoImg.src;
-      logoImg.onerror = () => {
-        if (logoImg.src !== fallbackLogo) logoImg.src = fallbackLogo;
-      };
-      logoImg.src = ov.logoUrl;
-    }
-
-    if (Array.isArray(ov.timelineMoments) && ov.timelineMoments.length > 0) {
-      const cards = document.querySelectorAll<HTMLElement>('[data-timeline-card]');
-      cards.forEach((card, idx) => {
-        const m = ov!.timelineMoments![idx];
-        if (!m) return;
-        const tagEl = card.querySelector<HTMLElement>('[data-timeline-tag]');
-        const tEl = card.querySelector<HTMLElement>('[data-timeline-card-title]');
-        const dEl = card.querySelector<HTMLElement>('[data-timeline-card-desc]');
-        if (tagEl && m.tag) tagEl.textContent = m.tag;
-        if (tEl && m.title) tEl.textContent = m.title;
-        if (dEl && m.desc) dEl.textContent = m.desc;
+    // 4. Modo vista previa en vivo desde el panel de coordinación (?preview=1)
+    const isPreviewMode = new URLSearchParams(window.location.search).get('preview') === '1';
+    if (isPreviewMode) {
+      document.addEventListener('click', (e) => {
+        const anchor = (e.target as HTMLElement | null)?.closest('a');
+        if (anchor) e.preventDefault();
       });
-    }
 
-    if (annBox && annText && ov.announcement) {
-      annText.textContent = ov.announcement;
-      annBox.classList.remove('hidden');
-      annBox.classList.add('flex');
-    }
-
-    if (extraUl && Array.isArray(ov.extraSchedules) && ov.extraSchedules.length > 0) {
-      extraUl.innerHTML = ov.extraSchedules
-        .map(
-          (item) =>
-            `<li class="flex items-center justify-between gap-2 text-body-sm"><span class="text-on-surface font-medium">${item.title}</span><span class="text-on-surface-muted tabular-nums">${item.when}</span></li>`
-        )
-        .join('');
-      extraUl.classList.remove('hidden');
-      extraUl.classList.add('flex');
-    }
-
-    if (ov.colors) {
-      const { primary, accent, surface } = ov.colors;
-      if (heroEl && surface) heroEl.style.backgroundColor = surface;
-      if (titleEl && primary) titleEl.style.color = primary;
-      if (ctaBtn && primary) ctaBtn.style.backgroundColor = primary;
-      if (communityPill && primary) {
-        communityPill.style.backgroundColor = `${primary}1A`;
-        communityPill.style.color = primary;
-      }
-      if (cardPunto && surface) cardPunto.style.backgroundColor = surface;
-      if (cardHorario && surface) cardHorario.style.backgroundColor = surface;
-      if (logoFrame && surface) logoFrame.style.backgroundColor = surface;
-      if (cardPunto && accent) cardPunto.style.borderColor = `${accent}44`;
-      if (cardHorario && accent) cardHorario.style.borderColor = `${accent}44`;
-      if (logoFrame && accent) logoFrame.style.borderColor = `${accent}44`;
-      if (annLabel && accent) annLabel.style.color = accent;
-      if (annBox && accent) annBox.style.borderColor = `${accent}44`;
-
-      // Sección intermedia: Cómo vivimos cada encuentro
-      const timelineTitle = document.querySelector<HTMLElement>('[data-timeline-title]');
-      if (timelineTitle && primary) timelineTitle.style.color = primary;
-      if (timelineSubtitle && accent) timelineSubtitle.style.color = accent;
-      document.querySelectorAll<HTMLElement>('[data-timeline-badge]').forEach((badge) => {
-        if (primary) {
-          badge.style.backgroundColor = `${primary}1A`;
-          badge.style.color = primary;
+      window.addEventListener('message', (event) => {
+        if (event.origin !== window.location.origin) return;
+        const msg = event.data as { type?: string; payload?: GroupOverridePayload } | null;
+        if (msg?.type === 'PJP_PREVIEW_UPDATE' && msg.payload) {
+          applyGroupOverrides(msg.payload);
         }
       });
-      document.querySelectorAll<HTMLElement>('[data-timeline-tag]').forEach((tag) => {
-        if (accent) tag.style.color = accent;
-      });
-      document.querySelectorAll<HTMLElement>('[data-timeline-card]').forEach((card) => {
-        if (accent) card.style.borderColor = `${accent}33`;
-      });
 
-      // Sección inferior: Vida del grupo y Censo 2026
-      if (bottomSection && surface) bottomSection.style.backgroundColor = surface;
-      if (vidaLabel && accent) vidaLabel.style.color = accent;
-      if (censoLabel && accent) censoLabel.style.color = accent;
-      if (censoTitle && primary) censoTitle.style.color = primary;
-      if (censoLink && primary) censoLink.style.color = primary;
-    }
-
-    if (igBtn && ov.instagram) {
-      const handle = ov.instagram.trim().replace(/^https?:\/\/(www\.)?instagram\.com\//i, '').replace(/\/.*$/, '').replace(/^@+/, '');
-      if (handle) {
-        igBtn.href = `https://www.instagram.com/${handle}/`;
-        const span = igBtn.querySelector('span');
-        if (span) span.textContent = `@${handle}`;
-        igBtn.classList.remove('hidden');
-      }
-    }
-
-    if (waBtn && ov.whatsapp) {
-      let digits = ov.whatsapp.replace(/\D/g, '');
-      if (digits.startsWith('0')) digits = '595' + digits.slice(1);
-      if (digits.length >= 9) {
-        waBtn.href = `https://wa.me/${digits}`;
-        const span = waBtn.querySelector('span');
-        if (span) span.textContent = 'WhatsApp del grupo';
-        waBtn.classList.remove('hidden');
-      }
-    }
-
-    // 3. Adaptar también el Footer al color e información del grupo
-    const footerEl = document.getElementById('contacto');
-    if (footerEl) {
-      const groupName = sheetPanel?.nombre || liveGroup?.nombre || '';
-      const groupSigla = sheetPanel?.nombre_corto || liveGroup?.sigla || groupName;
-      const groupDesc = ov.tagline || liveGroup?.descripcion_corta || '';
-      const groupPlace = ov.location || liveGroup?.punto_encuentro || '';
-      const groupSchedule = [ov.day, ov.time].filter(Boolean).join(' · ') || liveGroup?.dia_horario || '';
-
-      if (ov.colors?.primary) {
-        footerEl.style.backgroundColor = ov.colors.primary;
-      }
-      const footerDivider = document.getElementById('footer-divider');
-      if (footerDivider && ov.colors?.accent) {
-        footerDivider.style.borderTopColor = `${ov.colors.accent}66`;
-      }
-      const footerCensoLink = document.getElementById('footer-censo-link');
-      if (footerCensoLink && ov.colors?.accent) {
-        footerCensoLink.style.color = '#FFFFFF';
-      }
-
-      const footerLogo = document.getElementById('footer-logo') as HTMLImageElement | null;
-      const effectiveLogo = ov.logoUrl || liveGroup?.logo_url || '';
-      if (footerLogo && effectiveLogo) {
-        const fallbackFooterLogo = logoImg?.dataset.fallbackLogo || liveGroup?.logo_url || '/logos/pjp.png';
-        footerLogo.onerror = () => {
-          if (footerLogo.src !== fallbackFooterLogo) footerLogo.src = fallbackFooterLogo;
-        };
-        footerLogo.src = effectiveLogo;
-        if (groupName) footerLogo.alt = `Logo ${groupName}`;
-      }
-
-      const footerDescEl = document.getElementById('footer-desc');
-      if (footerDescEl && groupName && groupDesc) {
-        footerDescEl.textContent = `${groupName} — ${groupDesc}`;
-      }
-
-      const footerLocationEl = document.getElementById('footer-location-label');
-      if (footerLocationEl && groupPlace) {
-        footerLocationEl.textContent = `${groupPlace} · Ver en Google Maps`;
-      }
-
-      const footerConnectEl = document.getElementById('footer-connect-desc');
-      if (footerConnectEl && groupSigla) {
-        footerConnectEl.textContent = `Escribinos ante cualquier duda sobre encuentros${groupSchedule ? ` (${groupSchedule})` : ''} o cómo sumarte a ${groupSigla}.`;
-      }
-
-      const footerBrandLine = document.getElementById('footer-brand-line');
-      if (footerBrandLine && groupName) {
-        footerBrandLine.textContent = `${groupName} · Pastoral Juvenil Parroquial San José Obrero`;
-      }
-
-      const effectiveIg = ov.instagram || liveGroup?.instagram || '';
-      if (effectiveIg) {
-        const handle = effectiveIg.trim().replace(/^https?:\/\/(www\.)?instagram\.com\//i, '').replace(/\/.*$/, '').replace(/^@+/, '');
-        const fIgLink = document.getElementById('footer-ig-link') as HTMLAnchorElement | null;
-        const fIgLabel = document.getElementById('footer-ig-label');
-        if (handle && fIgLink && fIgLabel) {
-          fIgLink.href = `https://www.instagram.com/${handle}/`;
-          fIgLabel.textContent = `@${handle}`;
-          footerEl.dataset.groupIg = '1';
-        }
-      }
-
-      const effectiveWa = ov.whatsapp || liveGroup?.link_grupo_wa || '';
-      if (effectiveWa) {
-        const fWaLink = document.getElementById('footer-wa-link') as HTMLAnchorElement | null;
-        const fWaLabel = document.getElementById('footer-wa-label');
-        if (fWaLink && fWaLabel) {
-          if (effectiveWa.startsWith('http')) {
-            fWaLink.href = effectiveWa;
-            fWaLink.target = '_blank';
-            fWaLink.rel = 'noopener noreferrer';
-            fWaLabel.textContent = `WhatsApp ${groupSigla || 'del grupo'}`;
-            footerEl.dataset.groupWa = '1';
-          } else {
-            let digits = effectiveWa.replace(/\D/g, '');
-            if (digits.startsWith('0')) digits = '595' + digits.slice(1);
-            if (digits.length >= 9) {
-              fWaLink.href = `https://wa.me/${digits}`;
-              fWaLink.target = '_blank';
-              fWaLink.rel = 'noopener noreferrer';
-              fWaLabel.textContent = `WhatsApp ${groupSigla || 'del grupo'}`;
-              footerEl.dataset.groupWa = '1';
-            }
-          }
-        }
-      }
+      window.parent?.postMessage({ type: 'PJP_PREVIEW_READY', panelKey }, window.location.origin);
     }
   });
 </script>
