@@ -3,6 +3,10 @@
   "version": "1.0.0",
   "private": true,
   "description": "Backend Google Apps Script para la Plataforma Web PJP San José Obrero",
+  "scripts": {
+    "push": "clasp push",
+    "deploy": "clasp push && clasp deploy -i AKfycbx6JCnBXRCavGIouHdbpGD0Eh9ytW1bjAR8uQ7G-uw3WxpD8aOAhQFHyu2rdJlROYM6"
+  },
   "devDependencies": {
     "@google/clasp": "3.4.1",
     "@types/google-apps-script": "2.0.18"
