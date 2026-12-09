@@ -438,14 +438,20 @@ function handlePanelSavePost_(payload) {
     var forceSave = Boolean(payload.force);
     var updatedAtColIdx = headers.indexOf('ultima_actualizacion');
     if (baseUpdatedAt && !forceSave && updatedAtColIdx !== -1) {
-      var currentServerUpdatedAt = String(
-        sheet.getRange(targetRowNum, updatedAtColIdx + 1).getValue() || ''
-      ).trim();
-      if (currentServerUpdatedAt && currentServerUpdatedAt !== baseUpdatedAt) {
+      var rawServerVal = sheet.getRange(targetRowNum, updatedAtColIdx + 1).getValue();
+      var serverMs = rawServerVal instanceof Date
+        ? rawServerVal.getTime()
+        : Date.parse(String(rawServerVal || '').trim());
+      var baseMs = Date.parse(baseUpdatedAt);
+      var hasConflict = !isNaN(serverMs) && !isNaN(baseMs)
+        ? Math.abs(serverMs - baseMs) > 60000
+        : String(rawServerVal || '').trim() !== '' &&
+          String(rawServerVal || '').trim() !== baseUpdatedAt;
+      if (hasConflict) {
         return {
           ok: false,
           code: 'CONFLICT',
-          error: 'Otro dispositivo guardó cambios más recientes (' + currentServerUpdatedAt + ').'
+          error: 'Otro dispositivo guardó cambios más recientes.'
         };
       }
     }
@@ -941,14 +947,20 @@ function handlePanelSavePost_(payload) {
     var forceSave = Boolean(payload.force);
     var updatedAtColIdx = headers.indexOf('ultima_actualizacion');
     if (baseUpdatedAt && !forceSave && updatedAtColIdx !== -1) {
-      var currentServerUpdatedAt = String(
-        sheet.getRange(targetRowNum, updatedAtColIdx + 1).getValue() || ''
-      ).trim();
-      if (currentServerUpdatedAt && currentServerUpdatedAt !== baseUpdatedAt) {
+      var rawServerVal = sheet.getRange(targetRowNum, updatedAtColIdx + 1).getValue();
+      var serverMs = rawServerVal instanceof Date
+        ? rawServerVal.getTime()
+        : Date.parse(String(rawServerVal || '').trim());
+      var baseMs = Date.parse(baseUpdatedAt);
+      var hasConflict = !isNaN(serverMs) && !isNaN(baseMs)
+        ? Math.abs(serverMs - baseMs) > 60000
+        : String(rawServerVal || '').trim() !== '' &&
+          String(rawServerVal || '').trim() !== baseUpdatedAt;
+      if (hasConflict) {
         return {
           ok: false,
           code: 'CONFLICT',
-          error: 'Otro dispositivo guardó cambios más recientes (' + currentServerUpdatedAt + ').'
+          error: 'Otro dispositivo guardó cambios más recientes.'
         };
       }
     }
