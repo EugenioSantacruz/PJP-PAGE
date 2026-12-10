@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import FormLoader from '../components/FormLoader.astro';
 import { getGalleryData } from '../lib/cloudinary';
 
 const gallery = await getGalleryData();
@@ -170,6 +171,7 @@ const { configured, cloudName, rootFolder, uploadPreset, albumCards, photos, err
         data-upload-preset={uploadPreset}
         class="bg-surface border border-outline rounded-lg p-6 md:p-8 flex flex-col gap-6 shadow-xs"
       >
+        <div id="upload-form-fields" class="flex flex-col gap-6">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
           <label class="flex flex-col gap-1.5">
             <span class="font-label font-medium text-label-lg text-on-surface">Carpeta del evento</span>
@@ -208,9 +210,10 @@ const { configured, cloudName, rootFolder, uploadPreset, albumCards, photos, err
         </div>
 
         <!-- Selector de archivos de fotos -->
-        <div class="flex flex-col gap-1.5">
+        <div class="flex flex-col gap-2">
           <span class="font-label font-medium text-label-lg text-on-surface">Seleccionar fotografías</span>
           <label
+            id="upload-dropzone"
             for="upload-files"
             class="border border-dashed border-outline-strong bg-surface-subtle hover:border-accent rounded-md p-6 flex flex-col items-center justify-center text-center gap-2 cursor-pointer transition-colors duration-150 ease-out"
           >
@@ -222,13 +225,28 @@ const { configured, cloudName, rootFolder, uploadPreset, albumCards, photos, err
               </svg>
             </div>
             <span id="upload-file-label" class="font-label font-medium text-label-lg text-primary">
-              Elegí una o varias fotos desde tu dispositivo
+              Elegí o arrastrá una o varias fotos desde tu dispositivo
             </span>
             <span class="font-body text-body-sm text-on-surface-muted">
-              Formatos JPG, PNG o WebP
+              Solo imágenes (JPG, PNG, WebP, GIF, HEIC) · Máximo 10 MB por foto
             </span>
-            <input id="upload-files" type="file" accept="image/*" multiple class="sr-only" />
+            <input id="upload-files" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/heic,image/heif,image/avif,image/*" multiple class="sr-only" />
           </label>
+        </div>
+
+        <!-- Vista previa previa a la subida -->
+        <div id="upload-preview-wrapper" class="hidden flex-col gap-3 pt-1">
+          <div class="flex items-center justify-between gap-3">
+            <span id="upload-preview-summary" class="font-label font-medium text-label-md text-primary tabular-nums"></span>
+            <button
+              id="upload-clear-btn"
+              type="button"
+              class="font-label font-medium text-label-sm text-on-surface-muted hover:text-error transition-colors cursor-pointer"
+            >
+              Quitar todas
+            </button>
+          </div>
+          <div id="upload-preview-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
         </div>
 
         <label class="flex flex-col gap-1.5">
@@ -247,8 +265,7 @@ const { configured, cloudName, rootFolder, uploadPreset, albumCards, photos, err
           </p>
         )}
 
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-2">
-          <p id="upload-feedback" class="hidden font-body text-body-sm px-3.5 py-2 rounded"></p>
+        <div class="flex flex-col sm:flex-row sm:items-center justify-end gap-4 pt-2">
           <button
             id="upload-submit-btn"
             type="submit"
@@ -262,8 +279,25 @@ const { configured, cloudName, rootFolder, uploadPreset, albumCards, photos, err
             <span id="upload-submit-label">Subir fotos</span>
           </button>
         </div>
+        </div>
 
-        <div id="upload-preview-grid" class="hidden grid-cols-3 sm:grid-cols-5 gap-2.5 pt-2 border-t border-outline"></div>
+        <!-- Loader animado con el caminante + barra de progreso (reemplaza al formulario mientras sube) -->
+        <FormLoader
+          id="gallery-walking-loader"
+          message="Subiendo tus fotos a la galería..."
+          subtitle="Esto puede tomar unos segundos según el tamaño de las imágenes."
+        />
+        <div id="upload-progress-wrap" class="hidden flex-col gap-2 bg-surface-subtle border border-outline rounded-md p-4">
+          <div class="flex items-center justify-between gap-2 font-label text-label-sm">
+            <span id="upload-progress-text" class="text-primary font-medium">Preparando subida...</span>
+            <span id="upload-progress-pct" class="text-on-surface-muted tabular-nums">0%</span>
+          </div>
+          <div class="w-full h-2 rounded-full bg-outline overflow-hidden">
+            <div id="upload-progress-bar" class="h-full bg-primary transition-[width] duration-200 ease-out" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <p id="upload-feedback" class="hidden font-body text-body-sm px-3.5 py-2.5 rounded"></p>
       </form>
     </div>
   </section>
@@ -279,16 +313,39 @@ const { configured, cloudName, rootFolder, uploadPreset, albumCards, photos, err
     const newFolderInput = document.getElementById('new-folder-name') as HTMLInputElement | null;
     const metaInput = document.getElementById('upload-meta') as HTMLInputElement | null;
     const captionInput = document.getElementById('upload-caption') as HTMLInputElement | null;
+    const dropzone = document.getElementById('upload-dropzone');
     const filesInput = document.getElementById('upload-files') as HTMLInputElement | null;
     const fileLabel = document.getElementById('upload-file-label');
     const feedback = document.getElementById('upload-feedback');
     const submitBtn = document.getElementById('upload-submit-btn') as HTMLButtonElement | null;
     const submitLabel = document.getElementById('upload-submit-label');
+    const previewWrapper = document.getElementById('upload-preview-wrapper');
+    const previewSummary = document.getElementById('upload-preview-summary');
     const previewGrid = document.getElementById('upload-preview-grid');
+    const clearBtn = document.getElementById('upload-clear-btn') as HTMLButtonElement | null;
+    const formFields = document.getElementById('upload-form-fields');
+    const walkingLoader = document.getElementById('gallery-walking-loader');
+    const progressWrap = document.getElementById('upload-progress-wrap');
+    const progressText = document.getElementById('upload-progress-text');
+    const progressPct = document.getElementById('upload-progress-pct');
+    const progressBar = document.getElementById('upload-progress-bar');
 
     const cloudName = form.dataset.cloudName || '';
     const rootFolder = form.dataset.rootFolder || 'PJP';
     const uploadPreset = form.dataset.uploadPreset || '';
+
+    const MAX_FILE_SIZE_BYTES = 10 * 1024 * 1024; // 10 MB
+    const ALLOWED_EXTENSIONS = /\.(jpe?g|png|webp|gif|heic|heif|avif)$/i;
+
+    interface QueuedFile {
+      id: string;
+      file: File;
+      previewUrl: string;
+      status: 'pending' | 'uploading' | 'done' | 'error';
+    }
+
+    let queuedFiles: QueuedFile[] = [];
+    let isUploading = false;
 
     const toggleNewFolder = () => {
       if (!select || !newFolderWrap) return;
@@ -311,19 +368,6 @@ const { configured, cloudName, rootFolder, uploadPreset, albumCards, photos, err
 
     select?.addEventListener('change', toggleNewFolder);
 
-    filesInput?.addEventListener('change', () => {
-      if (!filesInput || !fileLabel) return;
-      const count = filesInput.files?.length || 0;
-      if (count > 0) {
-        fileLabel.textContent =
-          count === 1
-            ? `1 foto seleccionada: ${filesInput.files![0].name}`
-            : `${count} fotos seleccionadas`;
-      } else {
-        fileLabel.textContent = 'Elegí una o varias fotos desde tu dispositivo';
-      }
-    });
-
     function showFeedback(message: string, isError = false) {
       if (!feedback) return;
       feedback.textContent = message;
@@ -335,13 +379,218 @@ const { configured, cloudName, rootFolder, uploadPreset, albumCards, photos, err
       }
     }
 
+    function hideFeedback() {
+      feedback?.classList.add('hidden');
+    }
+
+    function formatSize(bytes: number): string {
+      if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+      return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+    }
+
+    function isValidImageFile(file: File): { valid: boolean; reason?: string } {
+      const hasImageMime = file.type.startsWith('image/');
+      const hasImageExt = ALLOWED_EXTENSIONS.test(file.name);
+      if (!hasImageMime && !hasImageExt) {
+        return { valid: false, reason: `"${file.name}" no es una imagen válida.` };
+      }
+      if (file.size > MAX_FILE_SIZE_BYTES) {
+        return { valid: false, reason: `"${file.name}" supera el límite de 10 MB.` };
+      }
+      return { valid: true };
+    }
+
+    function renderPreviewList() {
+      if (!previewWrapper || !previewGrid || !previewSummary || !fileLabel) return;
+
+      previewGrid.innerHTML = '';
+
+      if (queuedFiles.length === 0) {
+        previewWrapper.classList.add('hidden');
+        previewWrapper.classList.remove('flex');
+        fileLabel.textContent = 'Elegí o arrastrá una o varias fotos desde tu dispositivo';
+        return;
+      }
+
+      previewWrapper.classList.remove('hidden');
+      previewWrapper.classList.add('flex');
+
+      const totalBytes = queuedFiles.reduce((acc, item) => acc + item.file.size, 0);
+      const countText =
+        queuedFiles.length === 1
+          ? `1 foto seleccionada (${formatSize(totalBytes)})`
+          : `${queuedFiles.length} fotos seleccionadas (${formatSize(totalBytes)})`;
+
+      fileLabel.textContent =
+        queuedFiles.length === 1
+          ? `1 foto lista: ${queuedFiles[0].file.name}`
+          : `${queuedFiles.length} fotos listas para subir`;
+      previewSummary.textContent = countText;
+
+      queuedFiles.forEach((item) => {
+        const card = document.createElement('div');
+        card.className = 'relative group rounded-md border border-outline bg-surface-subtle overflow-hidden flex flex-col';
+
+        const imgWrap = document.createElement('div');
+        imgWrap.className = 'relative aspect-square bg-surface overflow-hidden';
+
+        const img = document.createElement('img');
+        img.src = item.previewUrl;
+        img.alt = item.file.name;
+        img.className = 'w-full h-full object-cover';
+        imgWrap.appendChild(img);
+
+        if (item.status === 'pending' && !isUploading) {
+          const removeBtn = document.createElement('button');
+          removeBtn.type = 'button';
+          removeBtn.setAttribute('aria-label', `Quitar ${item.file.name}`);
+          removeBtn.textContent = '×';
+          removeBtn.className =
+            'absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-surface/90 text-on-surface border border-outline hover:bg-red-50 hover:text-error flex items-center justify-center font-bold text-sm leading-none shadow-sm cursor-pointer';
+          removeBtn.addEventListener('click', () => {
+            URL.revokeObjectURL(item.previewUrl);
+            queuedFiles = queuedFiles.filter((q) => q.id !== item.id);
+            renderPreviewList();
+          });
+          imgWrap.appendChild(removeBtn);
+        } else if (item.status !== 'pending') {
+          const badge = document.createElement('span');
+          badge.className =
+            'absolute top-1.5 right-1.5 px-2 py-0.5 rounded-full font-label font-medium text-[11px] shadow-sm ' +
+            (item.status === 'done'
+              ? 'bg-secondary-container text-on-secondary-container'
+              : item.status === 'error'
+                ? 'bg-red-50 text-error'
+                : 'bg-surface/95 text-primary');
+          badge.textContent =
+            item.status === 'done' ? '✓ Subida' : item.status === 'error' ? '✕ Error' : 'Subiendo...';
+          imgWrap.appendChild(badge);
+        }
+
+        const meta = document.createElement('div');
+        meta.className = 'px-2 py-1.5 flex items-center justify-between gap-1 border-t border-outline bg-surface';
+        const nameEl = document.createElement('span');
+        nameEl.className = 'font-body text-[11px] text-on-surface truncate';
+        nameEl.textContent = item.file.name;
+        const sizeEl = document.createElement('span');
+        sizeEl.className = 'font-body text-[11px] text-on-surface-muted shrink-0 tabular-nums';
+        sizeEl.textContent = formatSize(item.file.size);
+        meta.append(nameEl, sizeEl);
+
+        card.append(imgWrap, meta);
+        previewGrid.appendChild(card);
+      });
+    }
+
+    function addFiles(fileList: FileList | File[]) {
+      const incoming = Array.from(fileList);
+      if (incoming.length === 0) return;
+
+      const errors: string[] = [];
+      let added = 0;
+
+      for (const file of incoming) {
+        const check = isValidImageFile(file);
+        if (!check.valid) {
+          if (check.reason) errors.push(check.reason);
+          continue;
+        }
+        const duplicate = queuedFiles.some(
+          (q) => q.file.name === file.name && q.file.size === file.size && q.file.lastModified === file.lastModified
+        );
+        if (duplicate) continue;
+
+        queuedFiles.push({
+          id: `${file.name}-${file.size}-${file.lastModified}-${Math.random().toString(36).slice(2, 7)}`,
+          file,
+          previewUrl: URL.createObjectURL(file),
+          status: 'pending',
+        });
+        added++;
+      }
+
+      if (errors.length > 0) {
+        showFeedback(errors[0] + (errors.length > 1 ? ` (y ${errors.length - 1} más)` : ''), true);
+      } else if (added > 0) {
+        hideFeedback();
+      }
+
+      if (filesInput) filesInput.value = '';
+      renderPreviewList();
+    }
+
+    filesInput?.addEventListener('change', () => {
+      if (filesInput.files) addFiles(filesInput.files);
+    });
+
+    dropzone?.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      dropzone.classList.add('border-accent', 'bg-primary-container/20');
+    });
+
+    dropzone?.addEventListener('dragleave', () => {
+      dropzone.classList.remove('border-accent', 'bg-primary-container/20');
+    });
+
+    dropzone?.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropzone.classList.remove('border-accent', 'bg-primary-container/20');
+      if (e.dataTransfer?.files) addFiles(e.dataTransfer.files);
+    });
+
+    clearBtn?.addEventListener('click', () => {
+      if (isUploading) return;
+      queuedFiles.forEach((q) => URL.revokeObjectURL(q.previewUrl));
+      queuedFiles = [];
+      hideFeedback();
+      renderPreviewList();
+    });
+
+    function uploadSingleFile(
+      item: QueuedFile,
+      targetFolder: string,
+      fullCaption: string,
+      onProgress: (loaded: number) => void
+    ): Promise<void> {
+      return new Promise((resolve, reject) => {
+        const fd = new FormData();
+        fd.append('file', item.file);
+        fd.append('upload_preset', uploadPreset);
+        fd.append('folder', targetFolder);
+        fd.append('asset_folder', targetFolder);
+        if (fullCaption) {
+          fd.append('context', `caption=${fullCaption}|alt=${fullCaption}`);
+        }
+
+        const xhr = new XMLHttpRequest();
+        xhr.open('POST', `https://api.cloudinary.com/v1_1/${cloudName}/image/upload`);
+        xhr.upload.addEventListener('progress', (ev) => {
+          if (ev.lengthComputable) onProgress(ev.loaded);
+        });
+        xhr.addEventListener('load', () => {
+          if (xhr.status >= 200 && xhr.status < 300) {
+            onProgress(item.file.size);
+            resolve();
+          } else {
+            let msg = 'Error al subir';
+            try {
+              const errData = JSON.parse(xhr.responseText);
+              if (errData?.error?.message) msg = errData.error.message;
+            } catch {}
+            reject(new Error(msg));
+          }
+        });
+        xhr.addEventListener('error', () => reject(new Error('Error de red al subir')));
+        xhr.send(fd);
+      });
+    }
+
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
-      if (!filesInput || !select) return;
+      if (!select || isUploading) return;
 
-      const files = filesInput.files ? Array.from(filesInput.files) : [];
-      if (files.length === 0) {
-        showFeedback('Seleccioná al menos una fotografía antes de subir.', true);
+      if (queuedFiles.length === 0) {
+        showFeedback('Seleccioná al menos una fotografía válida antes de subir.', true);
         return;
       }
 
@@ -367,60 +616,104 @@ const { configured, cloudName, rootFolder, uploadPreset, albumCards, photos, err
       const captionParts = [captionInput?.value.trim(), metaInput?.value.trim()].filter(Boolean);
       const fullCaption = captionParts.join(' · ');
 
+      isUploading = true;
+      hideFeedback();
       if (submitBtn) submitBtn.disabled = true;
-      if (previewGrid) {
-        previewGrid.innerHTML = '';
-        previewGrid.classList.remove('hidden');
-        previewGrid.classList.add('grid');
-      }
+      if (clearBtn) clearBtn.disabled = true;
+      if (submitLabel) submitLabel.textContent = 'Subiendo...';
 
+      const totalBytes = queuedFiles.reduce((acc, q) => acc + q.file.size, 0) || 1;
+      const loadedMap = new Map<string, number>();
+      let completedCount = 0;
+
+      const updateProgressUI = () => {
+        const loadedTotal = Array.from(loadedMap.values()).reduce((a, b) => a + b, 0);
+        const pct = Math.min(100, Math.round((loadedTotal / totalBytes) * 100));
+        if (progressBar) progressBar.style.width = `${pct}%`;
+        if (progressPct) progressPct.textContent = `${pct}%`;
+        if (progressText) {
+          progressText.textContent = `Subiendo ${completedCount} de ${queuedFiles.length} ${queuedFiles.length === 1 ? 'foto' : 'fotos'}...`;
+        }
+      };
+
+      formFields?.classList.add('hidden');
+      formFields?.classList.remove('flex');
+      walkingLoader?.classList.remove('hidden');
+      walkingLoader?.classList.add('flex');
+      progressWrap?.classList.remove('hidden');
+      progressWrap?.classList.add('flex');
+      updateProgressUI();
+      walkingLoader?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+      // Subir hasta 3 fotos en paralelo para evitar esperas largas
+      const CONCURRENCY = 3;
+      let cursor = 0;
       let uploadedCount = 0;
-      for (let i = 0; i < files.length; i++) {
-        const file = files[i];
-        if (submitLabel) submitLabel.textContent = `Subiendo ${i + 1} de ${files.length}...`;
+      let lastErrorMsg = '';
 
-        const fd = new FormData();
-        fd.append('file', file);
-        fd.append('upload_preset', uploadPreset);
-        fd.append('folder', targetFolder);
-        fd.append('asset_folder', targetFolder);
-        if (fullCaption) {
-          fd.append('context', `caption=${fullCaption}|alt=${fullCaption}`);
-        }
-
-        try {
-          const res = await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/image/upload`, {
-            method: 'POST',
-            body: fd,
-          });
-          if (!res.ok) throw new Error('Upload failed');
-          const data = await res.json();
-          uploadedCount++;
-
-          if (previewGrid && data.secure_url) {
-            const thumb = document.createElement('img');
-            thumb.src = data.secure_url;
-            thumb.alt = fullCaption || file.name;
-            thumb.className = 'w-full aspect-square object-cover rounded border border-outline';
-            previewGrid.appendChild(thumb);
+      async function worker() {
+        while (cursor < queuedFiles.length) {
+          const item = queuedFiles[cursor++];
+          item.status = 'uploading';
+          renderPreviewList();
+          try {
+            await uploadSingleFile(item, targetFolder, fullCaption, (loaded) => {
+              loadedMap.set(item.id, loaded);
+              updateProgressUI();
+            });
+            item.status = 'done';
+            uploadedCount++;
+          } catch (err) {
+            item.status = 'error';
+            lastErrorMsg = err instanceof Error ? err.message : 'Error al subir';
+          } finally {
+            completedCount++;
+            updateProgressUI();
+            renderPreviewList();
           }
-        } catch {
-          // Continuar con las demás fotos si una falla
         }
       }
 
+      await Promise.all(Array.from({ length: Math.min(CONCURRENCY, queuedFiles.length) }, () => worker()));
+
+      isUploading = false;
+      walkingLoader?.classList.add('hidden');
+      walkingLoader?.classList.remove('flex');
+      progressWrap?.classList.add('hidden');
+      progressWrap?.classList.remove('flex');
+      formFields?.classList.remove('hidden');
+      formFields?.classList.add('flex');
       if (submitBtn) submitBtn.disabled = false;
+      if (clearBtn) clearBtn.disabled = false;
       if (submitLabel) submitLabel.textContent = 'Subir fotos';
 
-      if (uploadedCount === files.length) {
+      if (uploadedCount === queuedFiles.length) {
         showFeedback(`¡Listo! Se subieron ${uploadedCount} ${uploadedCount === 1 ? 'foto' : 'fotos'} a "${targetFolder}".`);
+        queuedFiles.forEach((q) => URL.revokeObjectURL(q.previewUrl));
+        queuedFiles = [];
         form.reset();
-        if (fileLabel) fileLabel.textContent = 'Elegí una o varias fotos desde tu dispositivo';
         toggleNewFolder();
+        renderPreviewList();
       } else if (uploadedCount > 0) {
-        showFeedback(`Se subieron ${uploadedCount} de ${files.length} fotos. Revisá las restantes.`, true);
+        showFeedback(`Se subieron ${uploadedCount} de ${queuedFiles.length} fotos. Podés reintentar las que fallaron.`, true);
+        queuedFiles = queuedFiles.filter((q) => {
+          if (q.status === 'done') {
+            URL.revokeObjectURL(q.previewUrl);
+            return false;
+          }
+          q.status = 'pending';
+          return true;
+        });
+        renderPreviewList();
       } else {
-        showFeedback('No se pudo subir ninguna foto. Verificá que el Upload Preset sea Unsigned en Cloudinary.', true);
+        showFeedback(
+          lastErrorMsg
+            ? `No se pudo subir: ${lastErrorMsg}`
+            : 'No se pudo subir ninguna foto. Verificá que el Upload Preset sea Unsigned en Cloudinary.',
+          true
+        );
+        queuedFiles.forEach((q) => (q.status = 'pending'));
+        renderPreviewList();
       }
     });
   });

@@ -4,9 +4,14 @@ import WalkingPilgrim from './WalkingPilgrim.astro';
 interface Props {
   id: string;
   message?: string;
+  subtitle?: string;
 }
 
-const { id, message = 'Enviando...' } = Astro.props;
+const {
+  id,
+  message = 'Enviando...',
+  subtitle = 'Esto puede tomar unos segundos mientras guardamos tu ficha.',
+} = Astro.props;
 ---
 
 <div
@@ -44,7 +49,7 @@ const { id, message = 'Enviando...' } = Astro.props;
     {message}
   </p>
   <p class="font-body text-body-sm text-on-surface-muted text-center">
-    Esto puede tomar unos segundos mientras guardamos tu ficha.
+    {subtitle}
   </p>
 </div>
 
