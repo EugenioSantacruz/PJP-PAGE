@@ -1,35 +1,22 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { getGalleryData, type GalleryAlbum } from '../../lib/cloudinary';
+import { getGalleryData } from '../../lib/cloudinary';
 
-export async function getStaticPaths() {
-  const gallery = await getGalleryData();
-  const albums = gallery.albumCards;
+export const prerender = false;
+Astro.response.headers.set('Cache-Control', 'no-store');
 
-  return albums.map((album, idx) => {
-    const prevAlbum = albums.length > 1 ? albums[(idx - 1 + albums.length) % albums.length] : null;
-    const nextAlbum = albums.length > 1 ? albums[(idx + 1) % albums.length] : null;
+const { slug } = Astro.params;
+const gallery = await getGalleryData();
+const allAlbums = gallery.albumCards;
+const idx = allAlbums.findIndex((item) => item.slug === slug);
 
-    return {
-      params: { slug: album.slug },
-      props: {
-        album,
-        allAlbums: albums,
-        prevAlbum,
-        nextAlbum,
-      },
-    };
-  });
+if (idx === -1) {
+  return Astro.redirect('/galeria');
 }
 
-interface Props {
-  album: GalleryAlbum;
-  allAlbums: GalleryAlbum[];
-  prevAlbum: GalleryAlbum | null;
-  nextAlbum: GalleryAlbum | null;
-}
-
-const { album, allAlbums, prevAlbum, nextAlbum } = Astro.props;
+const album = allAlbums[idx];
+const prevAlbum = allAlbums.length > 1 ? allAlbums[(idx - 1 + allAlbums.length) % allAlbums.length] : null;
+const nextAlbum = allAlbums.length > 1 ? allAlbums[(idx + 1) % allAlbums.length] : null;
 const INITIAL_BATCH = 24;
 const initialPhotos = album.photos.slice(0, INITIAL_BATCH);
 

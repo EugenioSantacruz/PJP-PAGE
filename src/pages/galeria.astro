@@ -3,6 +3,9 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import FormLoader from '../components/FormLoader.astro';
 import { getGalleryData } from '../lib/cloudinary';
 
+export const prerender = false;
+Astro.response.headers.set('Cache-Control', 'no-store');
+
 const gallery = await getGalleryData();
 const { configured, cloudName, rootFolder, uploadPreset, albumCards, photos, error } = gallery;
 ---
@@ -688,12 +691,15 @@ const { configured, cloudName, rootFolder, uploadPreset, albumCards, photos, err
       if (submitLabel) submitLabel.textContent = 'Subir fotos';
 
       if (uploadedCount === queuedFiles.length) {
-        showFeedback(`¡Listo! Se subieron ${uploadedCount} ${uploadedCount === 1 ? 'foto' : 'fotos'} a "${targetFolder}".`);
+        showFeedback(`¡Listo! Se subieron ${uploadedCount} ${uploadedCount === 1 ? 'foto' : 'fotos'} a "${targetFolder}". Actualizando galería...`);
         queuedFiles.forEach((q) => URL.revokeObjectURL(q.previewUrl));
         queuedFiles = [];
         form.reset();
         toggleNewFolder();
         renderPreviewList();
+        setTimeout(() => {
+          window.location.reload();
+        }, 1200);
       } else if (uploadedCount > 0) {
         showFeedback(`Se subieron ${uploadedCount} de ${queuedFiles.length} fotos. Podés reintentar las que fallaron.`, true);
         queuedFiles = queuedFiles.filter((q) => {
